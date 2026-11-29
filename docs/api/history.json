@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "generated_at": "2026-11-29T14:37:30+00:00",
+  "generated_at": "2026-11-29T16:32:41+00:00",
   "days": 31,
   "dates": [
     "2026-11-29",
@@ -85,8 +85,8 @@
       "yt_album": "꿈꾸던 어른이 되었나요?",
       "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/04/26/86/04268661-4972-f0fa-5699-7ce96d9a4e6b/8800362305407.jpg/100x100bb.jpg",
       "melon_url": "https://www.melon.com/song/detail.htm?songId=602290711",
-      "spotify_url": "https://open.spotify.com/track/67bXdWqZFre6lPaBIaZHlO",
-      "apple_url": ""
+      "apple_url": "",
+      "spotify_url": "https://open.spotify.com/track/67bXdWqZFre6lPaBIaZHlO"
     },
     "rodFpxo7wkE": {
       "video_id": "rodFpxo7wkE",
@@ -474,9 +474,9 @@
       "yt_artist": "TUIDE",
       "yt_album": "TUNE & PLAY",
       "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/f2/a0/02/f2a00270-a846-b0aa-65b3-91bc94442e10/823375310600_Cover.jpg/100x100bb.jpg",
-      "melon_url": "https://www.melon.com/song/detail.htm?songId=602872568",
       "spotify_url": "https://open.spotify.com/track/7Jpb9OejYYIwsBIVQwceRy",
-      "apple_url": ""
+      "apple_url": "",
+      "melon_url": "https://www.melon.com/song/detail.htm?songId=602872568"
     },
     "sgxwL8V39Lc": {
       "video_id": "sgxwL8V39Lc",
@@ -877,9 +877,9 @@
       "yt_artist": "WOODZ",
       "yt_album": "OO-LI",
       "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/07/91/0d/07910df6-5ab5-0867-3be5-900cf9d11018/cover_KM0016894_1.jpg/100x100bb.jpg",
-      "apple_url": "https://music.apple.com/album/1683448653?i=1683448656",
       "melon_url": "https://www.melon.com/song/detail.htm?songId=36397952",
-      "spotify_url": "https://open.spotify.com/track/4xeugB5MqWh0jwvXZPxahq"
+      "spotify_url": "https://open.spotify.com/track/4xeugB5MqWh0jwvXZPxahq",
+      "apple_url": "https://music.apple.com/album/1683448653?i=1683448656"
     },
     "sjtyqmA-pH4": {
       "video_id": "sjtyqmA-pH4",
@@ -955,9 +955,9 @@
       "yt_artist": "우원재",
       "yt_album": "시차 (We Are)",
       "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/f7/07/d9/f707d9a0-2769-1cfb-a4af-adac843f24bf/8809534467462_Cover.jpg/100x100bb.jpg",
-      "apple_url": "https://music.apple.com/album/1569744570?i=1569744573",
       "melon_url": "https://www.melon.com/song/detail.htm?songId=30613202",
-      "spotify_url": "https://open.spotify.com/track/2SMq0lOqCTHayWa9juoI0d"
+      "spotify_url": "https://open.spotify.com/track/2SMq0lOqCTHayWa9juoI0d",
+      "apple_url": "https://music.apple.com/album/1569744570?i=1569744573"
     },
     "HXV5aZaBLDo": {
       "video_id": "HXV5aZaBLDo",
@@ -1007,8 +1007,8 @@
       "yt_artist": "Dynamicduo",
       "yt_album": "Band Of Dynamic Brothers",
       "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music122/v4/ff/34/4f/ff344f3d-31b0-6c99-c28e-f3e241bf0a27/8809603545916_Cover.jpg/100x100bb.jpg",
-      "apple_url": "https://music.apple.com/album/1619746921?i=1619747166",
       "melon_url": "https://www.melon.com/song/detail.htm?songId=2314377",
+      "apple_url": "https://music.apple.com/album/1619746921?i=1619747166",
       "spotify_url": ""
     },
     "AzS4LokpHmg": {
@@ -1047,8 +1047,8 @@
       "yt_album": "FOCUS - The 1st Mini Album",
       "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/df/26/ea/df26eafa-06e8-8bd0-4180-5ba91fb91c39/888735953859.png/100x100bb.jpg",
       "apple_url": "https://music.apple.com/album/1841828519?i=1841828520",
-      "melon_url": "https://www.melon.com/song/detail.htm?songId=600320356",
-      "spotify_url": "https://open.spotify.com/track/6jYiHr12NVKLzn0X7K8aSK"
+      "spotify_url": "https://open.spotify.com/track/6jYiHr12NVKLzn0X7K8aSK",
+      "melon_url": "https://www.melon.com/song/detail.htm?songId=600320356"
     },
     "7Eo-TAWu0oo": {
       "video_id": "7Eo-TAWu0oo",
@@ -1097,8 +1097,8 @@
       "yt_title": "Night Stage",
       "yt_artist": "LEE MU JIN",
       "yt_album": "Night Stage",
-      "artwork_url": "https://yt3.googleusercontent.com/oEhAK5YMRQ14ywV6GBlCwSP9lciJFdJ8Vm3qftwp-oUPe7b4Q3QP_KIR-p_oDdNKq6CKf0rxlhnJf_rfOg=w180-h180-l90-rj",
       "spotify_url": "https://open.spotify.com/track/36wx19Bof5DtHII4ETXJL5",
+      "artwork_url": "https://yt3.googleusercontent.com/oEhAK5YMRQ14ywV6GBlCwSP9lciJFdJ8Vm3qftwp-oUPe7b4Q3QP_KIR-p_oDdNKq6CKf0rxlhnJf_rfOg=w180-h180-l90-rj",
       "apple_url": "",
       "melon_url": ""
     },
@@ -1124,8 +1124,8 @@
       "yt_artist": "디오 (D.O.)",
       "yt_album": "Darling",
       "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/9d/01/e1/9d01e1f4-c9b7-89c8-58be-caa84f4c7a34/191953593371.jpg/100x100bb.jpg",
-      "melon_url": "https://www.melon.com/song/detail.htm?songId=603882945",
       "apple_url": "",
+      "melon_url": "https://www.melon.com/song/detail.htm?songId=603882945",
       "spotify_url": ""
     },
     "RwrZPCKLs2E": {
@@ -1228,9 +1228,9 @@
       "yt_artist": "JANNABI",
       "yt_album": "[Vol.133] 유희열의 스케치북 With you : 여든 여섯 번째 목소리 '유스케 X 잔나비 최정훈&이무진'",
       "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/fc/a9/b2/fca9b2d4-b1ed-92e8-2e5f-1838d77cbce7/cover-_NEW.jpg/100x100bb.jpg",
-      "apple_url": "https://music.apple.com/album/1456102975?i=1456103133",
       "melon_url": "https://www.melon.com/song/detail.htm?songId=31666417",
-      "spotify_url": "https://open.spotify.com/track/5BqwC9kOBbqYkzdOKeXFFk"
+      "spotify_url": "https://open.spotify.com/track/5BqwC9kOBbqYkzdOKeXFFk",
+      "apple_url": "https://music.apple.com/album/1456102975?i=1456103133"
     },
     "IhKjZk5AYRg": {
       "video_id": "IhKjZk5AYRg",
@@ -1293,9 +1293,9 @@
       "yt_artist": "Epik High, DAVICHI",
       "yt_album": "Mise en scène",
       "artwork_url": "https://yt3.googleusercontent.com/QyfTHAJ798VN7xLKv-3e3hgSpwcmWYmHcnMkAm1sWF8Q9_R2IK7JSw8rMilntcn7WHEIenlu1XGBpWf7Hg=w180-h180-l90-rj",
-      "melon_url": "https://www.melon.com/song/detail.htm?songId=603382325",
       "spotify_url": "https://open.spotify.com/track/0wIwrT28ZIAHdJsTgKhAt9",
-      "apple_url": ""
+      "apple_url": "",
+      "melon_url": "https://www.melon.com/song/detail.htm?songId=603382325"
     },
     "6Xa1VDLACPo": {
       "video_id": "6Xa1VDLACPo",
@@ -1385,8 +1385,8 @@
       "yt_album": "EROS",
       "artwork_url": "https://kkoimg.melon.co.kr/cm2/album/images/118/91/198/11891198_20250714145747_500.jpg?ad52c64e28297826012030d7ddef1382/melon/resize/96/quality/80/optimize",
       "melon_url": "https://www.melon.com/song/detail.htm?songId=39307948",
-      "spotify_url": "https://open.spotify.com/track/06o2o3TpyR8eGU2ANK21Lp",
-      "apple_url": ""
+      "apple_url": "",
+      "spotify_url": "https://open.spotify.com/track/06o2o3TpyR8eGU2ANK21Lp"
     },
     "2v4VH659WPI": {
       "video_id": "2v4VH659WPI",
@@ -1396,8 +1396,8 @@
       "yt_title": "ToTo",
       "yt_artist": "Lim Young Woong",
       "yt_album": "IM HERO 10",
-      "artwork_url": "https://yt3.googleusercontent.com/ver3z_mWOKJkKkWopYRmrVbc59YVtLM14D5zl0sf1m-_6eDVCqPYtpI5Kv-xaCtn9cWqT12tJJLuE65ckA=w180-h180-l90-rj",
       "spotify_url": "https://open.spotify.com/track/0sRcVXli6eqbPASpVXTWB2",
+      "artwork_url": "https://yt3.googleusercontent.com/ver3z_mWOKJkKkWopYRmrVbc59YVtLM14D5zl0sf1m-_6eDVCqPYtpI5Kv-xaCtn9cWqT12tJJLuE65ckA=w180-h180-l90-rj",
       "apple_url": "",
       "melon_url": ""
     },
@@ -1424,8 +1424,8 @@
       "yt_album": "Good Goodbye",
       "artwork_url": "https://kkoimg.melon.co.kr/cm2/album/images/121/60/000/12160000_20251014164646_500.jpg?131bde718bd1578a1b34b12adabfa153/melon/resize/96/quality/80/optimize",
       "melon_url": "https://www.melon.com/song/detail.htm?songId=600287375",
-      "spotify_url": "https://open.spotify.com/track/3cLXrotzCjYCkN73PewALM",
-      "apple_url": ""
+      "apple_url": "",
+      "spotify_url": "https://open.spotify.com/track/3cLXrotzCjYCkN73PewALM"
     },
     "ujIl_AU6B24": {
       "video_id": "ujIl_AU6B24",
@@ -1540,8 +1540,8 @@
       "yt_artist": "NCT DREAM",
       "yt_album": "DREAM AFTER DREAM",
       "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/9a/12/b9/9a12b999-8abc-b0c2-ba6e-7729562eaab6/888735957383.png/100x100bb.jpg",
-      "melon_url": "https://www.melon.com/song/detail.htm?songId=603574639",
       "apple_url": "",
+      "melon_url": "https://www.melon.com/song/detail.htm?songId=603574639",
       "spotify_url": ""
     },
     "n9h7WZg1oYs": {
@@ -1605,9 +1605,9 @@
       "yt_artist": "BUMJIN",
       "yt_album": "인사",
       "artwork_url": "https://yt3.googleusercontent.com/15wkXs1Mndc-2cplMMNKNdJHHG6hg4Ui1nYBgcdXcpSZVUvHe1uvQxnLrSnSmTLGS_wjcR7rdxHqjnQ=w180-h180-l90-rj",
-      "spotify_url": "https://open.spotify.com/track/0VdwOoAKPe9aGahkpllfkH",
       "apple_url": "",
-      "melon_url": ""
+      "melon_url": "",
+      "spotify_url": "https://open.spotify.com/track/0VdwOoAKPe9aGahkpllfkH"
     },
     "PGADim6UzHE": {
       "video_id": "PGADim6UzHE",
@@ -1644,9 +1644,9 @@
       "yt_artist": "NOWIMYOUNG (나우아임영) Royal 44",
       "yt_album": "Show Me The Money 12 Episode 2",
       "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/f3/fc/6a/f3fc6a43-142f-daf6-e07e-f2917bd24c1e/888272178388_Cover.jpg/100x100bb.jpg",
-      "apple_url": "https://music.apple.com/album/1886030533?i=1886030615",
       "melon_url": "https://www.melon.com/song/detail.htm?songId=601587114",
-      "spotify_url": "https://open.spotify.com/track/1alWuqrk1v7xzECNR8ovRo"
+      "spotify_url": "https://open.spotify.com/track/1alWuqrk1v7xzECNR8ovRo",
+      "apple_url": "https://music.apple.com/album/1886030533?i=1886030615"
     },
     "IHIt9S2DWcQ": {
       "video_id": "IHIt9S2DWcQ",
@@ -1865,9 +1865,9 @@
       "yt_artist": "Hearts2Hearts",
       "yt_album": "ICONIC HEART",
       "artwork_url": "https://yt3.googleusercontent.com/2ig0DkAoM2I7E5RkJZrcm2VBmj2ABW26sRKGpSuck-sePqbQxUT-3MPl42Ses2Yx1gNuKL04N6cQubaA=w180-h180-l90-rj",
-      "spotify_url": "https://open.spotify.com/track/1j5Z0YcfGBoKoydGscerHk",
       "apple_url": "",
-      "melon_url": ""
+      "melon_url": "",
+      "spotify_url": "https://open.spotify.com/track/1j5Z0YcfGBoKoydGscerHk"
     },
     "HaOz1PhGXhs": {
       "video_id": "HaOz1PhGXhs",
@@ -1943,8 +1943,8 @@
       "yt_artist": "임현정 (Lim Hyun Jung)",
       "yt_album": "A Year Out...In The Island",
       "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music/00/2f/94/mzi.crijpvtm.jpg/100x100bb.jpg",
-      "apple_url": "https://music.apple.com/album/345400869?i=345400888",
       "melon_url": "https://www.melon.com/song/detail.htm?songId=1121123",
+      "apple_url": "https://music.apple.com/album/345400869?i=345400888",
       "spotify_url": ""
     },
     "roPmnx9Pglw": {
@@ -1956,8 +1956,8 @@
       "yt_artist": "Panda Gomm 양홍원",
       "yt_album": "오보",
       "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/6c/e8/ea/6ce8ea42-03c6-6e58-6f4b-c432a1ccad36/8800388627842_cover.jpg/100x100bb.jpg",
-      "melon_url": "https://www.melon.com/song/detail.htm?songId=603858396",
       "apple_url": "",
+      "melon_url": "https://www.melon.com/song/detail.htm?songId=603858396",
       "spotify_url": ""
     },
     "0uXWVDGvVVM": {
@@ -2138,8 +2138,8 @@
       "yt_artist": "GOT7",
       "yt_album": "Identify",
       "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/c8/69/31/c8693142-ed51-0667-12fb-987ccb4d60eb/799975600123_Cover.jpg/100x100bb.jpg",
-      "melon_url": "https://www.melon.com/song/detail.htm?songId=4697864",
       "apple_url": "",
+      "melon_url": "https://www.melon.com/song/detail.htm?songId=4697864",
       "spotify_url": ""
     },
     "c84VnpGFbrw": {
@@ -2255,9 +2255,9 @@
       "yt_artist": "NCT WISH",
       "yt_album": "I SPY - The 4th Mini Album",
       "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/4c/f3/e8/4cf3e846-90a3-a703-b73a-433e82f9ffa5/888735957147.png/100x100bb.jpg",
-      "melon_url": "https://www.melon.com/song/detail.htm?songId=603196851",
       "spotify_url": "https://open.spotify.com/track/3kcGkOmFXtaFjVdz7ge1WL",
-      "apple_url": ""
+      "apple_url": "",
+      "melon_url": "https://www.melon.com/song/detail.htm?songId=603196851"
     },
     "1hcYxBmxT3E": {
       "video_id": "1hcYxBmxT3E",
@@ -2488,8 +2488,8 @@
       "yt_title": "Call My Name",
       "yt_artist": "TWS",
       "yt_album": "TO US",
-      "artwork_url": "https://yt3.googleusercontent.com/cxFotWBwgO2WjeKHkKM-itwMgEdb68G0Z5y6lSG1v2uTxbzwP71Zu37BYLjXDDWTuq1bY7yluRY7QrLO=w180-h180-l90-rj",
       "spotify_url": "https://open.spotify.com/track/2CQhZ1HZd2GrfJKxe1aW9Z",
+      "artwork_url": "https://yt3.googleusercontent.com/cxFotWBwgO2WjeKHkKM-itwMgEdb68G0Z5y6lSG1v2uTxbzwP71Zu37BYLjXDDWTuq1bY7yluRY7QrLO=w180-h180-l90-rj",
       "apple_url": "",
       "melon_url": ""
     },
