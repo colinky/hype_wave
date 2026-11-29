@@ -3,6 +3,7 @@ from copy import deepcopy
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 import os
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -36,8 +37,45 @@ class YouTubeChartsBrowserTests(unittest.TestCase):
     def test_missing_browser_preserves_failure_without_installing(self):
         manager = MagicMock()
         manager.__enter__.return_value.webkit.launch.side_effect = RuntimeError("browser executable missing")
-        with patch("playwright.sync_api.sync_playwright", return_value=manager):
+        with (patch.dict(os.environ, {"HYPE_INSTALL_WEBKIT_ON_DEMAND": "0"}),
+              patch("playwright.sync_api.sync_playwright", return_value=manager),
+              patch.object(crawl.subprocess, "run") as install):
             self.assertEqual(crawl.extract_chart_entries_from_browser(crawl.DEFAULT_YOUTUBE_CHARTS_URL), [])
+        install.assert_not_called()
+
+    def test_enabled_browser_fallback_installs_only_when_webkit_is_missing(self):
+        for case in ("missing", "installed", "install_timeout"):
+            with self.subTest(case=case), tempfile.TemporaryDirectory() as directory:
+                manager = MagicMock()
+                webkit = manager.__enter__.return_value.webkit
+                executable = Path(directory) / "webkit"
+                webkit.executable_path = str(executable)
+                if case == "installed":
+                    executable.touch()
+
+                def install_browser(*args, **kwargs):
+                    if case == "install_timeout":
+                        raise subprocess.TimeoutExpired(args[0], kwargs["timeout"])
+                    executable.touch()
+
+                def stop_after_launch(**kwargs):
+                    self.assertTrue(executable.is_file())
+                    raise RuntimeError("stop after the launch check")
+
+                webkit.launch.side_effect = stop_after_launch
+                with (patch.dict(os.environ, {"HYPE_INSTALL_WEBKIT_ON_DEMAND": "1"}),
+                      patch("playwright.sync_api.sync_playwright", return_value=manager),
+                      patch.object(crawl.subprocess, "run", side_effect=install_browser) as install):
+                    self.assertEqual(crawl.extract_chart_entries_from_browser(crawl.DEFAULT_YOUTUBE_CHARTS_URL), [])
+                if case == "installed":
+                    install.assert_not_called()
+                else:
+                    install.assert_called_once_with([sys.executable, "-m", "playwright", "install", "webkit"],
+                                                    check=True, timeout=180)
+                if case == "install_timeout":
+                    webkit.launch.assert_not_called()
+                else:
+                    webkit.launch.assert_called_once_with(headless=True)
 
     def test_live_check_uses_fresh_browser_results_and_fails_without_them(self):
         import check_youtube_charts_browser as check

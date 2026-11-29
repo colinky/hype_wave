@@ -380,7 +380,7 @@ HTTP/API 수집이 실패하거나 주간 데이터가 불완전하면 Playwrigh
 
 로컬에서 브라우저 fallback이나 실제 브라우저 검증이 필요하면 `python -m playwright install webkit`으로 미리 설치합니다. 인증 파일 생성에는 WebKit이 필요하지 않으며 로컬 수집기는 브라우저를 자동 설치하지 않습니다.
 
-일일 동기화와 브라우저 검증 Actions는 `requirements.txt`의 Playwright 1.59.0과 일치하는 `mcr.microsoft.com/playwright/python:v1.59.0-noble` 이미지를 사용합니다. WebKit과 운영체제 의존성이 포함돼 수집 도중 `apt` 설치를 하지 않습니다. Python 3.11과 고정된 Python 의존성은 기존대로 설치합니다. 공개 YouTube 설정 조회는 기존 HTTP 클라이언트를 사용해 Playwright 요청의 `Header overflow` 경로를 피하고, 실제 차트 응답과 화면 기간은 WebKit으로 검증합니다. 브라우저 실행·조회 실패 시 기존 데이터와 플레이리스트를 보존합니다.
+일일 동기화는 `macos-15`에서 Python 3.11과 `requirements.txt`의 고정 의존성을 사용합니다. YouTube 주간 차트 수집이 브라우저 대체 경로에 도달하고 WebKit 실행 파일이 없을 때만 `python -m playwright install webkit`을 호출합니다. 별도의 브라우저 검증 Actions는 WebKit이 포함된 `mcr.microsoft.com/playwright/python:v1.59.0-noble` 이미지를 사용합니다. 공개 YouTube 설정 조회는 기존 HTTP 클라이언트를 사용해 Playwright 요청의 `Header overflow` 경로를 피하고, 실제 차트 응답과 화면 기간은 WebKit으로 검증합니다. 브라우저 설치·실행·조회가 실패하면 공식 재생목록 경로를 시도하며, 검증된 자료가 없으면 기존 차트와 재생목록을 보존합니다.
 
 `python tests/check_youtube_charts_browser.py`는 정상 수집과 강제 HTTP 장애의 브라우저 수집을 실행하고, 동일한 집계 기간·100위 영상 순서를 검증하며 실제 사용한 수집 방식을 출력합니다. 장애 경로는 새 브라우저 응답을 받아야 통과하며, DB·플레이리스트를 변경하지 않습니다. 별도의 `YouTube Charts Browser Check` 작업은 실제 브라우저를 검사하기 위해 WebKit을 미리 설치하고 같은 검증을 수행합니다.
 
@@ -439,7 +439,7 @@ python reconcile_playlist_update.py \
 
 게시 결과는 `requested`(요청), `published`(실제 게시), `publication_mode`, 제외 곡과 사유를 구분합니다. 검증된 부분 게시도 DB 상태는 `published`이며 `publication_mode=partial`로 식별합니다. 부모 작업은 이를 전체 성공과 별도로 집계하고 GitHub Actions 경고로 표시합니다. YouTube는 원본 순위와 매칭 결과가 준비되면 일부 곡이 게시 보류여도 화요일에 재수집하지 않습니다. 공식 원본 100위 검증과 실제 재생목록의 곡 수는 별개의 값입니다.
 
-[`daily-sync.yml`](.github/workflows/daily-sync.yml)은 매일 UTC 07:05(KST 16:05)에 실행되도록 예약되어 있으며 수동 실행도 지원합니다. 같은 워크플로우의 실행은 `daily-unified-music-sync` 그룹으로 직렬화합니다.
+[`daily-sync.yml`](.github/workflows/daily-sync.yml)은 매일 UTC 07:17(KST 16:17)에 실행되도록 예약되어 있으며 수동 실행도 지원합니다. 같은 워크플로우의 실행은 `daily-unified-music-sync` 그룹으로 직렬화합니다.
 
 실행 요일은 UTC로 판단하므로 시작이 지연되어 KST 자정을 지나도 UTC 예정 요일의 작업을 실행합니다. YouTube 주간 차트는 월요일에 수집하고 화요일에 누락 주차만 한 번 복구합니다. 다른 주간 작업은 가장 최근 예정 요일부터 수집·매칭과 게시를 모두 마친 기록이 없으면 다음 일일 실행에서 재시도합니다. 이 재시도는 최근 예정 회차를 대상으로 하며, 과거 여러 누락 주차의 복원은 별도 수동 작업으로 수행합니다.
 
@@ -448,7 +448,7 @@ python reconcile_playlist_update.py \
 ```
 1. Checkout → Python 3.11 설정 → 고정된 Python 의존성 설치
 2. YouTube Music 인증 파일 복원
-3. sync_all.py 실행 (sync_config.json 기반 작업, 이미지에 포함된 WebKit 사용)
+3. sync_all.py 실행 (sync_config.json 기반 작업, 주간 차트의 브라우저 대체 경로에서 필요할 때 WebKit 설치)
 4. 검증된 history.json을 커밋·푸시
 5. 항상 인증 파일 정리
 ```

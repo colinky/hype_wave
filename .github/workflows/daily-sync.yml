@@ -13,10 +13,7 @@ concurrency:
 
 jobs:
   sync-all:
-    runs-on: ubuntu-24.04
-    container:
-      image: mcr.microsoft.com/playwright/python:v1.59.0-noble
-      options: --init
+    runs-on: macos-15
     timeout-minutes: 120
     permissions:
       contents: write
@@ -55,6 +52,7 @@ jobs:
         shell: bash
         env:
           YTMUSIC_AUTH_FILE: .secrets/browser.json
+          HYPE_INSTALL_WEBKIT_ON_DEMAND: '1'
         run: |
           set -euo pipefail
           python sync_all.py

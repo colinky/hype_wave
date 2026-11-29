@@ -18,6 +18,7 @@ import json
 import logging
 import os
 import re
+import subprocess
 import sys
 import time
 import uuid
@@ -762,6 +763,11 @@ def extract_chart_entries_from_browser(url, *, limit=100, chart_period_start=Non
         if parsed.scheme != "https" or parsed.netloc != "charts.youtube.com" or parsed.path != "/charts/TopSongs/kr/weekly":
             raise ValueError("Browser fallback only accepts the official South Korea weekly songs URL")
         with sync_playwright() as playwright:
+            if (os.environ.get("HYPE_INSTALL_WEBKIT_ON_DEMAND") == "1"
+                    and not Path(playwright.webkit.executable_path).is_file()):
+                LOG.info("Installing Playwright WebKit for the YouTube Charts browser fallback")
+                subprocess.run([sys.executable, "-m", "playwright", "install", "webkit"],
+                               check=True, timeout=180)
             browser = playwright.webkit.launch(headless=True)
             try:
                 page = browser.new_page(locale="en-US")
