@@ -942,11 +942,9 @@ def _watch_playlist_for_metadata(client: YTMusic, video_id: str) -> dict[str, An
     try:
         return _read_metadata_with_retry(client.get_watch_playlist, videoId=video_id)
     except KeyError as exc:
-        if exc.args != ("endpoint",):
+        if exc.args not in (("endpoint",), ("videoId",)):
             raise
-        # Some responses omit the optional related/lyrics tab endpoint. Reuse
-        # the installed track parser without requiring those unrelated tabs.
-        from ytmusicapi.parsers.watch import parse_watch_playlist
+        from ytmusicapi.parsers.watch import parse_watch_playlist, parse_watch_track
 
         payload = _read_metadata_with_retry(client._send_request, "next", {
             "videoId": video_id, "playlistId": "RDAMVM" + video_id,
@@ -958,7 +956,30 @@ def _watch_playlist_for_metadata(client: YTMusic, video_id: str) -> dict[str, An
         })
         tabs = payload["contents"]["singleColumnMusicWatchNextResultsRenderer"]["tabbedRenderer"]["watchNextTabbedResultsRenderer"]["tabs"]
         queue = tabs[0]["tabRenderer"]["content"]["musicQueueRenderer"]["content"]["playlistPanelRenderer"]
-        return {"tracks": parse_watch_playlist(queue["contents"])}
+        rows = queue["contents"]
+        if exc.args == ("endpoint",):
+            # The optional related/lyrics tab is missing; the queue may still parse normally.
+            try:
+                return {"tracks": parse_watch_playlist(rows)}
+            except KeyError as queue_error:
+                if queue_error.args != ("videoId",):
+                    raise
+
+        # A recommendation or video counterpart can lack videoId even when the requested track is intact.
+        targets = []
+        for row in rows:
+            if not isinstance(row, dict):
+                continue
+            wrapper = row.get("playlistPanelVideoWrapperRenderer")
+            primary = wrapper.get("primaryRenderer") if isinstance(wrapper, dict) else row
+            track = primary.get("playlistPanelVideoRenderer") if isinstance(primary, dict) else None
+            if isinstance(track, dict) and track.get("videoId") == video_id:
+                targets.append(track)
+        if len(targets) != 1 or "unplayableText" in targets[0]:
+            raise RuntimeError(f"Cannot verify a unique available watch track for {video_id}") from exc
+        verified_row = parse_watch_track(targets[0])
+        LOG.info("Read the exact watch track for %s after a missing videoId", video_id)
+        return {"tracks": [verified_row]}
 
 
 def resolve_bilingual_song(yt_ko: YTMusic, video_id: str) -> dict[str, str]:

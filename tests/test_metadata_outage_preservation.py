@@ -8,9 +8,26 @@ import unittest
 from unittest.mock import Mock, patch
 
 import requests
+from ytmusicapi.parsers.watch import parse_watch_playlist
 import hype_db
 import ytmusic_playlist_sync as sync
 from test_playlist_delta import Playlist
+
+
+def watch_payload(rows):
+    queue = {"playlistPanelRenderer": {"contents": rows}}
+    tab = {"tabRenderer": {"content": {"musicQueueRenderer": {"content": queue}}}}
+    return {"contents": {"singleColumnMusicWatchNextResultsRenderer": {"tabbedRenderer": {
+        "watchNextTabbedResultsRenderer": {"tabs": [tab]}}}}}
+
+
+def watch_row(video_id):
+    return {"playlistPanelVideoRenderer": {
+        "videoId": video_id, "title": {"runs": [{"text": "404 (New Era)"}]},
+        "menu": {"menuRenderer": {"items": []}},
+        "longBylineText": {"runs": [{"text": "KiiiKiii", "navigationEndpoint": {
+            "browseEndpoint": {"browseId": "UCfCiP0obFQZOB6fJqN-eF8A"}}}]},
+    }}
 
 
 class MetadataOutageTests(unittest.TestCase):
@@ -44,6 +61,74 @@ class MetadataOutageTests(unittest.TestCase):
             self.publish(client, ["keep", "song", "new"])
         self.assertEqual(client.items, client.original)
         self.assertEqual(client.timeline, [])
+
+    def test_404_keeps_original_slot_when_recommendation_and_counterpart_lack_video_id(self):
+        old, requested = "MUny_GDYIDM", "KL7km3PxilQ"
+        client = Playlist([old, "keep"])
+        client.canonical = dict.fromkeys((old, requested), "404 (New Era)")
+        client.artist_ids[requested] = "UCfCiP0obFQZOB6fJqN-eF8A"
+        broken = watch_row("unused")
+        del broken["playlistPanelVideoRenderer"]["videoId"]
+        wrapper = {"playlistPanelVideoWrapperRenderer": {"primaryRenderer": watch_row(old),
+                   "counterpart": [{"counterpartRenderer": broken}]}}
+        rows = [broken, wrapper]
+        normal_watch = client.get_watch_playlist
+        def watch(videoId):
+            return {"tracks": parse_watch_playlist(rows)} if videoId == old else normal_watch(videoId)
+        client.get_watch_playlist = watch
+        normal_send = client._send_request
+        reads = []
+        def send(endpoint, body):
+            if endpoint == "next":
+                reads.append(body["videoId"])
+                return watch_payload(rows)
+            return normal_send(endpoint, body)
+        client._send_request = send
+        result = self.publish(client, ["keep", requested])
+        self.assertEqual(result["status"], "published")
+        self.assertEqual(reads, [old, old])  # One recovery read for each locale.
+        self.assertEqual(client.items, list(reversed(client.original)))
+        self.assertEqual((client.adds, client.removes), ([], []))
+
+    def test_video_id_recovery_requires_one_identifiable_primary_track(self):
+        old = "MUny_GDYIDM"
+        target = watch_row(old)
+        missing_id = watch_row(old)
+        del missing_id["playlistPanelVideoRenderer"]["videoId"]
+        unavailable = watch_row(old)
+        unavailable["playlistPanelVideoRenderer"]["unplayableText"] = {"simpleText": "Unavailable"}
+        counterpart_only = {"playlistPanelVideoWrapperRenderer": {"primaryRenderer": watch_row("other"),
+                            "counterpart": [{"counterpartRenderer": target}]}}
+        for rows in ([missing_id], [counterpart_only], [target, target], [unavailable]):
+            with self.subTest(rows=rows):
+                client = Mock()
+                client.get_watch_playlist.side_effect = KeyError("videoId")
+                client._send_request.return_value = watch_payload(rows)
+                with self.assertRaisesRegex(RuntimeError, old):
+                    sync._watch_playlist_for_metadata(client, old)
+                self.assertEqual(client._send_request.call_count, 1)
+
+    def test_normal_watch_has_no_extra_read_and_unknown_key_still_propagates(self):
+        client = Mock()
+        client.get_watch_playlist.return_value = {"tracks": [{"videoId": "ordinary"}]}
+        self.assertEqual(sync._watch_playlist_for_metadata(client, "ordinary"), client.get_watch_playlist.return_value)
+        client.get_watch_playlist.side_effect = KeyError("unexpected")
+        with self.assertRaises(KeyError):
+            sync._watch_playlist_for_metadata(client, "ordinary")
+        client._send_request.assert_not_called()
+
+    def test_missing_tab_endpoint_still_reads_the_queue_with_one_request(self):
+        for partial in (False, True):
+            with self.subTest(partial=partial):
+                rows = [watch_row("ordinary"), watch_row("other")]
+                if partial:
+                    del rows[1]["playlistPanelVideoRenderer"]["videoId"]
+                client = Mock()
+                client.get_watch_playlist.side_effect = KeyError("endpoint")
+                client._send_request.return_value = watch_payload(rows)
+                result = sync._watch_playlist_for_metadata(client, "ordinary")
+                self.assertEqual([t["videoId"] for t in result["tracks"]], ["ordinary"] if partial else ["ordinary", "other"])
+                self.assertEqual(client._send_request.call_count, 1)
 
     def test_failed_alias_lookup_before_add_preserves_original_slots(self):
         client = Playlist(["alias", "keep"])
