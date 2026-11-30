@@ -1038,7 +1038,10 @@ def main() -> int:
     # Verify provider substitutions in one locale; bilingual metadata is fetched separately.
     ytmusic = make_ytmusic(yt_auth, yt_client_id, yt_client_secret, language="en") if needs_ytmusic else None
 
+    db_path = Path(args.db_path).expanduser()
     fallback_error = ""
+    fallback_unchanged = False
+    playlist_evidence = {}
     if args.youtube_charts_csv:
         chart_entries = extract_chart_entries_from_csv(args.youtube_charts_csv, limit=args.track_limit)
         if chart_entries and chart_period_end:
@@ -1058,18 +1061,20 @@ def main() -> int:
             else []
         )
         if use_youtube_charts and not chart_entries and yt_auth and args.job_name == "Weekly-Hot-100":
+            day = datetime.fromisoformat(started_at).astimezone(timezone.utc).date()
             if not chart_period_end:
-                day = datetime.fromisoformat(started_at).astimezone(timezone.utc).date()
-                chart_period_end = (day - timedelta(days=day.weekday() + 4)).isoformat()
+                chart_period_end = (day - timedelta(days=(day.weekday() - 4) % 7 + 1)).isoformat()
                 chart_period_start = default_week_start(chart_period_end)
             try:
                 playlist_reader = ytmusic or make_ytmusic(yt_auth, yt_client_id, yt_client_secret, language="en")
-                chart_entries = weekly_playlist.collect_official_playlist(
-                    playlist_reader, http_session, chart_period_start, chart_period_end)
+                chart_entries, playlist_evidence = weekly_playlist.collect_official_playlist(
+                    playlist_reader, db_path, args.job_name, chart_period_start, chart_period_end, as_of=day)
                 validate_weekly_chart(chart_entries, chart_period_start=chart_period_start, chart_period_end=chart_period_end)
-                LOG.info("Official playlist: verified ranks 1–100, dated top 20 matched for %s", chart_period_end)
+                LOG.info("Using official playlist for week ending %s: %d/100 ranks changed from %s",
+                         chart_period_end, playlist_evidence["changed_ranks"], playlist_evidence["previous_reference_period"])
             except Exception as exc:
                 chart_entries = []
+                fallback_unchanged = isinstance(exc, weekly_playlist.UnchangedPlaylist)
                 fallback_error = f"Official playlist could not verify {chart_period_end}: {exc}"
                 LOG.warning("%s", fallback_error)
     if chart_entries:
@@ -1120,7 +1125,7 @@ def main() -> int:
     )
     if use_youtube_charts and not args.use_source_playlist:
         not_published_message = ""
-        audit_status = "source_error"
+        audit_status = "stale_source" if fallback_unchanged else "source_error"
         if not chart_entries:
             not_published_message = fallback_error or "No YouTube Charts entries were available from latest weekly chart source."
         elif not fetched_chart_period_end:
@@ -1132,8 +1137,6 @@ def main() -> int:
                 not_published_message,
             )
             if not args.dry_run:
-                db_path = Path(args.db_path).expanduser()
-
                 with connect(db_path) as conn:
                     record_chart_source_audit(
                         conn,
@@ -1142,13 +1145,12 @@ def main() -> int:
                         fetched_chart_period_start=fetched_chart_period_start,
                         fetched_chart_period_end=fetched_chart_period_end,
                         status=audit_status,
-                        entry_count=len(chart_entries),
-                        source="youtube_charts_weekly",
+                        entry_count=100 if fallback_unchanged else len(chart_entries),
+                        source=weekly_playlist.SOURCE if fallback_unchanged else "youtube_charts_weekly",
                         message=not_published_message,
                     )
             return 1
 
-    db_path = Path(args.db_path).expanduser()
     if use_youtube_charts and chart_entries and not args.dry_run:
         with connect(db_path) as conn:
             latest_reference_period = latest_ytmusic_reference_period(conn, args.job_name)
@@ -1277,8 +1279,7 @@ def main() -> int:
                         message="YouTube Charts weekly chart collected; " + json.dumps({
                             "collection_method": chart_entries[0].get("collection_method", "api"),
                             "source_collected_at": started_at,
-                            **({"week_evidence": weekly_playlist.REFERENCE_URL, "matched_ranks": 20}
-                               if chart_entries[0].get("source") == weekly_playlist.SOURCE else {}),
+                            **playlist_evidence,
                         }, ensure_ascii=False),
                     )
                 conn.commit()

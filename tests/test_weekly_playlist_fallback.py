@@ -1,3 +1,4 @@
+from datetime import date
 import os
 from pathlib import Path
 import sys
@@ -5,7 +6,7 @@ import tempfile
 import unittest
 from unittest.mock import Mock, patch
 
-from hype_db import connect, export_frontend_history
+from hype_db import connect, export_frontend_history, init_db, persist_crawled_tracks
 from hype_db_reports import _apple_history_anchor_jobs
 import sync_all
 import ytmusic_to_ytmusic_crawl as crawl
@@ -31,16 +32,8 @@ def chart():
     ]
 
 
-def reference(rows, date="13–19 Nov 2026"):
-    body = "".join(
-        f'<tr><td>{t["rank"]}</td><td><div><span title="{t["title"]}"></span></div>'
-        f"<div><span>{t['artist']}</span></div></td></tr>"
-        for t in rows[:20]
-    )
-    return (
-        f'<h1>YouTube Top Songs South Korea</h1><button aria-label="Chart date, {date}">Weekly · {date}</button>'
-        f"<table><tbody>{body}</tbody></table>"
-    )
+def save_order(db, rows, end="2026-11-12", job="Weekly-Hot-100"):
+    persist_crawled_tracks(db, service="ytmusic", job_name=job, chart_date=end, tracks=rows)
 
 
 class WeeklyFallbackTests(unittest.TestCase):
@@ -93,25 +86,61 @@ class WeeklyFallbackTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 weekly.official_playlist_rows(client)
 
-    def test_dated_top_twenty(self):
+    def test_rank_comparison_uses_the_latest_earlier_raw_chart(self):
         rows = chart()
-        weekly.verify_week(rows, reference(rows), START, END)
-        for html in (
-            reference(rows, "6–12 Nov 2026"),
-            reference(rows).replace("South Korea", "Japan"),
-            reference(rows).replace("Song 20", "Song 20 (Live)"),
-            reference(rows).replace("Artist", "Another Artist", 1),
-            reference(rows[:19]),
-            reference(rows[:5] + rows[6:]),
+        day = date(2026, 11, 23)
+        with (
+            tempfile.TemporaryDirectory() as tmp,
+            patch.dict(os.environ, HYPE_DB_BACKEND="sqlite"),
+            patch.object(weekly, "official_playlist_rows", return_value=rows) as fetch,
         ):
-            with self.subTest(), self.assertRaises(ValueError):
-                weekly.verify_week(rows, html, START, END)
-        rows[2].update(title="삐그덕 (seesaw) (feat. 아이유(IU))", artist="Crush")
-        localized = reference(rows).replace(rows[2]["title"], "seesaw (feat. IU)")
-        weekly.verify_week(rows, localized, START, END)
-        with self.assertRaises(ValueError):
-            weekly.verify_week(rows, localized.replace("feat. IU", "feat. Other"), START, END)
-        weekly.verify_week(rows, reference(rows, "29 Dec 2023–4 Jan 2024"), "2023-12-29", "2024-01-04")
+            db = Path(tmp) / "weekly.db"
+            init_db(db)
+
+            def collect():
+                return weekly.collect_official_playlist(None, db, "Weekly-Hot-100", START, END, as_of=day)
+
+            with self.assertRaisesRegex(ValueError, "complete previous"):
+                collect()
+            fetch.assert_not_called()
+            baseline = chart()
+            baseline[0].update(song_id="older000001", video_id="older000001")
+            save_order(db, baseline, "2026-11-05")
+            save_order(db, chart())
+            # Neither metadata nor local playability changes the original chart rank.
+            rows[0].update(title="현지화 제목")
+            rows[38].update(source_unavailable=False)
+            with self.assertRaisesRegex(ValueError, "unchanged from 2026-W46"):
+                collect()
+            rows[-1].update(song_id="new00000100", video_id="new00000100", title="New entry")
+            saved, evidence = collect()
+            self.assertEqual(evidence, {"previous_reference_period": "2026-W46", "compared_ranks": 100, "changed_ranks": 1})
+            self.assertEqual(saved, rows)
+            # A retry of the same week still compares with the preceding chart.
+            save_order(db, rows, END)
+            self.assertEqual(collect()[1], evidence)
+            rows[:] = chart()
+            rows[-2], rows[-1] = rows[-1], rows[-2]
+            rows[-2]["rank"], rows[-1]["rank"] = 99, 100
+            self.assertEqual(collect()[1]["changed_ranks"], 2)
+            with connect(db) as conn:
+                conn.execute("DELETE FROM playlist_order WHERE reference_period='2026-W46' AND rank_order=39")
+            with self.assertRaisesRegex(ValueError, "complete previous"):
+                collect()
+            with self.assertRaisesRegex(ValueError, "historical"):
+                weekly.collect_official_playlist(None, db, "Weekly-Hot-100", START, END, as_of=date(2026, 11, 27))
+
+    def test_same_rank_with_official_audio_or_missing_source_id(self):
+        current = chart()[0]
+        saved = dict(song_id="source00001", official_audio_id=current["video_id"],
+                     title_en=current["title"], artist_en=current["artist"], title_ko="", artist_ko="")
+        self.assertTrue(weekly._same_ranked_song(current, saved))
+        saved.update(song_id="fallback:ytmusic:csv:song1", official_audio_id=None)
+        self.assertTrue(weekly._same_ranked_song(current, saved))
+        self.assertFalse(weekly._same_ranked_song({**current, "artist": "Other"}, saved))
+        saved.update(song_id="source00001")
+        self.assertTrue(weekly._same_ranked_song({**current, "song_id": "fallback:ytmusic:playlist:1", "video_id": ""}, saved))
+        self.assertFalse(weekly._same_ranked_song(current, saved))
 
     def test_wrong_week_csv_falls_through_and_accepts_missing_video_in_dated_csv(self):
         from requests import Response
@@ -202,14 +231,17 @@ class WeeklyFallbackTests(unittest.TestCase):
                 patch.object(sys, "argv", argv),
                 patch.object(crawl, "make_ytmusic", return_value=client),
                 patch.object(weekly, "official_playlist_rows", return_value=rows) as fallback,
-                patch.object(crawl.http_session, "get", return_value=Mock(text=reference(rows))),
+                patch.object(crawl.http_session, "get", side_effect=AssertionError("unexpected secondary source")),
                 patch.object(crawl, "extract_chart_entries_from_youtube_charts", return_value=[]) as official,
             ):
+                prior = chart()
+                prior[-1].update(song_id="old00000100", video_id="old00000100")
+                save_order(db, prior)
                 self.assertEqual(crawl.main(), 0)
                 with connect(db, read_only=True) as conn:
                     self.assertTrue(sync_all.youtube_week_ready(conn, "Weekly-Hot-100", END))
                     slots = conn.execute(
-                        "SELECT rank_order FROM playlist_order ORDER BY rank_order"
+                        "SELECT rank_order FROM playlist_order WHERE reference_period='2026-W47' ORDER BY rank_order"
                     ).fetchall()
                     self.assertEqual([r[0] for r in slots], list(range(1, 101)))
                     result = sync_all.publication_result(
@@ -217,6 +249,9 @@ class WeeklyFallbackTests(unittest.TestCase):
                     )
                     self.assertEqual((result["mode"], result["published"]), ("partial", 99))
                     self.assertEqual(result["excluded"][0]["position"], 39)
+                    audit = conn.execute("SELECT message FROM chart_source_audit WHERE status='published'").fetchone()[0]
+                    self.assertIn('"changed_ranks": 1', audit)
+                    self.assertIn('"previous_reference_period": "2026-W46"', audit)
                 # The history date is the next day of the completed Apple source.
                 with connect(db) as conn:
                     uid = conn.execute(
@@ -239,24 +274,27 @@ class WeeklyFallbackTests(unittest.TestCase):
                 history = export_frontend_history(db, Path(tmp) / "history.json", expected_date="2026-11-23")
                 self.assertEqual(history["rankings"]["2026-11-23"][actual[0]]["ytmusic_rank"], 1)
                 # The same source must not be persisted or published as a different week.
-                with patch.object(sys, "argv", argv + ["--chart-period-end", "2026-11-26"]):
+                with (
+                    patch.object(sys, "argv", argv + ["--chart-period-end", "2026-11-26"]),
+                    patch.dict(os.environ, HYPE_MATCH_STARTED_AT="2026-11-30T07:05:00+00:00"),
+                ):
                     self.assertEqual(crawl.main(), 1)
                 with connect(db, read_only=True) as conn:
                     self.assertEqual(
                         conn.execute(
-                            "SELECT DISTINCT reference_period FROM playlist_order WHERE service='ytmusic'"
+                            "SELECT count(*) FROM playlist_order WHERE service='ytmusic' AND reference_period='2026-W48'"
                         ).fetchone()[0],
-                        "2026-W47",
+                        0,
                     )
                     self.assertEqual(
                         conn.execute("SELECT count(*) FROM playlist_update_runs").fetchone()[0], 1
                     )
-                    self.assertEqual(
-                        conn.execute(
-                            "SELECT expected_chart_period_end FROM chart_source_audit WHERE status='source_error'"
-                        ).fetchone()[0],
-                        "2026-11-26",
-                    )
+                    held = conn.execute(
+                        "SELECT * FROM chart_source_audit WHERE status='stale_source'"
+                    ).fetchone()
+                    self.assertEqual((held["expected_chart_period_end"], held["entry_count"], held["source"]),
+                                     ("2026-11-26", 100, weekly.SOURCE))
+                    self.assertIn("unchanged from 2026-W47", held["message"])
                 official.return_value = [
                     {
                         **r,
@@ -267,7 +305,7 @@ class WeeklyFallbackTests(unittest.TestCase):
                     }
                     for r in rows
                 ]
-                # The normal path must never contact either playlist fallback source.
+                # A dated official chart takes precedence even when its ranks are unchanged.
                 fallback.reset_mock()
                 with patch.object(sys, "argv", argv + ["--db-only", "--no-resolve", "--dry-run"]):
                     self.assertEqual(crawl.main(), 0)

@@ -7,7 +7,6 @@ import re
 import unicodedata
 from datetime import date
 
-from bs4 import BeautifulSoup
 from ytmusicapi.continuations import get_continuations_2025
 from ytmusicapi.navigation import (
     CONTENT,
@@ -23,9 +22,12 @@ from ytmusicapi.parsers.playlists import parse_playlist_header_meta, parse_playl
 from ytmusic_playlist_sync import _read_metadata_with_retry
 
 PLAYLIST_ID = "PL4fGSI1pDJn6jXS_Tv_N9B8Z0HTRVJE0m"
-REFERENCE_URL = "https://chartex.com/charts/youtube/weekly/south-korea"
 SOURCE = "youtube_charts_official_playlist"
 HELD = "unavailable_no_verified_recording"
+
+
+class UnchangedPlaylist(ValueError):
+    """The official playlist still has the previous chart's 100 ranked songs."""
 
 
 def official_playlist_rows(client):
@@ -101,85 +103,57 @@ def _key(text):
     return "".join(c for c in unicodedata.normalize("NFKC", text).casefold() if c.isalnum())
 
 
-def _names(credits):
-    # Keep credited guests, including an English name in a Korean credit (아이유(IU)).
-    names = []
-    for name in re.split(r",|\s+&\s+", credits):
-        if name.strip():
-            names.append({_key(name)} | {_key(alias) for alias in re.findall(r"\(([A-Za-z0-9 .-]+)\)", name)})
-    return names
+def _same_ranked_song(row, saved):
+    if row["song_id"] in (saved["song_id"], saved["official_audio_id"]):
+        return True
+    if row["video_id"] and not saved["song_id"].startswith("fallback:"):
+        return False
+    # A missing video ID gets a source-specific synthetic key in the CSV and playlist.
+    credits = (row["title"].strip().casefold(), row["artist"].strip().casefold())
+    return any(
+        credits == ((saved[f"title_{lang}"] or "").strip().casefold(), (saved[f"artist_{lang}"] or "").strip().casefold())
+        for lang in ("en", "ko")
+    )
 
 
-def _song_identity(title, artists):
-    main_names = _names(artists)
-    credit = re.search(r"\s*\((?:feat\.?|ft\.?|narr\.?)\s+(.+)\)$", title, re.I)
-    if credit:
-        artists += ", " + credit[1]
-        title = title[: credit.start()]
-    titles = {_key(title)}
-    translation = re.fullmatch(r"(?=.*[가-힣]).+?\s+\(([a-zA-Z0-9 '’-]+)\)", title)
-    if translation and not re.search(
-        r"\b(live|remix|ver|version|instrumental|acoustic|edit|remaster(?:ed)?|sped|slowed|english|japanese|korean|chinese)\b",
-        translation[1],
-        re.I,
-    ):
-        titles.add(_key(translation[1]))
-    return titles, main_names, _names(artists)
+def collect_official_playlist(client, db_path, job_name, start, end, *, as_of):
+    from hype_db import connect, reference_period_for_date
 
-
-def verify_week(rows, html, start, end):
     first, last = date.fromisoformat(start), date.fromisoformat(end)
     if first.weekday() != 4 or last.weekday() != 3 or (last - first).days != 6:
         raise ValueError("Expected a Friday–Thursday YouTube chart period")
-    page = BeautifulSoup(html, "html.parser")
-    heading = page.find("h1")
-    if not heading or heading.get_text(strip=True) != "YouTube Top Songs South Korea":
-        raise ValueError("Wrong reference country or chart type")
-    button = page.select_one('button[aria-label^="Chart date,"]')
-    period = button.get_text(" ", strip=True) if button else ""
-    start_format = "%d" if first.month == last.month else "%d %b" if first.year == last.year else "%d %b %Y"
-    label = first.strftime(start_format) + "–" + last.strftime("%d %b %Y")
+    if not 1 <= (as_of - last).days <= 7:
+        raise ValueError(f"The undated live playlist cannot verify a historical or future week ending {end}")
 
-    def display_date(value):
-        return re.sub(r"\b0(?=\d)", "", re.sub(r"\s*[-–—]\s*", "–", value)).replace("Sept ", "Sep ")
+    target_period = reference_period_for_date(job_name, end)
+    with connect(db_path, read_only=True) as conn:
+        previous = conn.execute(
+            """WITH previous AS (
+                   SELECT MAX(reference_period) AS period FROM playlist_order
+                   WHERE service='ytmusic' AND job_name=? AND source_variant='default'
+                     AND reference_period LIKE '____-W__' AND reference_period < ?
+               )
+               SELECT p.reference_period, p.rank_order, p.song_id, r.related_song_id AS official_audio_id,
+                      t.title_en, t.artist_en, t.title_ko, t.artist_ko
+               FROM playlist_order p JOIN previous ON p.reference_period=previous.period
+               LEFT JOIN track_list t ON t.service=p.service AND t.song_id=p.song_id
+               LEFT JOIN source_song_relations r ON r.service=p.service AND r.source_song_id=p.song_id
+                    AND r.related_service='ytmusic' AND r.relation_type='youtube_charts_atv_external_video_id'
+               WHERE p.service='ytmusic' AND p.job_name=? AND p.source_variant='default'
+               ORDER BY p.rank_order""",
+            (job_name, target_period, job_name),
+        ).fetchall()
+    if [r["rank_order"] for r in previous] != list(range(1, 101)) or any(not r["song_id"] for r in previous):
+        raise ValueError(f"Cannot compare {target_period} without a complete previous weekly chart (ranks 1–100)")
 
-    if display_date(period) != "Weekly · " + display_date(label):
-        raise ValueError(f"Reference date {period!r} does not confirm {start}..{end}")
-    top = page.select("table tbody tr")[:20]
-    if len(top) != 20 or len(rows) != 100:
-        raise ValueError("Incomplete corroborating top 20 or official top 100")
-    for rank, (row, tr) in enumerate(zip(rows, top), 1):
-        cells = tr.find_all("td", recursive=False)
-        if len(cells) < 2 or cells[0].get_text(strip=True) != str(rank) or row["rank"] != rank:
-            raise ValueError(f"Reference rank mismatch at {rank}")
-        name = cells[1].select_one('a[title][href^="/song/"], span[title]')
-        credits = name.parent.find_next_sibling("div") if name else None
-        if not credits:
-            raise ValueError(f"Missing reference credits at {rank}")
-        artists = ", ".join(
-            tag.get_text(strip=True) for tag in credits.select(':scope > a[href^="/artist/"], :scope > span')
-        )
-        if not artists:
-            raise ValueError(f"Missing reference artist at {rank}")
-        titles, main, names = _song_identity(row["title"], row["artist"])
-        other_titles, other_main, other_names = _song_identity(name["title"], artists)
-        if (
-            not titles.intersection(other_titles)
-            or not any(left & right for left in main for right in other_main)
-            or not all(any(n & m for m in other_names) for n in names)
-            or not all(any(m & n for n in names) for m in other_names)
-        ):
-            raise ValueError(f"Dated top 20 differs from the official playlist at rank {rank}")
-
-
-def collect_official_playlist(client, session, start, end):
     rows = official_playlist_rows(client)
-    response = session.get(REFERENCE_URL, timeout=20)
-    response.raise_for_status()
-    verify_week(rows, response.text, start, end)
+    previous_period = previous[0]["reference_period"]
+    changed = sum(not _same_ranked_song(row, saved) for row, saved in zip(rows, previous, strict=True))
+    if not changed:
+        raise UnchangedPlaylist(f"All 100 ranks are unchanged from {previous_period}; holding {target_period}")
     for row in rows:
         row.update(chart_period_start=start, chart_period_end=end, collection_method="official_playlist")
-    return rows
+    return rows, {"previous_reference_period": previous_period, "compared_ranks": 100, "changed_ranks": changed}
 
 
 def unavailable_replacement(client, row, cached, limit):
