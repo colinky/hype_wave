@@ -439,7 +439,7 @@ python reconcile_playlist_update.py \
 
 게시 결과는 `requested`(요청), `published`(실제 게시), `publication_mode`, 제외 곡과 사유를 구분합니다. 검증된 부분 게시도 DB 상태는 `published`이며 `publication_mode=partial`로 식별합니다. 부모 작업은 이를 전체 성공과 별도로 집계하고 GitHub Actions 경고로 표시합니다. YouTube는 원본 순위와 매칭 결과가 준비되면 일부 곡이 게시 보류여도 화요일에 재수집하지 않습니다. 공식 원본 100위 검증과 실제 재생목록의 곡 수는 별개의 값입니다.
 
-[`daily-sync.yml`](.github/workflows/daily-sync.yml)은 매일 UTC 07:17(KST 16:17)에 실행되도록 예약되어 있으며 수동 실행도 지원합니다. 같은 워크플로우의 실행은 `daily-unified-music-sync` 그룹으로 직렬화합니다.
+[`daily-sync.yml`](.github/workflows/daily-sync.yml)은 매일 한국시간 15:53과 16:17(UTC 06:53과 07:17)에 실행되도록 예약되어 있으며 수동 실행도 지원합니다. 같은 워크플로우의 실행은 `daily-unified-music-sync` 그룹으로 직렬화합니다.
 
 실행 요일은 UTC로 판단하므로 시작이 지연되어 KST 자정을 지나도 UTC 예정 요일의 작업을 실행합니다. YouTube 주간 차트는 월요일에 수집하고 화요일에 누락 주차만 한 번 복구합니다. 다른 주간 작업은 가장 최근 예정 요일부터 수집·매칭과 게시를 모두 마친 기록이 없으면 다음 일일 실행에서 재시도합니다. 이 재시도는 최근 예정 회차를 대상으로 하며, 과거 여러 누락 주차의 복원은 별도 수동 작업으로 수행합니다.
 

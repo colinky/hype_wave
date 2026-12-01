@@ -3,8 +3,9 @@ name: Daily Unified Music Sync
 on:
   workflow_dispatch:
   schedule:
-    # Daily at 07:17 UTC (16:17 KST); sync_all uses UTC scheduling weekdays.
+    # Daily at 06:53 and 07:17 UTC (15:53 and 16:17 KST).
     # YouTube collects on UTC Monday, with one Tuesday recovery for a missing chart.
+    - cron: "53 6 * * *"
     - cron: "17 7 * * *"
 
 concurrency:
