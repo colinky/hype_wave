@@ -1,0 +1,136 @@
+name: December 4 playlist evidence
+on:
+  push:
+    branches: [diagnose-dec04-playlist-publication]
+    paths: [.github/workflows/diagnose-dec04-playlists.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  inspect:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install --quiet -r requirements.txt
+      - name: Read the recorded differences and replay the comparisons
+        env:
+          HYPE_DB_BACKEND: aiven
+          AIVEN_DB_URI: ${{ secrets.AIVEN_DB_URI }}
+          AIVEN_DB_HOST: ${{ secrets.AIVEN_DB_HOST }}
+          AIVEN_DB_CA_CERTIFICATE: ${{ secrets.AIVEN_DB_CA_CERTIFICATE }}
+          YTMUSIC_BROWSER_JSON: ${{ secrets.YTMUSIC_BROWSER_JSON }}
+          PGOPTIONS: '-c default_transaction_read_only=on -c statement_timeout=15000'
+        run: |
+          python - <<'PY'
+          import json
+          import logging
+          import os
+          import re
+          import tempfile
+          from pathlib import Path
+          
+          from hype_db import get_playlist_update_run
+          from ytmusic_playlist_sync import (
+              _compare_playlist_video_ids, _watch_playlist_for_metadata,
+              bilingual_cache_read_only, make_ytmusic,
+          )
+          
+          logging.disable(logging.CRITICAL)
+          runs = {
+              320: "8883073eb4874717a1a5dcd8daee5a3b",
+              321: "3dcc3107c4a743d083c95ce75c65c83d",
+              322: "a9e9c6b273ac4d829ee93080eaa16c6e",
+          }
+          reasons = {"metadata_error", "order_mismatch", "title_mismatch", "author_mismatch",
+                     "duration_mismatch", "version_mismatch", "missing_actual_id",
+                     "missing_expected_id", "metadata_equivalent"}
+          def public_id(value):
+              return value if re.fullmatch(r"[a-zA-Z0-9_-]{11}", value or "") else None
+          
+          def error_kind(row):
+              error = str((row or {}).get("error") or "")
+              if not error:
+                  return None
+              for hint in ("artist_identity_missing", "missing videoDetails", "does not match",
+                           "missing title, author, or duration", "JSONDecodeError", "Timeout",
+                           "ConnectionError", "KeyError", "HTTP 429", "HTTP 403", "HTTP 404"):
+                  if hint in error:
+                      return hint
+              return "other lookup error"
+          
+          def report(tag, **data):
+              print(tag, json.dumps(data, ensure_ascii=True), flush=True)
+          
+          def show(tag, row, **extra):
+              artist = row.get("artist_identity") or {}
+              report(tag, expected=public_id(row.get("expected_id")), actual=public_id(row.get("actual_id")),
+                     reason=row.get("reason") if row.get("reason") in reasons else "other",
+                     expected_error=error_kind(row.get("expected")), actual_error=error_kind(row.get("actual")),
+                     artist_error=error_kind(artist), expected_artist_found=bool(artist.get("expected")),
+                     actual_artist_found=bool(artist.get("actual")),
+                     checks={k:bool(row.get("checks", {}).get(k)) for k in ("title","duration","author","version")},
+                     **extra)
+          
+          pairs = set()
+          baseline = None
+          try:
+              for number, run_id in runs.items():
+                  run = get_playlist_update_run("hype_wave_data.db", run_id, read_only=True)
+                  if not run:
+                      report("AUDIT_MISSING", run=number)
+                      continue
+                  rejected = [row for row in run["differences"] if not row.get("accepted")]
+                  report("AUDIT", run=number, requested=run["requested_count"], restored=run["restore_verified"],
+                         actual=len(run["actual_items"]), rejected=len(rejected))
+                  for row in rejected:
+                      show("REJECTED", row, run=number, batch_position=row.get("position"))
+                      a, b = public_id(row.get("expected_id")), public_id(row.get("actual_id"))
+                      if a and b:
+                          pairs.add((a,b))
+              baseline = get_playlist_update_run("hype_wave_data.db", "0dd9fd5dea29406fb9558d786cc6597d", read_only=True)
+          except Exception as exc:
+              report("AUDIT_ERROR", kind=type(exc).__name__)
+          
+          with tempfile.TemporaryDirectory() as directory, bilingual_cache_read_only():
+              p = Path(directory, "browser.json")
+              p.write_text(os.environ.pop("YTMUSIC_BROWSER_JSON"))
+              p.chmod(0o600)
+              client = make_ytmusic(str(p))
+              try:
+                  playlist = client.get_playlist("PLtawHGpcUVZXKVkfIElFeaWB6g6d1o9Dr", limit=None)
+                  tracks = playlist["tracks"]
+                  observed = {row.get("setVideoId") for row in tracks}
+                  old = baseline["actual_items"] if baseline else []
+                  missing = [(i, public_id(row["video_id"])) for i, row in enumerate(old, 1)
+                             if row["set_video_id"] not in observed]
+                  report("HYPE", count=playlist.get("trackCount"), returned=len(tracks), prior=len(old),
+                         missing_count=len(missing), missing=missing[:10], target_present=any(row.get("videoId")=="tbE8wcvQMyk" for row in tracks))
+              except Exception as exc:
+                  report("HYPE_READ_ERROR", kind=type(exc).__name__)
+              cache = {}
+              for a,b in sorted(pairs)[:20]:
+                  try:
+                      replay = _compare_playlist_video_ids(client, [a], [b], metadata_cache=cache)
+                      for row in replay["differences"]:
+                          show("PAIR_REPLAY", row)
+                  except Exception as exc:
+                      report("PAIR_ERROR", expected=a, actual=b, kind=type(exc).__name__)
+              for video in sorted({video for pair in sorted(pairs)[:20] for video in pair}):
+                  for lang in ("ko", "en"):
+                      try:
+                          watch = _watch_playlist_for_metadata(make_ytmusic(None,language=lang), video)
+                          exact = [t for t in watch.get("tracks") or [] if t.get("videoId")==video]
+                          artists = (exact[0].get("artists") or []) if exact else []
+                          report("WATCH", video=video, language=lang, exact=len(exact), title=bool(exact and exact[0].get("title")),
+                                 artists=len(artists), linked_artists=sum(bool(ar.get("id")) for ar in artists if isinstance(ar,dict)),
+                                 first_returned=public_id((watch.get("tracks") or [{}])[0].get("videoId")))
+                      except Exception as exc:
+                          report("WATCH_ERROR", video=video, language=lang, kind=type(exc).__name__)
+          PY
