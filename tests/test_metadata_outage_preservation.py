@@ -172,6 +172,64 @@ class MetadataOutageTests(unittest.TestCase):
         self.assertEqual(client.timeline, [])
         evidence.assert_not_called()
 
+    def test_artist_exclusion_needs_two_valid_queues_and_verified_replacement(self):
+        client = Playlist([])
+        client.canonical["actual"] = "old"
+        watch = client.get_watch_playlist
+        missing = watch("another")
+        for first, second in [(missing, watch("old")), ({"tracks": []}, missing),
+                              ({"tracks": [{}]}, missing), (missing, {"tracks": watch("old")["tracks"] * 2}),
+                              (missing, requests.HTTPError("429")), (missing, requests.HTTPError("503"))]:
+            with self.subTest(first=first, second=second):
+                def queue(videoId):
+                    if videoId == "old":
+                        if isinstance(second, Exception):
+                            raise second
+                        return second
+                    return watch(videoId)
+                ko, en = Mock(wraps=client), Mock(wraps=client)
+                ko.get_watch_playlist.side_effect = lambda videoId: first if videoId == "old" else watch(videoId)
+                en.get_watch_playlist.side_effect = queue
+                with patch.object(sync, "make_ytmusic", side_effect=[ko, en]):
+                    result = sync._compare_playlist_video_ids(client, ["old"], ["actual"])
+                self.assertEqual(result["differences"][0]["reason"], "metadata_error")
+        with patch.object(sync, "make_ytmusic", return_value=client), \
+                patch.object(client, "get_watch_playlist", return_value=missing):
+            result = sync._compare_playlist_video_ids(client, ["old"], ["actual"])
+        self.assertEqual(result["differences"][0]["reason"], "metadata_error")
+
+    def test_late_artist_exclusion_requires_the_requested_add_receipt(self):
+        client = Playlist(["keep", "replacement"])
+        row = {"position": 2, "reason": "requested_artist_identity_unavailable", "accepted": False,
+               "expected_id": "old", "actual_id": "replacement"}
+        for receipts in ({}, {"original-1": "different"}):
+            self.assertIsNone(sync._publish_without_unverified_substitutions(
+                client, "fixture", ["keep", "old"], client.items, {"differences": [row]},
+                evidence=Mock(), added_slots=receipts))
+        self.assertEqual(client.timeline, [])
+        result = sync._publish_without_unverified_substitutions(
+            client, "fixture", ["keep", "old"], client.items, {"differences": [row]},
+            evidence=Mock(return_value={"seq": 1}), added_slots={"original-1": "old"})
+        self.assertEqual(result[0], client.original[:1])
+
+    def test_deletion_requires_explicit_provider_evidence_for_candidate(self):
+        client = Mock()
+        client.get_song.return_value = {"playabilityStatus": {"status": "UNPLAYABLE", "reason": "Video unavailable"}}
+        reason = "This video is no longer available due to a copyright claim by Genie Music."
+        def watch_page(message):
+            renderer = {"subreason": {"runs": [{"text": message}]}}
+            return "var ytInitialPlayerResponse = " + json.dumps({"playabilityStatus": {
+                "status": "ERROR", "errorScreen": {"playerErrorMessageRenderer": renderer}}}) + ";"
+        with patch.object(requests, "get") as fetch:
+            for code, message, expected in [(200, reason, reason), (200, "Not available in your country", ""),
+                                             (200, "Video unavailable", ""), (403, reason, "")]:
+                fetch.return_value.status_code = code
+                fetch.return_value.text = watch_page(message)
+                self.assertEqual(sync._deleted_video_reason(client, "deleted"), expected)
+            self.assertEqual(fetch.call_args.kwargs["params"]["v"], "deleted")
+            client.get_song.return_value["videoDetails"] = {"videoId": "other"}
+            self.assertEqual(sync._deleted_video_reason(client, "deleted"), "")
+
     def test_response_diagnostic_keeps_status_without_sensitive_content(self):
         response = requests.Response()
         response.status_code = 403

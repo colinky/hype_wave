@@ -2380,15 +2380,25 @@ def chunked(values: list[Any], size: int) -> list[list[Any]]:
     return [values[i : i + size] for i in range(0, len(values), size)]
 
 
+class StablePlaylistCountMismatch(RuntimeError):
+    def __init__(self, message, items, count):
+        super().__init__(message)
+        self.items = items
+        self.count = count
+
+
 def get_existing_playlist_items(
     ytmusic: YTMusic, playlist_id: str, *, expected_items: list[dict[str, str]] | None = None,
+    hidden_items=(),
 ) -> list[dict[str, str]]:
     """Prove complete item ownership; callers still verify song identity separately."""
     expected_items = _audit_playlist_items(expected_items) if expected_items is not None else None
+    previous = None
     for attempt in range(3):
         try:
             playlist = ytmusic.get_playlist(playlist_id, limit=None)
         except Exception as exc:
+            previous = None
             status = getattr(getattr(exc, "response", None), "status_code", None)
             transient = isinstance(exc, (
                 json.JSONDecodeError, requests.exceptions.JSONDecodeError,
@@ -2425,6 +2435,7 @@ def get_existing_playlist_items(
         try:
             _playlist_slots(items)
         except RuntimeError:
+            previous = None
             if attempt == 2:
                 raise
             # A paginated read can mix states while a move settles. Never deduplicate it.
@@ -2433,6 +2444,15 @@ def get_existing_playlist_items(
             time.sleep(attempt + 1)
             continue
         reported_count = playlist.get("trackCount")
+        if hidden_items:
+            hidden_slots = {item["set_video_id"] for item in hidden_items}
+            if (str(reported_count) == str(len(items) + len(hidden_slots))
+                    and hidden_slots.isdisjoint(_playlist_slots(items))):
+                return items
+            if attempt == 2:
+                raise RuntimeError("Playlist count or visible slots no longer match confirmed hidden items")
+            time.sleep(attempt + 1)
+            continue
         if (
             isinstance(reported_count, int)
             or isinstance(reported_count, str) and reported_count.isdigit()
@@ -2446,12 +2466,77 @@ def get_existing_playlist_items(
                 if expected_items is not None and _same_owned_slots(items, expected_items):
                     LOG.warning("%s; complete ordered ownership receipts verify all %d tracks", message, len(items))
                     return items
+                if int(reported_count) > len(items) and previous == (items, int(reported_count)):
+                    raise StablePlaylistCountMismatch(message, items, int(reported_count))
                 raise RuntimeError(message)
             # The count header can lag acknowledged edits; retry only the read.
             LOG.warning("%s; retrying playlist read (%d/3)", message, attempt + 2)
+            previous = (items, int(reported_count))
             time.sleep(attempt + 1)
             continue
         return items
+
+
+def _deleted_video_reason(ytmusic, video_id):
+    def removal_reason(player):
+        status = player.get("playabilityStatus", {})
+        if status.get("status") not in {"ERROR", "UNPLAYABLE"}:
+            return ""
+        renderer = status.get("errorScreen", {}).get("playerErrorMessageRenderer", {})
+        messages = [status.get("reason", "")]
+        for field in ("reason", "subreason"):
+            label = renderer.get(field, {})
+            messages.append(label.get("simpleText") or "".join(r.get("text", "") for r in label.get("runs", [])))
+        return next((msg for msg in messages if re.search(
+            r"\b(?:this (?:video|song) (?:has been|was) (?:deleted|removed by (?:the |its )?(?:uploader|owner))|"
+            r"copyright (?:claim|removal request) by)\b|^(?:video|song) deleted[.!]?$|"
+            r"(?:저작권[^.]{0,80}삭제|(?:업로더|게시자)[^.]{0,30}삭제)", msg, re.I)
+            and not re.search(r"\b(?:country|region|territory)\b|국가|지역", msg, re.I)), "")
+
+    player = _read_metadata_with_retry(ytmusic.get_song, video_id)
+    if player.get("videoDetails", {}).get("videoId", video_id) != video_id:
+        return ""
+    reason = removal_reason(player)
+    if reason or player.get("playabilityStatus", {}).get("status") not in {"ERROR", "UNPLAYABLE"}:
+        return reason
+    # Music can return a generic error while the public watch player names the removal.
+    page = requests.get("https://www.youtube.com/watch", params={"v": video_id, "hl": "en"},
+                        timeout=10, allow_redirects=False)
+    if page.status_code != 200:
+        return ""
+    marker = re.search(r"\bytInitialPlayerResponse\s*=\s*(?=\{)", page.text)
+    if not marker:
+        return ""
+    player, _ = json.JSONDecoder().raw_decode(page.text[marker.end():])
+    if player.get("videoDetails", {}).get("videoId", video_id) != video_id:
+        return ""
+    return removal_reason(player)
+
+
+def _playlist_baseline(ytmusic, playlist_id, db_path):
+    from hype_db import get_last_verified_playlist
+
+    try:
+        return get_existing_playlist_items(ytmusic, playlist_id), []
+    except StablePlaylistCountMismatch as mismatch:
+        previous, hidden = get_last_verified_playlist(db_path, playlist_id)
+        visible_slots = set(_playlist_slots(mismatch.items))
+        missing = [row for row in previous if row["set_video_id"] not in visible_slots]
+        retained = [row for row in previous if row["set_video_id"] in visible_slots]
+        hidden_ids = [row["video_id"] for row in [*missing, *hidden]]
+        if (not previous or _audit_playlist_items(retained) != mismatch.items
+                or any(row["set_video_id"] in visible_slots for row in hidden)
+                or len(set(hidden_ids)) != len(hidden_ids)
+                or not set(hidden_ids).isdisjoint(row["videoId"] for row in mismatch.items)
+                or len(hidden) + len(missing) != mismatch.count - len(mismatch.items)):
+            raise
+        for row in missing:
+            reason = _deleted_video_reason(ytmusic, row["video_id"])
+            if not reason:
+                raise
+            hidden.append({"video_id": row["video_id"], "set_video_id": row["set_video_id"],
+                           "deletion_reason": reason})
+        return mismatch.items, hidden
 
 
 def _require_playlist_mutation_success(result: Any, operation: str) -> None:
@@ -2542,6 +2627,7 @@ def get_verified_video_metadata(
     video_id: str,
     *,
     metadata_cache: dict[str, dict[str, Any]] | None = None,
+    missing_languages: list[str] | None = None,
 ) -> dict[str, Any] | None:
     """Read current, exact-video bilingual metadata without persistent cache writes.
 
@@ -2578,6 +2664,12 @@ def get_verified_video_metadata(
             exact_tracks = [
                 row for row in tracks if isinstance(row, dict) and row.get("videoId") == video_id
             ] if isinstance(tracks, list) else []
+            if (missing_languages is not None and not exact_tracks and isinstance(tracks, list)
+                    and tracks and all(isinstance(row, dict) and isinstance(row.get("videoId"), str)
+                                       and row["videoId"].strip() for row in tracks)
+                    and len({row["videoId"] for row in tracks}) == len(tracks)):
+                missing_languages.append(language)
+                continue
             if len(exact_tracks) != 1:
                 return None
             track = exact_tracks[0]
@@ -2634,6 +2726,8 @@ def get_verified_video_metadata(
     except Exception as exc:
         raise RuntimeError(f"Unable to retrieve verified metadata for {video_id}: {exc}") from exc
 
+    if missing_languages:
+        return None
     details["artist_ids"] = sorted(artist_ids or ())
     details["artist_names_by_id"] = {
         artist_id: unique_values(names) for artist_id, names in names_by_id.items()
@@ -2732,8 +2826,9 @@ def _compare_playlist_video_ids(
         artist_identity = {"status": "not_checked", "reason": "title_duration_or_version_not_verified"}
         if metadata_ok and title_matches and duration_matches and version_matches:
             try:
+                missing_languages = []
                 expected_identity = get_verified_video_metadata(
-                    ytmusic, expected_id, metadata_cache=metadata_cache
+                    ytmusic, expected_id, metadata_cache=metadata_cache, missing_languages=missing_languages
                 )
                 actual_identity = get_verified_video_metadata(
                     ytmusic, actual_id, metadata_cache=metadata_cache
@@ -2745,6 +2840,8 @@ def _compare_playlist_video_ids(
                 if not expected_identity or not actual_identity:
                     metadata_ok = False
                     artist_identity["error"] = "artist_identity_missing"
+                    if missing_languages == ["ko", "en"] and actual_identity and actual_identity["artist_ids"]:
+                        artist_identity["error"] = "requested_artist_identity_unavailable"
                 author_matches = bool(
                     expected_identity and actual_identity
                     and expected_identity["artist_ids"]
@@ -2760,7 +2857,9 @@ def _compare_playlist_video_ids(
             and author_matches
             and version_matches
         )
-        if not metadata_ok:
+        if artist_identity.get("error") == "requested_artist_identity_unavailable":
+            reason = artist_identity["error"]
+        elif not metadata_ok:
             reason = "metadata_error"
         elif not version_matches:
             reason = "version_mismatch"
@@ -2850,11 +2949,11 @@ def _addition_receipts(result: Any, requested: list[str]) -> list[dict[str, str]
 
 
 def _observe_playlist_transition(ytmusic: YTMusic, playlist_id: str, expected: list[dict[str, str]],
-                                 *, previous: list[dict[str, str]] | None = None,
+                                 *, hidden_items=(), previous: list[dict[str, str]] | None = None,
                                  intermediate: list[list[dict[str, str]]] | None = None) -> list[dict[str, str]]:
     for attempt in range(3):
         try:
-            actual = get_existing_playlist_items(ytmusic, playlist_id, expected_items=expected)
+            actual = get_existing_playlist_items(ytmusic, playlist_id, expected_items=expected, hidden_items=hidden_items)
         except Exception as exc:
             raise PlaylistObservationUnavailable(f'Playlist transition awaits a complete observation: {exc}') from exc
         if _same_owned_slots(actual, expected):
@@ -2899,10 +2998,10 @@ def _stationary_playlist_slots(current: list[str], target: list[str]) -> set[str
 
 
 def _move_playlist_batch(ytmusic: YTMusic, playlist_id: str, expected: list[dict[str, str]],
-                         moves: list[tuple[str, str]], *, evidence: Any, phase: str, order: int) -> list[dict[str, str]]:
+                         moves: list[tuple[str, str]], *, evidence: Any, phase: str, order: int, hidden_items=()) -> list[dict[str, str]]:
     if not 1 <= len(moves) <= 50 or len({slot for slot, _ in moves}) != len(moves):
         raise ValueError("Move batch must contain 1–50 distinct owned items")
-    before = _observe_playlist_transition(ytmusic, playlist_id, expected)
+    before = _observe_playlist_transition(ytmusic, playlist_id, expected, hidden_items=hidden_items)
     after, intermediate, actions = before, [], []
     for slot, successor in moves:
         after = _moved_playlist_items(after, slot, successor)
@@ -2922,7 +3021,7 @@ def _move_playlist_batch(ytmusic: YTMusic, playlist_id: str, expected: list[dict
         result = ytmusic._send_request("browse/edit_playlist", {"playlistId": playlist_id, "actions": actions})
         _require_playlist_mutation_success(result, "move")
         observed = _observe_playlist_transition(ytmusic, playlist_id, after,
-            previous=before, intermediate=intermediate[:-1])
+            hidden_items=hidden_items, previous=before, intermediate=intermediate[:-1])
         # Overall status alone cannot prove that every action in a batch applied.
         evidence({**event, "state": "ack", "intent_seq": intent["seq"], "after_items": after})
     except Exception as exc:
@@ -2946,7 +3045,7 @@ def _replace_playlist_contents(
     phase: str,
     allow_duplicates: bool = False,
     remove_items: list[dict[str, str]] | None = None,
-    require_exact_items: bool = False,
+    require_exact_items: bool = False, hidden_items=(),
 ) -> list[dict[str, str]]:
     """Mutate once per durably recorded intent; retain every acknowledged slot."""
     if len(set(target_video_ids)) != len(target_video_ids):
@@ -2962,7 +3061,7 @@ def _replace_playlist_contents(
         ("add", chunked(target_video_ids, 50)),
     ):
         for chunk_order, chunk in enumerate(chunks, 1):
-            before = _observe_playlist_transition(ytmusic, playlist_id, expected)
+            before = _observe_playlist_transition(ytmusic, playlist_id, expected, hidden_items=hidden_items)
             if not _same_owned_slots(before, expected):
                 raise RuntimeError("Playlist slots changed outside the audited mutation; refusing further mutation")
             if require_exact_items and before != expected:
@@ -3009,18 +3108,55 @@ def _replace_playlist_contents(
                 ) from exc
             expected = after
             LOG.info("Acknowledged %s of %d playlist items", operation, len(chunk))
-            expected = _observe_playlist_transition(ytmusic, playlist_id, expected, previous=before)
+            expected = _observe_playlist_transition(ytmusic, playlist_id, expected, hidden_items=hidden_items, previous=before)
     return expected
+
+
+def _partial_policy(requested, excluded):
+    if not excluded:
+        return {}
+    excluded = sorted(excluded, key=lambda row: row["position"])
+    positions = {row["position"] for row in excluded}
+    effective = [video for pos, video in enumerate(requested, 1) if pos not in positions]
+    if not effective:
+        raise RuntimeError("No verified tracks remain for partial publication")
+    return {"publication_mode": "partial", "effective_video_ids": effective, "excluded_items": excluded}
+
+
+def _hidden_policy(requested, hidden):
+    ids = {item["video_id"] for item in hidden}
+    return _partial_policy(requested, [
+        {"position": pos, "requested_video_id": video, "actual_video_id": None, "reason": "confirmed_deleted_hidden"}
+        for pos, video in enumerate(requested, 1) if video in ids])
+
+
+def _can_omit_substitution(row, acknowledged):
+    if row["reason"] == "requested_artist_identity_unavailable":
+        return acknowledged
+    return row["reason"] in {"title_mismatch", "author_mismatch", "version_mismatch", "duration_mismatch"}
+
+
+def _acknowledged_additions(payload):
+    slots = {}
+    for event in payload.get("events", []):
+        if event.get("phase") in {"publish", "reconcile"} and (event.get("operation"), event.get("state")) == ("add", "ack"):
+            slots.update((row["set_video_id"], row["video_id"]) for row in event["items"])
+    return slots
 
 
 def _sync_playlist_contents(
     ytmusic: YTMusic, playlist_id: str, current_items: list[dict[str, str]], target_video_ids: list[str],
     *, evidence: Any, phase: str, metadata_cache: dict[str, Any] | None = None,
     allow_partial: bool = False, preferred_items: list[dict[str, str]] | None = None,
+    policy=None, hidden_items=(),
 ) -> tuple[list[dict[str, str]], dict[str, Any]]:
     """Verify additions before removing obsolete owned slots, then move only changed ranks."""
     if len(set(target_video_ids)) != len(target_video_ids):
         raise RuntimeError("Cannot prove delta order for duplicate requested IDs")
+    requested = target_video_ids
+    policy = policy or {}
+    target_video_ids = policy.get("effective_video_ids", requested)
+    excluded = list(policy.get("excluded_items", []))
     cache = metadata_cache if metadata_cache is not None else {}
     expected = _audit_playlist_items(current_items)
     preferred = set(_playlist_slots(preferred_items or []))
@@ -3049,50 +3185,46 @@ def _sync_playlist_contents(
             if wanted["normalized_title"] != actual["normalized_title"]:
                 continue
             comparison = _compare_playlist_video_ids(ytmusic, [video_id], [item["videoId"]], metadata_cache=cache)
-            if any(row["reason"] == "metadata_error" for row in comparison["differences"]):
+            if any(row["reason"] in {"metadata_error", "requested_artist_identity_unavailable"}
+                   for row in comparison["differences"]):
                 raise PlaylistIdentityRejected(comparison, expected)
             if comparison["matches"]:
                 selected[video_id] = item["setVideoId"]
                 used.add(item["setVideoId"])
                 break
     missing = [video_id for video_id in target_video_ids if video_id not in selected]
-    policy, excluded = {}, []
     for chunk in chunked(missing, 50):
         prefix = len(expected)
         receipts = _replace_playlist_contents(ytmusic, playlist_id, expected, chunk,
-            evidence=evidence, phase=phase, remove_items=[], allow_duplicates=phase == "restore")
-        expected = _observe_playlist_transition(ytmusic, playlist_id, receipts)
+            evidence=evidence, phase=phase, hidden_items=hidden_items, remove_items=[], allow_duplicates=phase == "restore")
+        expected = _observe_playlist_transition(ytmusic, playlist_id, receipts, hidden_items=hidden_items)
         additions = expected[prefix:]
         comparison = _compare_playlist_video_ids(ytmusic, chunk, [item["videoId"] for item in additions], metadata_cache=cache)
         rejected = [row for row in comparison["differences"] if not row["accepted"]]
         if rejected:
-            allowed = {"title_mismatch", "author_mismatch", "version_mismatch", "duration_mismatch"}
-            if not allow_partial or any(row["reason"] not in allowed for row in rejected):
+            if not allow_partial or any(not _can_omit_substitution(row, True) for row in rejected):
                 raise PlaylistIdentityRejected(comparison, expected)
             for row in rejected:
-                excluded.append({"position": target_video_ids.index(row["expected_id"]) + 1,
+                excluded.append({"position": requested.index(row["expected_id"]) + 1,
                     "requested_video_id": row["expected_id"], "actual_video_id": row["actual_id"], "reason": row["reason"]})
-            excluded.sort(key=lambda row: row["position"])
-            excluded_ids = {row["requested_video_id"] for row in excluded}
-            effective = [video_id for video_id in target_video_ids if video_id not in excluded_ids]
-            if not effective:
+            if len(excluded) == len(requested):
                 raise PlaylistIdentityRejected(comparison, expected)
-            policy = {"publication_mode": "partial", "effective_video_ids": effective, "excluded_items": excluded}
+            policy = _partial_policy(requested, excluded)
             evidence({"phase": phase, "operation": "observe", "state": "verified", "chunk_order": 0, "attempt": 1,
                 "items": expected, "verification_matches": False, "observation_complete": True,
                 "differences": comparison["differences"], **policy})
             rejected_positions = {row["position"] - 1 for row in rejected}
             removals = [item for index, item in enumerate(additions) if index in rejected_positions]
             receipts = _replace_playlist_contents(ytmusic, playlist_id, expected, [],
-                evidence=evidence, phase=phase, remove_items=removals, require_exact_items=True)
-            expected = _observe_playlist_transition(ytmusic, playlist_id, receipts)
+                evidence=evidence, phase=phase, hidden_items=hidden_items, remove_items=removals, require_exact_items=True)
+            expected = _observe_playlist_transition(ytmusic, playlist_id, receipts, hidden_items=hidden_items)
         else:
             rejected_positions = set()
         for index, (video_id, item) in enumerate(zip(chunk, additions)):
             if index not in rejected_positions:
                 selected[video_id] = item["setVideoId"]
     effective = policy.get("effective_video_ids", target_video_ids)
-    current = _observe_playlist_transition(ytmusic, playlist_id, expected)
+    current = _observe_playlist_transition(ytmusic, playlist_id, expected, hidden_items=hidden_items)
     by_slot = {item["setVideoId"]: item for item in current}
     target_slots = [selected[video_id] for video_id in effective]
     comparison = _compare_playlist_video_ids(ytmusic, effective,
@@ -3102,8 +3234,8 @@ def _sync_playlist_contents(
     kept = set(target_slots)
     obsolete = [item for item in current if item["setVideoId"] not in kept]
     receipts = _replace_playlist_contents(ytmusic, playlist_id, current, [],
-        evidence=evidence, phase=phase, remove_items=obsolete)
-    expected = _observe_playlist_transition(ytmusic, playlist_id, receipts)
+        evidence=evidence, phase=phase, hidden_items=hidden_items, remove_items=obsolete)
+    expected = _observe_playlist_transition(ytmusic, playlist_id, receipts, hidden_items=hidden_items)
     stationary = _stationary_playlist_slots(_playlist_slots(expected), target_slots)
     successor, moves = "", []
     for slot in reversed(target_slots):
@@ -3113,7 +3245,7 @@ def _sync_playlist_contents(
     move_requests = 0
     for move_requests, batch in enumerate(chunked(moves, 50), 1):
         expected = _move_playlist_batch(ytmusic, playlist_id, expected, batch,
-            evidence=evidence, phase=phase, order=move_requests)
+            evidence=evidence, phase=phase, hidden_items=hidden_items, order=move_requests)
     if _playlist_slots(expected) != target_slots:
         raise RuntimeError("Delta publication did not reach the requested slot order")
     LOG.info("Delta playlist update: retained=%d added=%d removed=%d moved=%d move_requests=%d",
@@ -3129,21 +3261,25 @@ def _publish_without_unverified_substitutions(
     comparison: dict[str, Any],
     *,
     evidence: Any,
+    policy=None, added_slots=None, hidden_items=(),
 ) -> tuple[list[dict[str, str]], dict[str, Any]] | None:
     """Omit only observed bad substitutions; preserve every verified slot/order."""
     rejected = [row for row in comparison["differences"] if not row["accepted"]]
-    allowed = {"title_mismatch", "author_mismatch", "version_mismatch", "duration_mismatch"}
-    if (not rejected or len(actual) != len(requested)
-            or any(row["reason"] not in allowed for row in rejected)):
+    policy = policy or {}
+    target = policy.get("effective_video_ids", requested)
+    if (not rejected or len(actual) != len(target)
+            or any(not _can_omit_substitution(row, bool(added_slots) and
+                       added_slots.get(actual[row["position"] - 1]["setVideoId"]) == row["expected_id"])
+                   for row in rejected)):
         return None
     positions = {row["position"] - 1 for row in rejected}
-    effective = [video_id for index, video_id in enumerate(requested) if index not in positions]
-    if not effective:
+    if len(positions) == len(target):
         return None  # A total failure is not a usable partial publication.
-    excluded = [{"position": row["position"], "requested_video_id": row["expected_id"],
+    excluded = [{"position": requested.index(row["expected_id"]) + 1, "requested_video_id": row["expected_id"],
                  "actual_video_id": row["actual_id"], "reason": row["reason"]} for row in rejected]
-    policy = {"publication_mode": "partial", "effective_video_ids": effective, "excluded_items": excluded}
-    fresh = get_existing_playlist_items(ytmusic, playlist_id, expected_items=actual)
+    policy = _partial_policy(requested, [*policy.get("excluded_items", []), *excluded])
+    effective = policy["effective_video_ids"]
+    fresh = get_existing_playlist_items(ytmusic, playlist_id, expected_items=actual, hidden_items=hidden_items)
     if fresh != actual:
         raise RuntimeError("Playlist changed after fallback planning; refusing omission")
     # Preserve the approved reduced target before deleting anything, including
@@ -3154,10 +3290,10 @@ def _publish_without_unverified_substitutions(
               "differences": comparison["differences"], **policy})
     removed = [item for index, item in enumerate(fresh) if index in positions]
     expected = _replace_playlist_contents(
-        ytmusic, playlist_id, fresh, [], evidence=evidence, phase="publish",
+        ytmusic, playlist_id, fresh, [], evidence=evidence, phase="publish", hidden_items=hidden_items,
         remove_items=removed, require_exact_items=True,
     )
-    remaining = get_existing_playlist_items(ytmusic, playlist_id, expected_items=expected)
+    remaining = get_existing_playlist_items(ytmusic, playlist_id, expected_items=expected, hidden_items=hidden_items)
     if remaining != expected:
         raise RuntimeError("Partial publication differs from the acknowledged retained items")
     verified = _compare_playlist_video_ids(ytmusic, effective, [item["videoId"] for item in remaining])
@@ -3280,7 +3416,21 @@ def _resume_previous_daily_update(ytmusic: YTMusic, db_path: Path, pending: dict
     # The scheduled worker has a 120-minute timeout; never take over a recent attempt.
     if started.date() >= now.date() or now - started < timedelta(hours=3):
         raise PlaylistPublicationBlocked(f"Recent publication is still pending (run_id={pending['update_run_id']}, started_at={pending['started_at']})")
-    current = get_existing_playlist_items(ytmusic, pending['playlist_id'])
+    from reconcile_playlist_update import reconcile_playlist_update
+    payload = pending.get("recovery_payload") or {}
+    hidden = payload.get("snapshot", {}).get("hidden_items", [])
+    current = get_existing_playlist_items(ytmusic, pending['playlist_id'], hidden_items=hidden)
+    partial = bool(hidden) or any(row["reason"] == "requested_artist_identity_unavailable"
+                                  for row in pending.get("excluded_items", []))
+    if not partial:
+        added = _acknowledged_additions(payload)
+        if any(added.get(row["setVideoId"], row["videoId"]) != row["videoId"] for row in current):
+            plan = reconcile_playlist_update(ytmusic, db_path, pending["update_run_id"], pending["playlist_id"])
+            partial = plan["action"] == "resume_requested"
+    if partial:
+        reconcile_playlist_update(ytmusic, db_path, pending["update_run_id"], pending["playlist_id"],
+                                  apply=True, workers_quiescent=True, reclaim_recovery=True)
+        return
     time.sleep(2)
     if get_existing_playlist_items(ytmusic, pending['playlist_id']) != current:
         raise PlaylistPublicationBlocked('Pending playlist is still changing; postponing new publication')
@@ -3371,24 +3521,31 @@ def _publish_ytmusic_playlist(
             ) from exc
         pending = get_pending_playlist_recovery(db_path, playlist_id)
     try:
-        existing = get_existing_playlist_items(ytmusic, playlist_id)
+        existing, hidden = _playlist_baseline(ytmusic, playlist_id, db_path)
+        policy = _hidden_policy(video_ids, hidden)
     except Exception as exc:
         raise PlaylistPublicationBlocked('Cannot observe the current playlist; source data remains ready and publication is deferred') from exc
     _playlist_slots(existing)
     existing_ids = [item["videoId"] for item in existing]
     metadata_cache = metadata_cache if metadata_cache is not None else {}
-    initial = _compare_playlist_video_ids(ytmusic, video_ids, existing_ids, metadata_cache=metadata_cache)
+    initial = _compare_playlist_video_ids(ytmusic, policy.get("effective_video_ids", video_ids),
+                                          existing_ids, metadata_cache=metadata_cache)
     claim_token = uuid.uuid4().hex
     run_id = record_playlist_update(
         db_path, playlist_id=playlist_id, service=service, job_name=job_name,
         requested_video_ids=video_ids, existing_video_ids=existing_ids,
-        existing_items=existing, dry_run=False, claim_token=claim_token,
+        existing_items=existing, hidden_items=hidden, dry_run=False, claim_token=claim_token,
     )
     if not run_id:
         raise RuntimeError("Playlist audit returned no run ID; refusing external mutation")
 
+    added_slots = {}
+
     def evidence(event: dict[str, Any]) -> dict[str, Any]:
-        return append_playlist_update_evidence(db_path, run_id, event, claim_token=claim_token)
+        saved = append_playlist_update_evidence(db_path, run_id, event, claim_token=claim_token)
+        if event["phase"] == "publish" and event["operation"] == "add" and event["state"] == "ack":
+            added_slots.update((row["setVideoId"], row["videoId"]) for row in event["items"])
+        return saved
 
     def finish(status: str, actual: list[dict[str, str]], comparison: dict[str, Any], error: str = "",
                *, observation_complete: bool = True) -> dict[str, Any]:
@@ -3408,7 +3565,7 @@ def _publish_ytmusic_playlist(
 
     def observe() -> tuple[list[dict[str, str]], bool]:
         try:
-            return get_existing_playlist_items(ytmusic, playlist_id), True
+            return get_existing_playlist_items(ytmusic, playlist_id, hidden_items=hidden), True
         except Exception as exc:
             LOG.error("Final playlist observation unavailable: %s", exc)
             return [], False
@@ -3416,10 +3573,14 @@ def _publish_ytmusic_playlist(
     # Different chart editions need not match the previous list semantically.
     # A complete audited baseline protects replacement; the new slots below
     # receive strict verification and, when possible, per-item omission.
-    metadata_errors = [row for row in initial["differences"] if row["reason"] == "metadata_error"]
+    metadata_errors = [row for row in initial["differences"]
+                       if row["reason"] in {"metadata_error", "requested_artist_identity_unavailable"}]
     if metadata_errors:
         finish("verification_failed", existing, initial, "Substitution metadata unavailable; preserving the existing playlist")
         raise RuntimeError("Requested substitutions lack metadata; preserving the existing playlist")
+    if policy:
+        evidence({"phase": "publish", "operation": "observe", "state": "verified", "items": existing,
+                  "observation_complete": True, "verification_matches": False, **policy})
     if description or playlist_name:
         try:
             kwargs = {}
@@ -3430,17 +3591,21 @@ def _publish_ytmusic_playlist(
             ytmusic.edit_playlist(playlist_id, **kwargs)
         except Exception as exc:
             LOG.warning("Failed to update playlist metadata: %s", exc)
-    if initial["matches"]:
+    if initial["matches"] and not policy:
         LOG.info("Playlist already matches requested order; no item removal/addition.")
         return finish("skipped_current", existing, initial)
     try:
-        current = get_existing_playlist_items(ytmusic, playlist_id)
+        current = get_existing_playlist_items(ytmusic, playlist_id, hidden_items=hidden)
         if current != existing:
             raise RuntimeError("Playlist changed after its full audit snapshot")
     except Exception as exc:
         actual, complete = observe()
         finish("verification_failed", actual, initial, str(exc), observation_complete=complete)
         raise
+    if initial["matches"]:
+        evidence({"phase": "publish", "operation": "observe", "state": "verified", "items": current,
+                  "observation_complete": True, "verification_matches": True, **policy})
+        return finish("skipped_current", current, initial)
 
     failure: Exception | None = None
     publication_verified = False
@@ -3448,12 +3613,12 @@ def _publish_ytmusic_playlist(
     try:
         expected_items, policy = _sync_playlist_contents(
             ytmusic, playlist_id, current, video_ids, evidence=evidence, phase="publish",
-            metadata_cache=metadata_cache, allow_partial=True,
+            metadata_cache=metadata_cache, allow_partial=True, policy=policy, hidden_items=hidden,
         )
         effective_ids = policy.get("effective_video_ids", video_ids)
         for attempt in range(3):
             try:
-                actual = get_existing_playlist_items(ytmusic, playlist_id, expected_items=expected_items)
+                actual = get_existing_playlist_items(ytmusic, playlist_id, expected_items=expected_items, hidden_items=hidden)
             except Exception as exc:
                 raise PlaylistObservationUnavailable('Acknowledged changes await a complete playlist observation') from exc
             if not _same_owned_slots(actual, expected_items):
@@ -3472,8 +3637,9 @@ def _publish_ytmusic_playlist(
                 return finish("published", actual, comparison)
             if attempt < 2:
                 time.sleep(2)
-        partial = None if policy else _publish_without_unverified_substitutions(
-            ytmusic, playlist_id, video_ids, actual, comparison, evidence=evidence,
+        partial = _publish_without_unverified_substitutions(
+            ytmusic, playlist_id, video_ids, actual, comparison, evidence=evidence, policy=policy,
+            added_slots=added_slots, hidden_items=hidden,
         )
         if partial is not None:
             actual, verified = partial
@@ -3509,7 +3675,7 @@ def _publish_ytmusic_playlist(
     try:
         run = get_playlist_update_run(db_path, run_id, read_only=True)
         expected = _recoverable_playlist_items(run)
-        current = get_existing_playlist_items(ytmusic, playlist_id, expected_items=expected)
+        current = get_existing_playlist_items(ytmusic, playlist_id, expected_items=expected, hidden_items=hidden)
         if not _same_owned_slots(current, expected):
             raise RuntimeError("Current slots are not owned by this execution; refusing destructive restore")
         # Even a same raw-ID list with new/unowned tokens must not enter this path.
@@ -3519,9 +3685,9 @@ def _publish_ytmusic_playlist(
         if not previous["matches"]:
             expected, _ = _sync_playlist_contents(
                 ytmusic, playlist_id, current, existing_ids, evidence=evidence,
-                phase="restore", metadata_cache=metadata_cache, preferred_items=existing,
+                phase="restore", metadata_cache=metadata_cache, preferred_items=existing, hidden_items=hidden,
             )
-            current = get_existing_playlist_items(ytmusic, playlist_id, expected_items=expected)
+            current = get_existing_playlist_items(ytmusic, playlist_id, expected_items=expected, hidden_items=hidden)
             if not _same_owned_slots(current, expected):
                 raise RuntimeError("Restored item ownership/order differs from durable receipts")
             previous = _compare_playlist_video_ids(

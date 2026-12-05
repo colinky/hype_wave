@@ -376,6 +376,151 @@ class PlaylistDeltaTests(unittest.TestCase):
         self.assertEqual(run["excluded_items"][0]["position"], 3)
         self.assertFalse(hype_db.get_pending_playlist_recovery(self.db, "fixture"))
 
+    def test_fresh_indie_excludes_only_the_acknowledged_replacement(self):
+        target = [f"track-{i}" for i in range(147)]
+        old, replacement = "RbIRMmRxjPk", "12nFqoAGS7Q"
+        target[81] = old
+        client = Playlist(target[:75])
+        client.aliases[old] = replacement
+        client.canonical[old] = client.canonical[replacement] = "Love me private"
+        watch = client.get_watch_playlist
+        with patch.object(client, "get_watch_playlist", side_effect=lambda videoId:
+                          watch("recommendation" if videoId == old else videoId)):
+            result = self.publish(client, target)
+        self.assertEqual((result["publication_mode"], result["actual_count"]), ("partial", 146))
+        self.assertEqual(result["excluded_items"], [{"position": 82, "requested_video_id": old,
+            "actual_video_id": replacement, "reason": "requested_artist_identity_unavailable"}])
+        self.assertEqual([r["videoId"] for r in client.items], target[:81] + target[82:])
+
+    def test_daily_updates_visible_chart_and_remembers_deleted_slot(self):
+        target = [f"track-{i}" for i in range(100)]
+        target[80] = "tbE8wcvQMyk"
+        client = Playlist(target)
+        self.publish(client, target)
+        deleted = client.items.pop(80)
+        get_song = client.get_song
+        get_playlist = client.get_playlist
+        target = [target[1], "new", *target[2:]]
+        with patch.object(client, "get_playlist", side_effect=lambda *a, **kw:
+                          dict(get_playlist(*a, **kw), trackCount=len(client.items) + 1)), \
+                patch.object(client, "get_song", side_effect=lambda vid:
+                    {"playabilityStatus": {"status": "ERROR", "reason": "This video has been removed by the uploader"}}
+                    if vid == deleted["videoId"] else get_song(vid)):
+            summary = self.publish(client, target)
+            self.assertEqual((summary["publication_mode"], summary["actual_count"]), ("partial", 99))
+            self.assertIsNone(summary["excluded_items"][0]["actual_video_id"])
+            run = self.latest()
+            snapshot = run["recovery_payload"]["snapshot"]
+            self.assertEqual((snapshot["visible_count"], snapshot["reported_count"]), (99, 100))
+            self.assertEqual(snapshot["hidden_items"][0]["set_video_id"], deleted["setVideoId"])
+            self.assertEqual([r["videoId"] for r in client.items], target[:80] + target[81:])
+            self.assertNotIn(deleted, [r for chunk in client.removes for r in chunk])
+            ops = len(client.timeline)
+            unchanged = self.publish(client, target)
+            self.assertEqual((unchanged["status"], unchanged["publication_mode"]), ("skipped_current", "partial"))
+            self.assertTrue(self.latest()["partial_verified"])
+            self.assertEqual(len(client.timeline), ops)
+            self.assertEqual(self.publish(client, target[:80] + target[81:])["publication_mode"], "full")
+
+    def test_hidden_baseline_rejects_unexplained_gaps_and_foreign_edits(self):
+        for case in ("no history", "no removal proof", "reordered", "foreign slot", "larger gap", "duplicate slot"):
+            with self.subTest(case=case):
+                self.db = self.db.with_name(case + ".db")
+                client = Playlist(["a", "deleted", "b"])
+                if case != "no history":
+                    self.publish(client, ["a", "deleted", "b"])
+                client.items.pop(1)
+                if case == "reordered":
+                    client.items.reverse()
+                if case == "foreign slot":
+                    client.items[0]["setVideoId"] = "external"
+                if case == "duplicate slot":
+                    client.items[0]["setVideoId"] = client.items[1]["setVideoId"]
+                with patch.object(client, "get_playlist", return_value={
+                        "tracks": client.items, "trackCount": 4 if case == "larger gap" else 3}), \
+                        patch.object(sync, "_deleted_video_reason", return_value="") as lookup, \
+                        self.assertRaises(sync.PlaylistPublicationBlocked):
+                    self.publish(client, ["b", "new", "a"])
+                self.assertEqual(lookup.call_count, int(case == "no removal proof"))
+                self.assertFalse(client.timeline)
+
+    def test_combined_omissions_survive_interruptions_without_repeating_edits(self):
+        for stop in ("add", "observe", "remove"):
+            with self.subTest(stop=stop):
+                self.db = self.db.with_name(stop + ".db")
+                client = Playlist(["a", "deleted", "b"])
+                self.publish(client, ["a", "deleted", "b"])
+                client.items.pop(1)
+                client.aliases["old"] = "replacement"
+                client.canonical["replacement"] = "old"
+                watch, playlist = client.get_watch_playlist, client.get_playlist
+                append = hype_db.append_playlist_update_evidence
+
+                def crash(*args, **kwargs):
+                    event = append(*args, **kwargs)
+                    if ((stop == "observe" and len(event.get("excluded_items", [])) == 2)
+                            or (event["operation"] == stop and event["state"] == "ack")):
+                        raise SystemExit("crash after audit commit")
+                    return event
+
+                with patch.object(client, "get_playlist", side_effect=lambda *a, **kw:
+                                  dict(playlist(*a, **kw), trackCount=len(client.items) + 1)), \
+                        patch.object(sync, "_deleted_video_reason", return_value="Song deleted"), \
+                        patch.object(client, "get_watch_playlist", side_effect=lambda videoId:
+                                     watch("recommendation" if videoId == "old" else videoId)), \
+                        patch.object(sync, "make_ytmusic", return_value=client):
+                    with patch("hype_db.append_playlist_update_evidence", side_effect=crash), self.assertRaises(SystemExit):
+                        self.publish(client, ["deleted", "b", "old", "a", "new"])
+                    run = self.latest()
+                    self.assertEqual([row["position"] for row in run["excluded_items"]], [1] if stop == "add" else [1, 3])
+                    result = reconcile_playlist_update(client, self.db, run["update_run_id"], "fixture",
+                                                       apply=True, workers_quiescent=True)
+                self.assertEqual(result["status"], "published")
+                self.assertTrue(self.latest()["partial_verified"])
+                self.assertEqual([row["position"] for row in self.latest()["excluded_items"]], [1, 3])
+                self.assertEqual([row["videoId"] for row in client.items], ["b", "a", "new"])
+                self.assertEqual(client.adds, [["old", "new"]])
+                self.assertEqual([row["videoId"] for group in client.removes for row in group], ["replacement"])
+
+    def test_hidden_recovery_requires_unchanged_slots_and_durable_receipts(self):
+        for conflict in ("foreign", "lost response", "next day"):
+            with self.subTest(conflict=conflict):
+                self.db = self.db.with_name(conflict + ".db")
+                client = Playlist(["old", "deleted"])
+                self.publish(client, ["old", "deleted"])
+                client.items.pop()
+                playlist = client.get_playlist
+                append = hype_db.append_playlist_update_evidence
+
+                def stop(*args, **kwargs):
+                    event = append(*args, **kwargs)
+                    if event["operation"] == "add" and event["state"] == "ack":
+                        raise SystemExit("stopped after acknowledged add")
+                    return event
+
+                with patch.object(client, "get_playlist", side_effect=lambda *a, **kw:
+                                  dict(playlist(*a, **kw), trackCount=len(client.items) + 1)), \
+                        patch.object(sync, "_deleted_video_reason", return_value="Song deleted"):
+                    client.lose_add = conflict == "lost response"
+                    with patch("hype_db.append_playlist_update_evidence", side_effect=stop), \
+                            self.assertRaises((sync.PlaylistMutationUncertain, SystemExit)):
+                        self.publish(client, ["old", "new", "deleted"])
+                    run = self.latest()
+                    if conflict == "foreign":
+                        client.items[-1]["setVideoId"] = "unowned"
+                    if conflict == "next day":
+                        with hype_db.connect(self.db) as conn:
+                            conn.execute("UPDATE playlist_update_runs SET started_at=? WHERE update_run_id=?",
+                                         ((datetime.now(timezone.utc) - timedelta(days=2)).isoformat(), run["update_run_id"]))
+                        self.assertEqual(self.publish(client, ["new", "old", "deleted"])["actual_count"], 2)
+                        self.assertTrue(hype_db.get_playlist_update_run(self.db, run["update_run_id"])["partial_verified"])
+                    else:
+                        plan = reconcile_playlist_update(client, self.db, run["update_run_id"], "fixture")
+                        self.assertEqual(plan["action"], "blocked")
+                        self.assertEqual(self.latest()["status"], run["status"])
+                    self.assertEqual(client.adds, [["new"]])
+                    self.assertFalse(client.removes)
+
     def test_lost_add_response_leaves_originals_untouched_and_blocks_next_run(self):
         client = Playlist(["a", "old"])
         client.lose_add = True

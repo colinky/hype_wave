@@ -7,7 +7,7 @@ import os
 import re
 import sqlite3
 import uuid
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Iterable, Mapping
 
@@ -65,6 +65,7 @@ __all__ = [
     "finish_playlist_update",
     "get_playlist_update_run",
     "get_pending_playlist_recovery",
+    "get_last_verified_playlist",
     "get_bulk_cached_matches",
 ]
 
@@ -3316,9 +3317,11 @@ def _normalize_playlist_evidence_event(event: Mapping[str, Any]) -> dict[str, An
         for item in excluded:
             if not isinstance(item, Mapping) or type(item.get("position")) is not int or item["position"] < 1:
                 raise ValueError("Excluded playlist positions must be positive integers")
-            if any(
+            hidden = item.get("reason") == "confirmed_deleted_hidden"
+            keys = ("requested_video_id", "reason") if hidden else ("requested_video_id", "actual_video_id", "reason")
+            if (hidden and ("actual_video_id" not in item or item["actual_video_id"] is not None)) or any(
                 not isinstance(item.get(key), str) or not item[key].strip()
-                for key in ("requested_video_id", "actual_video_id", "reason")
+                for key in keys
             ):
                 raise ValueError("Excluded playlist items need requested/actual IDs and a reason")
             exclusions.append({
@@ -3350,6 +3353,10 @@ def _assert_partial_publication_request(payload: Mapping[str, Any], event: Mappi
     if not isinstance(requested, list):
         raise ValueError("Partial publication requires the complete original request")
     excluded = event["excluded_items"]
+    hidden = {item["video_id"] for item in payload["snapshot"].get("hidden_items", [])}
+    if any(item["reason"] == "confirmed_deleted_hidden" and item["requested_video_id"] not in hidden
+           for item in excluded):
+        raise ValueError("Hidden exclusion requires a confirmed deletion in the baseline")
     positions = [item["position"] for item in excluded]
     if positions != sorted(set(positions)) or any(position > len(requested) for position in positions):
         raise ValueError("Excluded playlist positions must be unique, ordered original slots")
@@ -3596,6 +3603,7 @@ def record_playlist_update(
     requested_video_ids: Iterable[str] = (),
     existing_video_ids: Iterable[str] = (),
     existing_items: Iterable[Mapping[str, Any]] | None = None,
+    hidden_items: Iterable[Mapping[str, str]] = (),
     claim_token: str = "",
     dry_run: bool = False,
 ) -> str:
@@ -3619,7 +3627,8 @@ def record_playlist_update(
         legacy_existing, require_set_video_id=False
     )
     job_name = require_job_name(job_name)
-    now = utc_now_iso()
+    # Several completed publications of one playlist can fall within the same second.
+    now = datetime.now(timezone.utc).isoformat(timespec="microseconds")
     item_retention_cutoff = (datetime.fromisoformat(now) - timedelta(days=31)).isoformat()
     run_id = uuid.uuid4().hex
     evidence_version = 1 if exact_existing is not None else 0
@@ -3641,6 +3650,15 @@ def record_playlist_update(
             "outcomes": [],
             "next_seq": 1,
         }
+        if hidden_items:
+            hidden = list(hidden_items)
+            slots = {item["set_video_id"] for item in hidden}
+            if (len(slots) != len(hidden) or slots.intersection(item["set_video_id"] for item in existing)
+                    or any(not all(isinstance(item.get(key), str) and item[key].strip()
+                                   for key in ("video_id", "set_video_id", "deletion_reason")) for item in hidden)):
+                raise ValueError("Invalid confirmed hidden playlist items")
+            payload["snapshot"].update(hidden_items=hidden, reported_count=len(existing) + len(hidden),
+                                       visible_count=len(existing))
     with connect(db_path) as conn:
         postgres = type(conn).__name__ == "PostgresConnectionWrapper"
         if postgres:
@@ -3975,6 +3993,9 @@ def finish_playlist_update(
                 "actual": actual,
                 "observation_complete": complete,
             }
+            if complete and payload["snapshot"].get("hidden_items"):
+                outcome.update(visible_count=len(actual),
+                               reported_count=len(actual) + len(payload["snapshot"]["hidden_items"]))
             if restore_verified is not None:
                 outcome["restore_verified"] = bool(restore_verified)
             if identity_review_required is not None:
@@ -4137,7 +4158,7 @@ def _hydrate_playlist_update_result(
     result["excluded_items"] = list(partial["excluded_items"]) if partial else []
     result["partial_verified"] = bool(
         partial
-        and result["status"] == "published"
+        and result["status"] in {"published", "skipped_current"}
         and partial.get("observation_complete") is True
         and partial.get("verification_matches") is True
         and partial.get("items") == grouped["actual"]
@@ -4216,6 +4237,20 @@ def get_playlist_update_run(
             (update_run_id,),
         ).fetchall()
     return _hydrate_playlist_update_result(dict(row), [dict(item) for item in items])
+
+
+def get_last_verified_playlist(db_path, playlist_id):
+    with connect(db_path, read_only=True) as conn:
+        row = conn.execute(
+            """SELECT recovery_payload_json FROM playlist_update_runs WHERE playlist_id = ?
+               AND dry_run = 0 AND status IN ('published', 'skipped_current') AND evidence_version = 1
+               ORDER BY completed_at DESC, created_at DESC LIMIT 1""", (playlist_id,),
+        ).fetchone()
+    payload = _decode_recovery_payload(row["recovery_payload_json"]) if row else {}
+    outcome = (payload.get("outcomes") or [{}])[-1]
+    if not outcome.get("observation_complete"):
+        return [], []
+    return outcome["actual"], payload["snapshot"].get("hidden_items", [])
 
 
 def get_pending_playlist_recovery(
