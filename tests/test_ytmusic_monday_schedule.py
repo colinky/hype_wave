@@ -165,6 +165,25 @@ class YouTubeMondayScheduleTests(unittest.TestCase):
             with self.subTest(service=service):
                 self.assert_due(True, task=task, now=TUESDAY)
 
+    def test_fresh_indie_partial_publication_can_only_catch_up_on_saturday_utc(self):
+        task = next(t for t in load_sync_config() if t["job_name"] == "Fresh-Indie-Korea")
+        started = "2026-12-04T07:00:00+00:00"
+        self.seed_source(started=started, period="2026-12-04", task=task)
+        self.seed_publication(match_started=started, started=started, task=task)
+        self.conn.execute("UPDATE playlist_update_runs SET recovery_payload_json = ?",
+                          ('{"events":[{"publication_mode":"partial"}]}',))
+        self.conn.commit()
+        for instant, expected in (
+            ("2026-12-04T15:00:00+00:00", True),
+            ("2026-12-05T00:00:00+00:00", True),
+            ("2026-12-06T08:59:59+09:00", True),
+            ("2026-12-06T09:00:00+09:00", False),
+            ("2026-12-07T13:04:16+00:00", False),
+            ("2026-12-11T00:00:00+00:00", True),
+        ):
+            with self.subTest(instant=instant):
+                self.assert_due(expected, task=task, now=datetime.fromisoformat(instant))
+
     def test_completed_publication_skips_cycle_but_next_week_is_due(self):
         self.seed_source()
         self.seed_publication()

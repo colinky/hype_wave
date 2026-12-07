@@ -59,7 +59,8 @@ def schedule_window(task: dict, now: datetime | None = None) -> tuple[bool, str,
     if days_since == 0:
         return True, "", anchor
     current_day = current.strftime("%A")
-    return False, f"Task schedule '{schedule}' does not match current UTC day '{current_day}'.", anchor
+    reason = f"Task schedule '{schedule}' does not match current UTC day '{current_day}'."
+    return False, reason, anchor if days_since == 1 else None
 
 
 def scheduled_task_completed(conn, task: dict, anchor: datetime) -> bool:
@@ -154,8 +155,7 @@ def task_enabled(task, now: datetime | None = None, *, db_path: Path | None = No
 
     ok, reason, anchor = schedule_window(task, now)
     if task.get("job_name") == "Weekly-Hot-100":
-        current = (now or utc_now()).astimezone(timezone.utc)
-        if not anchor or (not ok and current.date() != anchor.date() + timedelta(days=1)):
+        if not anchor:
             LOG.info(reason)
             return False
         if db_path is None or not (postgres_url() or Path(db_path).exists()):
