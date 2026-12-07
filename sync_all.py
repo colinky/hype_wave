@@ -101,7 +101,7 @@ def scheduled_task_completed(conn, task: dict, anchor: datetime) -> bool:
     ))
 
 
-def youtube_week_ready(conn, job, end):
+def youtube_week_ready(conn, job, end, playlist_id=None):
     from hype_db_common import reference_period_for_date
 
     audit = conn.execute(
@@ -123,7 +123,16 @@ def youtube_week_ready(conn, job, end):
            AND source_variant='default' AND reference_period=? AND status='completed'
            ORDER BY created_at DESC LIMIT 1""", (job, period),
     ).fetchone()
-    return bool(run and data_snapshot_ready(conn, service="ytmusic", job_name=job, started_at=run["started_at"]))
+    if not run or not data_snapshot_ready(conn, service="ytmusic", job_name=job, started_at=run["started_at"]):
+        return False
+    if playlist_id is None:
+        return True
+    publication = conn.execute(
+        """SELECT status, completed_at FROM playlist_update_runs WHERE playlist_id=? AND job_name=?
+           AND service='ytmusic' AND match_started_at=? AND dry_run=0
+           ORDER BY started_at DESC, created_at DESC LIMIT 1""", (playlist_id, job, run["started_at"]),
+    ).fetchone()
+    return bool(publication and publication["completed_at"] and publication["status"] in {"published", "skipped_current"})
 
 
 def claim_youtube_retry(conn, job, anchor):
@@ -164,7 +173,7 @@ def task_enabled(task, now: datetime | None = None, *, db_path: Path | None = No
 
         end = (anchor.date() - timedelta(days=4)).isoformat()
         with connect(db_path, read_only=True) as conn:
-            return not youtube_week_ready(conn, task["job_name"], end)
+            return not youtube_week_ready(conn, task["job_name"], end, task.get("target_id"))
 
     if anchor is not None and db_path is not None:
         from hype_db import connect
@@ -462,6 +471,10 @@ def main():
                     try:
                         with connect(script_dir / "hype_wave_data.db") as conn:
                             if not claim_youtube_retry(conn, job_name, anchor):
+                                if youtube_week_ready(conn, job_name, (anchor.date() - timedelta(days=4)).isoformat()):
+                                    LOG.info("Tuesday publication retry already attempted; weekly source data is ready")
+                                    skipped_count += 1
+                                    continue
                                 raise RuntimeError("Tuesday recovery already attempted; weekly data is still missing")
                     except Exception as exc:
                         LOG.error("Cannot start YouTube weekly recovery: %s", exc)

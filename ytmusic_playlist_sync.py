@@ -2464,9 +2464,11 @@ def get_existing_playlist_items(
             continue
         reported_count = playlist.get("trackCount")
         if hidden_items:
-            hidden_slots = {item["set_video_id"] for item in hidden_items}
-            if (str(reported_count) == str(len(items) + len(hidden_slots))
-                    and hidden_slots.isdisjoint(_playlist_slots(items))):
+            hidden_slots = {item["set_video_id"] for item in hidden_items if item.get("set_video_id")}
+            hidden_ids = {item["video_id"] for item in hidden_items}
+            if (str(reported_count) == str(len(items) + len(hidden_items))
+                    and hidden_slots.isdisjoint(_playlist_slots(items))
+                    and hidden_ids.isdisjoint(row["videoId"] for row in items)):
                 return items
             if attempt == 2:
                 raise RuntimeError("Playlist count or visible slots no longer match confirmed hidden items")
@@ -2532,6 +2534,42 @@ def _deleted_video_reason(ytmusic, video_id):
     return removal_reason(player)
 
 
+def _read_public_playlist(playlist_id):
+    from yt_dlp import YoutubeDL
+
+    with YoutubeDL({"extract_flat": True, "quiet": True, "cachedir": False,
+                    "socket_timeout": 15, "retries": 2}) as reader:
+        playlist = reader.extract_info("https://www.youtube.com/playlist?list=" + playlist_id, download=False)
+    if playlist.get("id") != playlist_id or playlist.get("_type") != "playlist":
+        raise ValueError("YouTube returned a different playlist")
+    return playlist["entries"]
+
+
+def _public_hidden_items(ytmusic, playlist_id, mismatch):
+    # YouTube's full playlist includes deleted rows that Music omits. Account for
+    # the entire gap before adopting the current authenticated Music item IDs.
+    entries = _read_public_playlist(playlist_id)
+    if len(entries) != mismatch.count or any(not row or not row.get("id") for row in entries):
+        raise ValueError("Public playlist does not cover the reported item count")
+    removed = [row["id"] for row in entries if row.get("title") == "[Deleted video]"
+               and not row.get("channel_id") and not row.get("uploader")]
+    public_ids = [row["id"] for row in entries]
+    music_ids = [row["videoId"] for row in mismatch.items]
+    common = set(public_ids).intersection(music_ids)
+    if (len(removed) != mismatch.count - len(mismatch.items) or len(set(removed)) != len(removed)
+            or not set(removed).isdisjoint(music_ids) or any(public_ids.count(video) != 1 for video in removed)):
+        raise ValueError("Public deleted entries do not explain the Music playlist count")
+    if ((music_ids and not common)
+            or [v for v in public_ids if v in common] != [v for v in music_ids if v in common]):
+        raise ValueError("Public playlist and Music disagree on the order of shared videos")
+    hidden = [{"video_id": video, "deletion_reason": "[Deleted video]", "source": "youtube_playlist"}
+              for video in removed]
+    if get_existing_playlist_items(ytmusic, playlist_id, hidden_items=hidden) != mismatch.items:
+        raise RuntimeError("Music playlist changed during public deletion verification")
+    LOG.info("Confirmed %d hidden deleted entries and %d visible playlist items", len(hidden), len(mismatch.items))
+    return hidden
+
+
 def _playlist_baseline(ytmusic, playlist_id, db_path):
     from hype_db import get_last_verified_playlist
 
@@ -2544,15 +2582,19 @@ def _playlist_baseline(ytmusic, playlist_id, db_path):
         retained = [row for row in previous if row["set_video_id"] in visible_slots]
         hidden_ids = [row["video_id"] for row in [*missing, *hidden]]
         if (not previous or _audit_playlist_items(retained) != mismatch.items
-                or any(row["set_video_id"] in visible_slots for row in hidden)
+                or any(row.get("set_video_id") in visible_slots for row in hidden)
                 or len(set(hidden_ids)) != len(hidden_ids)
                 or not set(hidden_ids).isdisjoint(row["videoId"] for row in mismatch.items)
                 or len(hidden) + len(missing) != mismatch.count - len(mismatch.items)):
-            raise
+            return mismatch.items, _public_hidden_items(ytmusic, playlist_id, mismatch)
         for row in missing:
-            reason = _deleted_video_reason(ytmusic, row["video_id"])
+            try:
+                reason = _deleted_video_reason(ytmusic, row["video_id"])
+            except (requests.RequestException, YTMusicServerError, ValueError, TimeoutError) as exc:
+                LOG.warning("Player could not confirm missing video %s: %s", row["video_id"], exc)
+                reason = ""
             if not reason:
-                raise
+                return mismatch.items, _public_hidden_items(ytmusic, playlist_id, mismatch)
             hidden.append({"video_id": row["video_id"], "set_video_id": row["set_video_id"],
                            "deletion_reason": reason})
         return mismatch.items, hidden
@@ -3543,7 +3585,7 @@ def _publish_ytmusic_playlist(
         existing, hidden = _playlist_baseline(ytmusic, playlist_id, db_path)
         policy = _hidden_policy(video_ids, hidden)
     except Exception as exc:
-        raise PlaylistPublicationBlocked('Cannot observe the current playlist; source data remains ready and publication is deferred') from exc
+        raise PlaylistPublicationBlocked(f'Cannot observe the current playlist: {exc}; source data remains ready and publication is deferred') from exc
     _playlist_slots(existing)
     existing_ids = [item["videoId"] for item in existing]
     metadata_cache = metadata_cache if metadata_cache is not None else {}

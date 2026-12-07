@@ -3652,11 +3652,19 @@ def record_playlist_update(
         }
         if hidden_items:
             hidden = list(hidden_items)
-            slots = {item["set_video_id"] for item in hidden}
-            if (len(slots) != len(hidden) or slots.intersection(item["set_video_id"] for item in existing)
-                    or any(not all(isinstance(item.get(key), str) and item[key].strip()
-                                   for key in ("video_id", "set_video_id", "deletion_reason")) for item in hidden)):
+            slots = [item["set_video_id"] for item in hidden if item.get("set_video_id")]
+            videos = {item.get("video_id") for item in hidden}
+            if (len(videos) != len(hidden) or not videos.isdisjoint(item["video_id"] for item in existing)
+                    or len(set(slots)) != len(slots) or not set(slots).isdisjoint(item["set_video_id"] for item in existing)):
                 raise ValueError("Invalid confirmed hidden playlist items")
+            for item in hidden:
+                fields = ["video_id", "deletion_reason"]
+                public_deletion = (item.get("source") == "youtube_playlist"
+                                   and item.get("deletion_reason") == "[Deleted video]")
+                if not public_deletion or "set_video_id" in item:
+                    fields.append("set_video_id")
+                if not all(isinstance(item.get(key), str) and item[key].strip() for key in fields):
+                    raise ValueError("Invalid confirmed hidden playlist items")
             payload["snapshot"].update(hidden_items=hidden, reported_count=len(existing) + len(hidden),
                                        visible_count=len(existing))
     with connect(db_path) as conn:

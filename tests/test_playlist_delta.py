@@ -439,10 +439,49 @@ class PlaylistDeltaTests(unittest.TestCase):
                 with patch.object(client, "get_playlist", return_value={
                         "tracks": client.items, "trackCount": 4 if case == "larger gap" else 3}), \
                         patch.object(sync, "_deleted_video_reason", return_value="") as lookup, \
+                        patch.object(sync, "_read_public_playlist", return_value=[]), \
                         self.assertRaises(sync.PlaylistPublicationBlocked):
                     self.publish(client, ["b", "new", "a"])
                 self.assertEqual(lookup.call_count, int(case == "no removal proof"))
                 self.assertFalse(client.timeline)
+
+    def test_weekly_public_deletion_allows_full_then_partial_in_original_order(self):
+        client = Playlist(["a", "old", "b"])
+        self.publish(client, ["a", "old", "b"])
+        client.items = [{"videoId": "b", "setVideoId": "edited-b"},
+                        {"videoId": "a", "setVideoId": "edited-a"}]
+        read = client.get_playlist
+        entries = [{"id": "b"}, {"id": "deleted", "title": "[Deleted video]"}, {"id": "a"}]
+        with patch.object(client, "get_playlist", side_effect=lambda *a, **kw:
+                          dict(read(*a, **kw), trackCount=len(client.items) + 1)), \
+                patch.object(sync, "_read_public_playlist", return_value=entries) as public:
+            full = self.publish(client, ["a", "new", "b"])
+            self.assertEqual((full["publication_mode"], full["actual_count"]), ("full", 3))
+            partial = self.publish(client, ["new", "deleted", "b", "a"])
+            self.assertEqual((partial["publication_mode"], partial["actual_count"]), ("partial", 3))
+            self.assertEqual([row["videoId"] for row in client.items], ["new", "b", "a"])
+            self.assertEqual(partial["excluded_items"], [{"position": 2, "requested_video_id": "deleted",
+                             "actual_video_id": None, "reason": "confirmed_deleted_hidden"}])
+            self.assertEqual(public.call_count, 1)
+            self.assertTrue(self.latest()["partial_verified"])
+
+    def test_public_deletion_rejects_unexplained_or_unstable_items(self):
+        client = Playlist(["a", "b"])
+        missing = sync.StablePlaylistCountMismatch("missing", client.items, 3)
+        deleted = {"id": "d", "title": "[Deleted video]"}
+        with patch.object(client, "get_playlist", return_value={"tracks": client.items, "trackCount": 3}):
+            for entries in [[{"id": "a"}, {"id": "b"}],
+                            [{"id": "a"}, {"id": "b"}, {**deleted, "title": "[Private video]"}],
+                            [{"id": "a"}, {"id": "b"}, {**deleted, "channel_id": "artist"}],
+                            [{"id": "a"}, {"id": "b"}, {**deleted, "id": "a"}],
+                            [{"id": "b"}, deleted, {"id": "a"}]]:
+                with self.subTest(entries=entries), patch.object(sync, "_read_public_playlist", return_value=entries), \
+                        self.assertRaises(ValueError):
+                    sync._public_hidden_items(client, "fixture", missing)
+        with patch.object(sync, "_read_public_playlist", return_value=[{"id":"a"}, deleted, {"id":"b"}]), \
+                patch.object(client, "get_playlist", return_value={"tracks": client.items[::-1], "trackCount": 3}), \
+                self.assertRaisesRegex(RuntimeError, "changed"):
+            sync._public_hidden_items(client, "fixture", missing)
 
     def test_hidden_track_as_only_target_preserves_the_visible_playlist(self):
         client = Playlist(["keep", "deleted"])

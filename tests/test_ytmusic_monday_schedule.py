@@ -143,7 +143,7 @@ class YouTubeMondayScheduleTests(unittest.TestCase):
             for days in range(2, 7):
                 self.assert_due(False, now=ANCHOR + timedelta(days=days, hours=7))
 
-    def test_tuesday_claim_and_complete_chart_are_independent_of_publication(self):
+    def test_tuesday_claim_and_weekly_publication(self):
         self.assertTrue(sync_all.claim_youtube_retry(self.conn, WEEKLY["job_name"], ANCHOR))
         self.assertFalse(sync_all.claim_youtube_retry(self.conn, WEEKLY["job_name"], ANCHOR))
         self.assertEqual(self.conn.execute("SELECT expected_chart_period_end FROM chart_source_audit").fetchone()[0],
@@ -158,6 +158,19 @@ class YouTubeMondayScheduleTests(unittest.TestCase):
         self.assert_due(False, now=ANCHOR)
         self.assert_due(True, now=TUESDAY + timedelta(days=7))
         self.assertTrue(sync_all.claim_youtube_retry(self.conn, WEEKLY["job_name"], ANCHOR + timedelta(days=7)))
+
+    def test_verified_week_retries_unpublished_target_and_accepts_partial(self):
+        self.seed_source()
+        self.conn.execute("""INSERT INTO chart_source_audit(service,job_name,status,entry_count,fetched_chart_period_end)
+                             VALUES ('ytmusic','Weekly-Hot-100','published',100,'2026-09-24')""")
+        self.conn.commit()
+        self.assert_due(True, now=TUESDAY)
+        self.seed_publication(status="restored")
+        self.assert_due(True, now=TUESDAY)
+        self.conn.execute("UPDATE playlist_update_runs SET status='published', recovery_payload_json=?",
+                          ('{"events":[{"publication_mode":"partial"}]}',))
+        self.conn.commit()
+        self.assert_due(False, now=TUESDAY)
 
     def test_other_weekly_services_still_catch_up(self):
         for service in ("melon", "spotify"):

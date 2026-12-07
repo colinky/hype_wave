@@ -2,6 +2,7 @@
 requests==2.34.2
 PyJWT[crypto]==2.15.1
 ytmusicapi==1.12.3
+yt-dlp==2026.12.6
 beautifulsoup4==4.15.0
 psycopg2-binary==2.9.13
 playwright==1.59.0
