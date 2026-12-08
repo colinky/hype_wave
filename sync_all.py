@@ -151,6 +151,17 @@ def claim_youtube_retry(conn, job, anchor):
     return bool(row)
 
 
+def start_youtube_retry(conn, job, anchor, weekly_only):
+    if claim_youtube_retry(conn, job, anchor):
+        return True
+    end = (anchor.date() - timedelta(days=4)).isoformat()
+    if not youtube_week_ready(conn, job, end):
+        raise RuntimeError("Tuesday recovery already attempted; weekly data is still missing")
+    if weekly_only:
+        LOG.info("Manually retrying publication for the ready weekly chart")
+    return weekly_only
+
+
 def task_enabled(task, now: datetime | None = None, *, db_path: Path | None = None):
     # 1. Check basic enabled/disabled toggle
     value = task.get("enabled", True)
@@ -350,6 +361,9 @@ def main():
 
     with open(config_path, "r", encoding="utf-8") as f:
         tasks = json.load(f)
+    weekly_only = os.environ.get("HYPE_WEEKLY_ONLY") == "true"
+    if weekly_only:
+        tasks = [task for task in tasks if task.get("job_name") == "Weekly-Hot-100"]
 
     yt_auth = os.environ.get("YTMUSIC_AUTH_FILE", ".secrets/browser.json")
     
@@ -470,12 +484,10 @@ def main():
                     from hype_db import connect
                     try:
                         with connect(script_dir / "hype_wave_data.db") as conn:
-                            if not claim_youtube_retry(conn, job_name, anchor):
-                                if youtube_week_ready(conn, job_name, (anchor.date() - timedelta(days=4)).isoformat()):
-                                    LOG.info("Tuesday publication retry already attempted; weekly source data is ready")
-                                    skipped_count += 1
-                                    continue
-                                raise RuntimeError("Tuesday recovery already attempted; weekly data is still missing")
+                            if not start_youtube_retry(conn, job_name, anchor, weekly_only):
+                                LOG.info("Tuesday publication retry already attempted; weekly source data is ready")
+                                skipped_count += 1
+                                continue
                     except Exception as exc:
                         LOG.error("Cannot start YouTube weekly recovery: %s", exc)
                         failed_tasks.append(job_name)

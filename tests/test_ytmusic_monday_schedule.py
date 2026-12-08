@@ -160,11 +160,16 @@ class YouTubeMondayScheduleTests(unittest.TestCase):
         self.assertTrue(sync_all.claim_youtube_retry(self.conn, WEEKLY["job_name"], ANCHOR + timedelta(days=7)))
 
     def test_verified_week_retries_unpublished_target_and_accepts_partial(self):
+        self.assertTrue(sync_all.start_youtube_retry(self.conn, WEEKLY["job_name"], ANCHOR, False))
+        with self.assertRaisesRegex(RuntimeError, "weekly data is still missing"):
+            sync_all.start_youtube_retry(self.conn, WEEKLY["job_name"], ANCHOR, True)
         self.seed_source()
         self.conn.execute("""INSERT INTO chart_source_audit(service,job_name,status,entry_count,fetched_chart_period_end)
                              VALUES ('ytmusic','Weekly-Hot-100','published',100,'2026-09-24')""")
         self.conn.commit()
         self.assert_due(True, now=TUESDAY)
+        self.assertFalse(sync_all.start_youtube_retry(self.conn, WEEKLY["job_name"], ANCHOR, False))
+        self.assertTrue(sync_all.start_youtube_retry(self.conn, WEEKLY["job_name"], ANCHOR, True))
         self.seed_publication(status="restored")
         self.assert_due(True, now=TUESDAY)
         self.conn.execute("UPDATE playlist_update_runs SET status='published', recovery_payload_json=?",

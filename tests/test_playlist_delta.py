@@ -462,8 +462,114 @@ class PlaylistDeltaTests(unittest.TestCase):
             self.assertEqual([row["videoId"] for row in client.items], ["new", "b", "a"])
             self.assertEqual(partial["excluded_items"], [{"position": 2, "requested_video_id": "deleted",
                              "actual_video_id": None, "reason": "confirmed_deleted_hidden"}])
-            self.assertEqual(public.call_count, 1)
+            self.assertEqual(public.call_count, 2)
             self.assertTrue(self.latest()["partial_verified"])
+
+    def hide_deleted(self, client):
+        def music_read(*args, **kwargs):
+            return {"tracks": deepcopy([r for r in client.items if r["videoId"] != "deleted"]),
+                    "trackCount": len(client.items)}
+
+        def owner_read(*args):
+            return [{"id": r["videoId"], "setVideoId": r["setVideoId"],
+                     "title": "Song deleted" if r["videoId"] == "deleted" else r["videoId"]} for r in client.items]
+
+        self.enterContext(patch.object(client, "get_playlist", side_effect=music_read))
+        self.enterContext(patch.object(sync, "_read_owned_playlist_slots", side_effect=owner_read))
+        return music_read
+
+    def test_repeated_101_vs_100_clears_all_slots_then_refills_same_playlist(self):
+        target = [f"song-{i}" for i in range(100)]
+        client = Playlist([*target, "deleted"])
+        self.hide_deleted(client)
+        original_slots = [r["setVideoId"] for r in client.items]
+        result = self.publish(client, target)
+        self.assertEqual((result["status"], result["publication_mode"], result["actual_count"]),
+                         ("published", "full", 100))
+        self.assertEqual([r["setVideoId"] for batch in client.removes for r in batch], original_slots)
+        self.assertEqual(client.timeline, ["remove"] * 3 + ["add"] * 2)
+        self.assertEqual([r["videoId"] for r in client.items], target)
+        self.assertEqual(self.publish(client, target)["status"], "skipped_current")
+        self.assertEqual(len(client.timeline), 5)
+
+    def test_refill_omits_only_confirmed_deleted_target_at_its_original_rank(self):
+        client = Playlist(["old", "deleted", "a"])
+        self.hide_deleted(client)
+        result = self.publish(client, ["b", "deleted", "a"])
+        self.assertEqual((result["publication_mode"], result["actual_count"]), ("partial", 2))
+        self.assertEqual(result["excluded_items"][0]["position"], 2)
+        self.assertEqual([row["videoId"] for row in client.items], ["b", "a"])
+        self.assertEqual(client.timeline, ["remove", "add"])
+
+    def test_failed_empty_verification_never_adds_and_can_resume(self):
+        client = Playlist(["a", "deleted"])
+        music_read = self.hide_deleted(client)
+        with patch.object(client, "get_playlist", side_effect=lambda *a, **kw:
+                          music_read() if client.items else {"tracks": [], "trackCount": 1}):
+            with self.assertRaises(sync.StablePlaylistCountMismatch):
+                self.publish(client, ["b"])
+        self.assertEqual(client.timeline, ["remove"])
+        run = self.latest()
+        self.assertEqual(run["status"], "recovery_required")
+        report = reconcile_playlist_update(client, self.db, run["update_run_id"], "fixture",
+                                          apply=True, workers_quiescent=True)
+        self.assertEqual(report["status"], "published")
+        self.assertEqual(client.timeline, ["remove", "add"])
+
+    def test_interrupted_clear_resumes_from_acknowledged_remaining_slots(self):
+        client = Playlist([f"song-{i}" for i in range(51)] + ["deleted"])
+        self.hide_deleted(client)
+        real = sync._observe_playlist_transition
+        def interrupt(*args, **kwargs):
+            if len(client.removes) == 1:
+                raise KeyboardInterrupt()
+            return real(*args, **kwargs)
+        with patch.object(sync, "_observe_playlist_transition", side_effect=interrupt), self.assertRaises(KeyboardInterrupt):
+            self.publish(client, ["b", "c"])
+        report = reconcile_playlist_update(client, self.db, self.latest()["update_run_id"], "fixture",
+                                          apply=True, workers_quiescent=True)
+        self.assertEqual((report["status"], client.timeline), ("published", ["remove", "remove", "add"]))
+        self.assertEqual([r["videoId"] for r in client.items], ["b", "c"])
+
+    def test_reset_lost_removal_receipt_blocks_replay(self):
+        client = Playlist(["a", "deleted"])
+        self.hide_deleted(client)
+        client.lose_remove = True
+        with self.assertRaises(sync.PlaylistMutationUncertain):
+            self.publish(client, ["b"])
+        report = reconcile_playlist_update(client, self.db, self.latest()["update_run_id"], "fixture")
+        self.assertEqual((report["action"], client.timeline), ("blocked", ["remove"]))
+
+    def test_owned_reader_recovers_deleted_row_from_paginated_removal_menu(self):
+        client = Playlist([])
+        shelf = {"playlistId": "fixture", "contents": [
+            {"musicResponsiveListItemRenderer": {"playlistItemData": {"videoId": "a", "playlistSetVideoId": "s1"}}},
+            {"continuationItemRenderer": {"continuationEndpoint": {"continuationCommand": {"token": "next"}}}}]}
+        page = {"contents": {"twoColumnBrowseResultsRenderer": {"secondaryContents": {"sectionListRenderer": {
+            "contents": [{"musicPlaylistShelfRenderer": shelf}]}}}}}
+        deleted = {"musicResponsiveListItemRenderer": {
+            "flexColumns": [{"musicResponsiveListItemFlexColumnRenderer": {"text": {"runs": [{"text": "Song deleted"}]}}}],
+            "menu": {"menuRenderer": {"items": [{"menuServiceItemRenderer": {"serviceEndpoint": {
+                "playlistEditEndpoint": {"playlistId": "fixture", "actions": [
+                    {"action": "ACTION_REMOVE_VIDEO", "removedVideoId": "d", "setVideoId": "s2"}]}}}}]}}}}
+        next_page = {"onResponseReceivedActions": [{"appendContinuationItemsAction": {"continuationItems": [deleted]}}]}
+        with patch.object(client, "_send_request", side_effect=[page, next_page]):
+            full, exclusions = sync._complete_playlist_slots(client, "fixture", sync.StablePlaylistCountMismatch(
+                "missing", [{"videoId": "a", "setVideoId": "s1"}], 2))
+        self.assertEqual(([r["setVideoId"] for r in full], exclusions), (["s1", "s2"], ["d"]))
+        shelf["contents"] = []
+        with patch.object(client, "get_playlist", side_effect=IndexError("empty shelf")), \
+                patch.object(client, "_send_request", return_value=page):
+            self.assertEqual(sync.get_existing_playlist_items(client, "fixture", verify_empty=True), [])
+
+    def test_transient_count_difference_keeps_the_existing_slots(self):
+        client = Playlist(["a"])
+        ok = client.get_playlist()
+        with patch.object(client, "get_playlist", side_effect=[dict(ok, trackCount=2), ok]), \
+                patch.object(sync, "_read_owned_playlist_slots") as owner:
+            self.assertEqual(self.publish(client, ["a"])["status"], "skipped_current")
+        owner.assert_not_called()
+        self.assertEqual(client.timeline, [])
 
     def test_public_deletion_rejects_unexplained_or_unstable_items(self):
         client = Playlist(["a", "b"])

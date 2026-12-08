@@ -3354,6 +3354,7 @@ def _assert_partial_publication_request(payload: Mapping[str, Any], event: Mappi
         raise ValueError("Partial publication requires the complete original request")
     excluded = event["excluded_items"]
     hidden = {item["video_id"] for item in payload["snapshot"].get("hidden_items", [])}
+    hidden.update(payload["snapshot"].get("reset_deleted_ids", []))
     if any(item["reason"] == "confirmed_deleted_hidden" and item["requested_video_id"] not in hidden
            for item in excluded):
         raise ValueError("Hidden exclusion requires a confirmed deletion in the baseline")
@@ -3604,6 +3605,7 @@ def record_playlist_update(
     existing_video_ids: Iterable[str] = (),
     existing_items: Iterable[Mapping[str, Any]] | None = None,
     hidden_items: Iterable[Mapping[str, str]] = (),
+    reset_deleted_ids: list[str] | None = None,
     claim_token: str = "",
     dry_run: bool = False,
 ) -> str:
@@ -3650,6 +3652,10 @@ def record_playlist_update(
             "outcomes": [],
             "next_seq": 1,
         }
+        if reset_deleted_ids is not None:
+            if hidden_items or not set(reset_deleted_ids).issubset(item["video_id"] for item in existing):
+                raise ValueError("Reset exclusions must belong to the complete pre-clear playlist")
+            payload["snapshot"]["reset_deleted_ids"] = reset_deleted_ids
         if hidden_items:
             hidden = list(hidden_items)
             slots = [item["set_video_id"] for item in hidden if item.get("set_video_id")]

@@ -2408,7 +2408,7 @@ class StablePlaylistCountMismatch(RuntimeError):
 
 def get_existing_playlist_items(
     ytmusic: YTMusic, playlist_id: str, *, expected_items: list[dict[str, str]] | None = None,
-    hidden_items=(),
+    hidden_items=(), include_unavailable=False, verify_empty=False,
 ) -> list[dict[str, str]]:
     """Prove complete item ownership; callers still verify song identity separately."""
     expected_items = _audit_playlist_items(expected_items) if expected_items is not None else None
@@ -2417,6 +2417,9 @@ def get_existing_playlist_items(
         try:
             playlist = ytmusic.get_playlist(playlist_id, limit=None)
         except Exception as exc:
+            # The pinned parser can index the last continuation of an empty shelf.
+            if isinstance(exc, (IndexError, KeyError)) and not _read_owned_playlist_slots(ytmusic, playlist_id):
+                return []
             previous = None
             status = getattr(getattr(exc, "response", None), "status_code", None)
             transient = isinstance(exc, (
@@ -2484,17 +2487,24 @@ def get_existing_playlist_items(
             )
             if attempt == 2:
                 # Provider aliases can change video IDs without changing item ownership.
-                if expected_items is not None and _same_owned_slots(items, expected_items):
+                if not include_unavailable and expected_items is not None and _same_owned_slots(items, expected_items):
                     LOG.warning("%s; complete ordered ownership receipts verify all %d tracks", message, len(items))
                     return items
                 if int(reported_count) > len(items) and previous == (items, int(reported_count)):
-                    raise StablePlaylistCountMismatch(message, items, int(reported_count))
+                    mismatch = StablePlaylistCountMismatch(message, items, int(reported_count))
+                    if include_unavailable or expected_items is not None and len(expected_items) == mismatch.count:
+                        return _complete_playlist_slots(ytmusic, playlist_id, mismatch)[0]
+                    raise mismatch
                 raise RuntimeError(message)
             # The count header can lag acknowledged edits; retry only the read.
             LOG.warning("%s; retrying playlist read (%d/3)", message, attempt + 2)
             previous = (items, int(reported_count))
             time.sleep(attempt + 1)
             continue
+        if verify_empty and (items or str(reported_count) != "0"):
+            if not items and reported_count is None and not _read_owned_playlist_slots(ytmusic, playlist_id):
+                return []
+            raise RuntimeError("Playlist has not been verified empty")
         return items
 
 
@@ -2534,21 +2544,103 @@ def _deleted_video_reason(ytmusic, video_id):
     return removal_reason(player)
 
 
-def _read_public_playlist(playlist_id):
+def _read_public_playlist(playlist_id, ytmusic=None):
     from yt_dlp import YoutubeDL
+    from yt_dlp.extractor.youtube import YoutubeTabIE
+
+    class PlaylistTab(YoutubeTabIE):
+        def _extract_video(self, renderer):
+            entry = super()._extract_video(renderer)
+            watch = renderer.get("navigationEndpoint", {}).get("watchEndpoint", {})
+            entry["setVideoId"] = renderer.get("setVideoId") or watch.get("playlistSetVideoId")
+            return entry
 
     with YoutubeDL({"extract_flat": True, "quiet": True, "cachedir": False,
                     "socket_timeout": 15, "retries": 2}) as reader:
-        playlist = reader.extract_info("https://www.youtube.com/playlist?list=" + playlist_id, download=False)
+        # The website includes removal slots for the owner even on unavailable rows.
+        # Share the existing YouTube login only with the HTTPS playlist host.
+        cookie = getattr(ytmusic, "headers", {}).get("Cookie", "")
+        for pair in cookie.split(";"):
+            name, sep, value = pair.strip().partition("=")
+            if name and sep:
+                reader.cookiejar.set_cookie(requests.cookies.create_cookie(
+                    name, value, domain="www.youtube.com", secure=True))
+        playlist = PlaylistTab(reader).extract("https://www.youtube.com/playlist?list=" + playlist_id)
+        entries = list(playlist["entries"])
     if playlist.get("id") != playlist_id or playlist.get("_type") != "playlist":
         raise ValueError("YouTube returned a different playlist")
-    return playlist["entries"]
+    return entries
 
 
-def _public_hidden_items(ytmusic, playlist_id, mismatch):
+def _read_owned_playlist_slots(ytmusic, playlist_id):
+    from ytmusicapi.continuations import get_continuations_2025
+    from ytmusicapi.navigation import (CONTENT, EDITABLE_PLAYLIST_DETAIL_HEADER, RESPONSIVE_HEADER, SECTION,
+                                      SECTION_LIST_ITEM, TAB_CONTENT, TWO_COLUMN_RENDERER, nav)
+    from ytmusicapi.parsers.playlists import parse_playlist_header_meta
+
+    def request(body):
+        return ytmusic._send_request("browse", body)
+
+    response = request({"browseId": "VL" + playlist_id, "params": "wgYCCAA="})
+    shelf = nav(response, [*TWO_COLUMN_RENDERER, "secondaryContents", *SECTION, *CONTENT, "musicPlaylistShelfRenderer"], True)
+    owner = nav(response, [*TWO_COLUMN_RENDERER, *TAB_CONTENT, *SECTION_LIST_ITEM, *EDITABLE_PLAYLIST_DETAIL_HEADER], True) or {}
+    if shelf is None and owner.get("playlistId") == playlist_id:
+        header = nav(owner, ["header", *RESPONSIVE_HEADER], True) or {}
+        if parse_playlist_header_meta(header)["trackCount"] == 0:
+            return []
+    if not shelf or (shelf.get("playlistId") or owner.get("playlistId")) != playlist_id:
+        raise ValueError("Music did not return the target playlist shelf")
+
+    def rows(contents):
+        entries = []
+        for item in contents:
+            if "continuationItemRenderer" in item:
+                continue
+            renderer = item["musicResponsiveListItemRenderer"]
+            data = renderer.get("playlistItemData", {})
+            slot, video = data.get("playlistSetVideoId"), data.get("videoId")
+            menu = renderer.get("menu", {}).get("menuRenderer", {}).get("items", [])
+            for option in menu:
+                endpoint = option.get("menuServiceItemRenderer", {}).get("serviceEndpoint", {}).get("playlistEditEndpoint", {})
+                for action in endpoint.get("actions", []):
+                    if action.get("action") == "ACTION_REMOVE_VIDEO" and endpoint.get("playlistId", playlist_id) == playlist_id:
+                        slot, video = action.get("setVideoId") or slot, action.get("removedVideoId") or video
+            title = nav(renderer, ["flexColumns", 0, "musicResponsiveListItemFlexColumnRenderer", "text", "runs", 0, "text"], True)
+            entries.append({"id": video, "setVideoId": slot, "title": title})
+        return entries
+
+    entries = rows(shelf["contents"])
+    if shelf["contents"]:
+        entries.extend(get_continuations_2025(shelf, None, request, rows))
+    return entries
+
+
+def _complete_playlist_slots(ytmusic, playlist_id, mismatch, read_public=None):
+    visible = {row["setVideoId"]: row for row in mismatch.items}
+    for read in (lambda: _read_owned_playlist_slots(ytmusic, playlist_id),
+                 read_public or (lambda: _read_public_playlist(playlist_id, ytmusic))):
+        try:
+            rows = read()
+            if len(rows) != mismatch.count:
+                raise ValueError(f"received {len(rows)} of {mismatch.count} slots")
+            full = _audit_playlist_items([{"videoId": row["id"], "setVideoId": row["setVideoId"]} for row in rows])
+            if [r["setVideoId"] for r in full if r["setVideoId"] in visible] != list(visible):
+                raise ValueError("visible Music slots changed identity or order")
+            deleted = [r["id"] for r in rows if r["setVideoId"] not in visible
+                       and r.get("title") in {"Song deleted", "[Deleted video]", "삭제된 노래", "[삭제된 동영상]"}
+                       and not r.get("channel_id") and not r.get("uploader")]
+            visible_ids = {item["videoId"] for item in mismatch.items}
+            return [visible.get(item["setVideoId"], item) for item in full], [v for v in deleted if v not in visible_ids]
+        except Exception as exc:
+            LOG.warning("Cannot establish all %d removal slots for %s (%s)", mismatch.count, playlist_id, type(exc).__name__)
+    raise ValueError("Cannot identify every playlist slot, including unavailable items")
+
+
+def _public_hidden_items(ytmusic, playlist_id, mismatch, entries=None):
     # YouTube's full playlist includes deleted rows that Music omits. Account for
     # the entire gap before adopting the current authenticated Music item IDs.
-    entries = _read_public_playlist(playlist_id)
+    if entries is None:
+        entries = _read_public_playlist(playlist_id)
     if len(entries) != mismatch.count or any(not row or not row.get("id") for row in entries):
         raise ValueError("Public playlist does not cover the reported item count")
     removed = [row["id"] for row in entries if row.get("title") == "[Deleted video]"
@@ -2574,8 +2666,17 @@ def _playlist_baseline(ytmusic, playlist_id, db_path):
     from hype_db import get_last_verified_playlist
 
     try:
-        return get_existing_playlist_items(ytmusic, playlist_id), []
+        return get_existing_playlist_items(ytmusic, playlist_id), [], None
     except StablePlaylistCountMismatch as mismatch:
+        @lru_cache(maxsize=1)
+        def public_entries():
+            return _read_public_playlist(playlist_id, ytmusic)
+
+        try:
+            full, deleted = _complete_playlist_slots(ytmusic, playlist_id, mismatch, public_entries)
+            return full, [], deleted
+        except ValueError:
+            pass
         previous, hidden = get_last_verified_playlist(db_path, playlist_id)
         visible_slots = set(_playlist_slots(mismatch.items))
         missing = [row for row in previous if row["set_video_id"] not in visible_slots]
@@ -2586,7 +2687,7 @@ def _playlist_baseline(ytmusic, playlist_id, db_path):
                 or len(set(hidden_ids)) != len(hidden_ids)
                 or not set(hidden_ids).isdisjoint(row["videoId"] for row in mismatch.items)
                 or len(hidden) + len(missing) != mismatch.count - len(mismatch.items)):
-            return mismatch.items, _public_hidden_items(ytmusic, playlist_id, mismatch)
+            return mismatch.items, _public_hidden_items(ytmusic, playlist_id, mismatch, public_entries()), None
         for row in missing:
             try:
                 reason = _deleted_video_reason(ytmusic, row["video_id"])
@@ -2594,10 +2695,10 @@ def _playlist_baseline(ytmusic, playlist_id, db_path):
                 LOG.warning("Player could not confirm missing video %s: %s", row["video_id"], exc)
                 reason = ""
             if not reason:
-                return mismatch.items, _public_hidden_items(ytmusic, playlist_id, mismatch)
+                return mismatch.items, _public_hidden_items(ytmusic, playlist_id, mismatch, public_entries()), None
             hidden.append({"video_id": row["video_id"], "set_video_id": row["set_video_id"],
                            "deletion_reason": reason})
-        return mismatch.items, hidden
+        return mismatch.items, hidden, None
 
 
 def _require_playlist_mutation_success(result: Any, operation: str) -> None:
@@ -3173,6 +3274,12 @@ def _replace_playlist_contents(
     return expected
 
 
+def _clear_for_refill(ytmusic, playlist_id, current, evidence, phase):
+    _replace_playlist_contents(ytmusic, playlist_id, current, [], evidence=evidence, phase=phase)
+    get_existing_playlist_items(ytmusic, playlist_id, verify_empty=True)
+    LOG.info("Verified empty playlist %s after clearing %d slots; starting ordered refill", playlist_id, len(current))
+
+
 def _partial_policy(requested, excluded):
     if not excluded:
         return {}
@@ -3480,6 +3587,10 @@ def _resume_previous_daily_update(ytmusic: YTMusic, db_path: Path, pending: dict
     from reconcile_playlist_update import reconcile_playlist_update
     payload = pending.get("recovery_payload") or {}
     hidden = payload.get("snapshot", {}).get("hidden_items", [])
+    if "reset_deleted_ids" in payload.get("snapshot", {}):
+        reconcile_playlist_update(ytmusic, db_path, pending["update_run_id"], pending["playlist_id"],
+                                  apply=True, workers_quiescent=True, reclaim_recovery=True)
+        return
     current = get_existing_playlist_items(ytmusic, pending['playlist_id'], hidden_items=hidden)
     partial = bool(hidden) or any(row["reason"] == "requested_artist_identity_unavailable"
                                   for row in pending.get("excluded_items", []))
@@ -3582,20 +3693,23 @@ def _publish_ytmusic_playlist(
             ) from exc
         pending = get_pending_playlist_recovery(db_path, playlist_id)
     try:
-        existing, hidden = _playlist_baseline(ytmusic, playlist_id, db_path)
-        policy = _hidden_policy(video_ids, hidden)
+        existing, hidden, reset_deleted_ids = _playlist_baseline(ytmusic, playlist_id, db_path)
+        rebuilding = reset_deleted_ids is not None
+        policy = _hidden_policy(video_ids, [{"video_id": v} for v in reset_deleted_ids] if rebuilding else hidden)
     except Exception as exc:
         raise PlaylistPublicationBlocked(f'Cannot observe the current playlist: {exc}; source data remains ready and publication is deferred') from exc
     _playlist_slots(existing)
     existing_ids = [item["videoId"] for item in existing]
     metadata_cache = metadata_cache if metadata_cache is not None else {}
-    initial = _compare_playlist_video_ids(ytmusic, policy.get("effective_video_ids", video_ids),
-                                          existing_ids, metadata_cache=metadata_cache)
+    initial = ({"matches": False, "differences": []} if rebuilding else
+               _compare_playlist_video_ids(ytmusic, policy.get("effective_video_ids", video_ids),
+                                           existing_ids, metadata_cache=metadata_cache))
     claim_token = uuid.uuid4().hex
     run_id = record_playlist_update(
         db_path, playlist_id=playlist_id, service=service, job_name=job_name,
         requested_video_ids=video_ids, existing_video_ids=existing_ids,
-        existing_items=existing, hidden_items=hidden, dry_run=False, claim_token=claim_token,
+        existing_items=existing, hidden_items=hidden, reset_deleted_ids=reset_deleted_ids,
+        dry_run=False, claim_token=claim_token,
     )
     if not run_id:
         raise RuntimeError("Playlist audit returned no run ID; refusing external mutation")
@@ -3626,7 +3740,7 @@ def _publish_ytmusic_playlist(
 
     def observe() -> tuple[list[dict[str, str]], bool]:
         try:
-            return get_existing_playlist_items(ytmusic, playlist_id, hidden_items=hidden), True
+            return get_existing_playlist_items(ytmusic, playlist_id, hidden_items=hidden, include_unavailable=rebuilding), True
         except Exception as exc:
             LOG.error("Final playlist observation unavailable: %s", exc)
             return [], False
@@ -3656,7 +3770,7 @@ def _publish_ytmusic_playlist(
         LOG.info("Playlist already matches requested order; no item removal/addition.")
         return finish("skipped_current", existing, initial)
     try:
-        current = get_existing_playlist_items(ytmusic, playlist_id, hidden_items=hidden)
+        current = get_existing_playlist_items(ytmusic, playlist_id, hidden_items=hidden, include_unavailable=rebuilding)
         if current != existing:
             raise RuntimeError("Playlist changed after its full audit snapshot")
     except Exception as exc:
@@ -3672,6 +3786,9 @@ def _publish_ytmusic_playlist(
     publication_verified = False
     comparison: dict[str, Any] = {"matches": False, "differences": []}
     try:
+        if rebuilding:
+            _clear_for_refill(ytmusic, playlist_id, current, evidence, "publish")
+            current = []
         expected_items, policy = _sync_playlist_contents(
             ytmusic, playlist_id, current, video_ids, evidence=evidence, phase="publish",
             metadata_cache=metadata_cache, allow_partial=True, policy=policy, hidden_items=hidden,
@@ -3679,7 +3796,8 @@ def _publish_ytmusic_playlist(
         effective_ids = policy.get("effective_video_ids", video_ids)
         for attempt in range(3):
             try:
-                actual = get_existing_playlist_items(ytmusic, playlist_id, expected_items=expected_items, hidden_items=hidden)
+                actual = get_existing_playlist_items(ytmusic, playlist_id, expected_items=expected_items,
+                                                     hidden_items=hidden, include_unavailable=rebuilding)
             except Exception as exc:
                 raise PlaylistObservationUnavailable('Acknowledged changes await a complete playlist observation') from exc
             if not _same_owned_slots(actual, expected_items):
@@ -3730,7 +3848,7 @@ def _publish_ytmusic_playlist(
     actual, complete = observe()
     # A lost response/ACK cannot be made atomic with the provider. Preserve the
     # pending intent and stop, including when the uncertain operation was restore.
-    if isinstance(failure, (PlaylistMutationUncertain, PlaylistObservationUnavailable)) or publication_verified:
+    if rebuilding or isinstance(failure, (PlaylistMutationUncertain, PlaylistObservationUnavailable)) or publication_verified:
         finish("recovery_required", actual, comparison, str(failure), observation_complete=complete)
         raise failure
     try:

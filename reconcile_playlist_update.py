@@ -16,6 +16,7 @@ from ytmusic_playlist_sync import (
     _acknowledged_additions,
     _addition_receipts,
     _audit_playlist_items,
+    _clear_for_refill,
     _compare_playlist_video_ids,
     _hidden_policy,
     _identity_review_required,
@@ -48,7 +49,9 @@ def reconcile_playlist_update(
     original_requested = list(requested)
     payload = run.get("recovery_payload") or {}
     hidden = payload.get("snapshot", {}).get("hidden_items", [])
-    partial_policy = _hidden_policy(requested, hidden)
+    reset_ids = payload.get("snapshot", {}).get("reset_deleted_ids")
+    rebuilding = reset_ids is not None
+    partial_policy = _hidden_policy(requested, [{"video_id": v} for v in reset_ids] if rebuilding else hidden)
     if run.get("publication_mode") == "partial":
         requested = run.get("effective_video_ids") or []
         if not requested or [item for item in original_requested if item in set(requested)] != requested:
@@ -61,7 +64,7 @@ def reconcile_playlist_update(
     except (ValueError, KeyError, RuntimeError):
         expected_current = None
     current = _audit_playlist_items(get_existing_playlist_items(
-        ytmusic, playlist_id, expected_items=expected_current, hidden_items=hidden))
+        ytmusic, playlist_id, expected_items=expected_current, hidden_items=hidden, include_unavailable=rebuilding))
     # A worker can stop after the add ACK but before recording the substituted song.
     excluded = list(partial_policy.get("excluded_items", []))
     added = _acknowledged_additions(payload)
@@ -149,17 +152,20 @@ def reconcile_playlist_update(
 
     action, reason = "blocked", ownership_error
     prefix_comparison = None
-    guarded = bool(hidden) or any(row["reason"] == "requested_artist_identity_unavailable"
+    guarded = rebuilding or bool(hidden) or any(row["reason"] == "requested_artist_identity_unavailable"
                                   for row in partial_policy.get("excluded_items", []))
     excluded_ids = {row["requested_video_id"] for row in excluded}
     rejected_items = [item for item in current if added.get(item["setVideoId"]) in excluded_ids]
+    refilling = any(event.get("operation") == "add" and event.get("state") == "ack" for event in mutations)
     if guarded and (unresolved_mutation or owned is None):
         reason = "Pending edits or changed playlist slots prevent verified recovery"
-    elif requested_comparison["matches"] and not (guarded and rejected_items):
+    elif requested_comparison["matches"] and not (guarded and rejected_items) and (not rebuilding or refilling):
         action, reason = "finalize_requested", "Current playlist verifies against the original request"
         review_required = False  # Fresh requested-state proof resolves the old rejection, not its history.
     elif guarded and not review_required and not any(event.get("phase") == "restore" for event in mutations):
         action, reason = "resume_requested", "Resume the verified visible target from acknowledged slots"
+    elif rebuilding:
+        reason = "Rebuilt playlist needs verified recording identity before the refill can resume"
     elif unresolved_mutation and existing_comparison["matches"]:
         reason = "An unresolved mutation may still take effect; matching the old snapshot cannot finalize recovery"
     elif append_missing_last:
@@ -236,7 +242,7 @@ def reconcile_playlist_update(
     comparison = requested_comparison
     try:
         fresh = _audit_playlist_items(get_existing_playlist_items(
-            ytmusic, playlist_id, expected_items=current, hidden_items=hidden))
+            ytmusic, playlist_id, expected_items=current, hidden_items=hidden, include_unavailable=rebuilding))
         if fresh != current:
             raise RuntimeError("Playlist changed after recovery planning; refusing reconciliation")
         if new_exclusions:
@@ -250,6 +256,9 @@ def reconcile_playlist_update(
                 "differences": requested_comparison["differences"],
             })
         if action == "resume_requested":
+            if rebuilding and not refilling:
+                _clear_for_refill(ytmusic, playlist_id, fresh, evidence, "reconcile")
+                fresh = []
             if rejected_items:
                 fresh = _replace_playlist_contents(
                     ytmusic, playlist_id, fresh, [], evidence=evidence, phase="reconcile", hidden_items=hidden,
@@ -258,7 +267,8 @@ def reconcile_playlist_update(
                 ytmusic, playlist_id, fresh, original_requested, evidence=evidence, phase="reconcile",
                 allow_partial=True, policy=partial_policy, hidden_items=hidden)
             requested = partial_policy.get("effective_video_ids", original_requested)
-            fresh = get_existing_playlist_items(ytmusic, playlist_id, expected_items=expected, hidden_items=hidden)
+            fresh = get_existing_playlist_items(ytmusic, playlist_id, expected_items=expected, hidden_items=hidden,
+                                                include_unavailable=rebuilding)
             if not _same_owned_slots(fresh, expected):
                 raise RuntimeError("Resumed playlist differs from acknowledged slots")
             report.update(item_mutations=1, effective_count=len(requested),

@@ -2,6 +2,11 @@ name: Daily Unified Music Sync
 
 on:
   workflow_dispatch:
+    inputs:
+      weekly_only:
+        description: Retry Weekly-Hot-100 only, within its normal publication window
+        type: boolean
+        default: false
   schedule:
     # Daily at 06:53 and 07:17 UTC (15:53 and 16:17 KST).
     # YouTube collects on UTC Monday, with one Tuesday recovery for a missing chart.
@@ -54,6 +59,7 @@ jobs:
         env:
           YTMUSIC_AUTH_FILE: .secrets/browser.json
           HYPE_INSTALL_WEBKIT_ON_DEMAND: '1'
+          HYPE_WEEKLY_ONLY: ${{ inputs.weekly_only }}
         run: |
           set -euo pipefail
           python sync_all.py
