@@ -70,6 +70,7 @@ def verify_preview_motion(page, width):
 def verify_archive_sources():
     # Counts, publication dates and versions checked against the supplied articles/playlists.
     sources = {
+        2026: (20, 28, "PLSz1ABKmMO1U"),
         2025: (16, 26, "PLtawHGpcUVZVYFOB3oaw8i2ZGY-I5W69f"),
         2024: (18, 16, "PLtawHGpcUVZU8_ctxwdUNYAmuT9fuXFKQ"),
         2023: (12, 15, "PLtawHGpcUVZX6FQmzxe-FsANNlBcs5mIG"),
@@ -92,6 +93,7 @@ def verify_archive_sources():
         2023: ("6BbCiuh9G3WWbtwMRWGRJG", "533134415"),
         2024: ("0OQzPYQbo3ehfpoJ9g3AqL", "542919902"),
         2025: ("2IyutgKnRbfAJXLOT5chiS", "552178556"),
+        2026: ("0MdUT3G5s76y7ZhwlEFqlk", "559713997"),
     }
     for year, (count, article, playlist) in sources.items():
         edition = editions[year]
@@ -107,6 +109,18 @@ def verify_archive_sources():
         assert edition["spotify_url"] == f"https://open.spotify.com/playlist/{spotify}"
         assert edition["melon_url"] == f"https://www.melon.com/mymusic/playlist/mymusicplaylistview_inform.htm?plylstSeq={melon}"
     assert editions[2020]["published_at"] == "2021-03-07"
+    assert editions[2026]["published_at"] == "2026-12-09"
+    tracks = editions[2026]["tracks"]
+    # First recording per source entry, in the article's order (including the Effie guide and the concert).
+    assert [track["videos"][0]["id"] for track in tracks] == (
+        "zhHB4dZTChw lipGiP6I3Ik sAJh3t_meGw R5By6ms2a3Y 5sOgJQ3N03Q RFIyrUvRsug 8rMARLBfd3U "
+        "cayNt1VNnXk cythnn3VTLg vR49dHUwMUA sUjhPLauVE4 tXjbVJ0SKSs f7-z0FDBpZo qxxOgqxosds "
+        "nxdxwZztGj0 JJx_WQXOeK0 8h9e0AxgVbw rlYOsUfpi3M nrBsmCzbE0U 1_H2Dz07F3c"
+    ).split()
+    assert tracks[4]["title"] == "REDRED" and tracks[4]["highlight"]
+    assert tracks[11]["artist"] == "Effie"
+    assert [(video["id"], video["label"]) for video in tracks[11]["videos"]] == [("tXjbVJ0SKSs", "Effie 가이드 버전")]
+    assert [video["id"] for video in tracks[4]["videos"]] == ["5sOgJQ3N03Q", "nb0MxHSoCI4"]
     remix = editions[2023]["tracks"][6]
     assert "BIBI, CAMO, MIRANI" in remix["title"] and remix["videos"][0]["id"] == "V6d2Uv0oylo"
     assert [video["id"] for video in editions[2022]["tracks"][5]["videos"]] == ["wPsVStI1M4w", "F_mMkeYQOMs"]
@@ -167,6 +181,7 @@ def no_horizontal_overflow(page):
 
 def verify(browser_name, output, base_url=None, baseline_ref="HEAD"):
     selection_counts = verify_archive_sources()
+    latest = DATA["editions"][0]
     server = None
     if base_url:
         base = base_url.rstrip("/") + "/"
@@ -307,14 +322,18 @@ def verify(browser_name, output, base_url=None, baseline_ref="HEAD"):
                     else:
                         expect(page.locator("#editor-meta")).to_contain_text(edition["published_at"])
                     expect(page.locator(".editor-track-links a")).to_have_count(sum(max(1, len(track["videos"])) for track in edition["tracks"]))
+                    if year == 2026:
+                        assert page.locator(".editor-track-links a").evaluate_all("links => links.map(link => link.href)") == [
+                            f"https://www.youtube.com/watch?v={video['id']}" for track in edition["tracks"] for video in track["videos"]
+                        ]
                     no_horizontal_overflow(page)
                     if year in (2019, 2018, 2017) and width in (1440, 390):
                         page.locator("#editor-year").blur()
                         page.evaluate("scrollTo(0, 0)")
                         page.screenshot(path=str(output / f"{width}-editors-choice-{year}.png"))
                 page.goto(base + "#editors-choice-2099", wait_until="domcontentloaded")
-                expect(page.locator("#editor-year")).to_have_value("2025")
-                expect(page).to_have_url(base + "#editors-choice-2025")
+                expect(page.locator("#editor-year")).to_have_value(str(latest["year"]))
+                expect(page).to_have_url(base + f"#editors-choice-{latest['year']}")
                 report["viewports"].append({"width": width, "preview_height": height, "trend_tracks": dataset_count, "years": [edition["year"] for edition in DATA["editions"]], "overflow": False})
                 page.close()
 
@@ -324,7 +343,7 @@ def verify(browser_name, output, base_url=None, baseline_ref="HEAD"):
             page.mouse.move(1, 1)
             expect(page.locator("#preview-motion")).to_be_hidden()
             expect(page.locator(".editor-preview-copy")).to_be_hidden()
-            expect(page.locator(PREVIEW_GROUP + " a")).to_have_count(16)
+            expect(page.locator(PREVIEW_GROUP + " a")).to_have_count(len(latest["tracks"]))
             page.wait_for_timeout(1500)
             assert page.locator("#preview-tracks").evaluate("el => el.scrollLeft") == 0
             assert page.locator("#preview-tracks").evaluate("el => { el.scrollLeft = 160; return el.scrollLeft; }") > 0
@@ -360,7 +379,7 @@ def verify(browser_name, output, base_url=None, baseline_ref="HEAD"):
                 expect(page.locator("#editor-message")).to_contain_text("Failed to load selected tracks")
                 recovered[0] = True
                 page.locator("#editor-retry").click()
-                expect(page.locator(".editor-pick")).to_have_count(16)
+                expect(page.locator(".editor-pick")).to_have_count(len(latest["tracks"]))
                 page.close()
 
             # Cached data without the new service links must still render during deployment.
@@ -380,12 +399,12 @@ def verify(browser_name, output, base_url=None, baseline_ref="HEAD"):
 
             page = browser.new_page(locale="ko-KR")
             page.route("**/api/history.json", lambda route: route.fulfill(status=503, json={}))
-            page.goto(base + "#editors-choice-2025", wait_until="domcontentloaded")
-            expect(page.locator(".editor-pick")).to_have_count(16)
+            page.goto(base + f"#editors-choice-{latest['year']}", wait_until="domcontentloaded")
+            expect(page.locator(".editor-pick")).to_have_count(len(latest["tracks"]))
             page.close()
             browser.close()
         assert not errors, errors
-        report["checks"] = ["source counts, dates and recording versions", "chart parity with Git baseline", "dates and all four services", "trend graph", "all nine years in preview and archive", "all preview tracks, highlight first and exclusive gold title", "continuous flow and seamless wrap", "pause/resume, hover and keyboard focus", "reduced motion and manual scrolling", "selection reasons", "playlist archives without invented publication dates", "history back", "chart state retention", "deep links", "invalid year", "load failure and retry", "independent chart/editorial loading"]
+        report["checks"] = ["source counts, dates and recording versions", "chart parity with Git baseline", "dates and all four services", "trend graph", "all archive years in preview and full view", "all preview tracks, highlight first and exclusive gold title", "continuous flow and seamless wrap", "pause/resume, hover and keyboard focus", "reduced motion and manual scrolling", "selection reasons", "playlist archives without invented publication dates", "history back", "chart state retention", "deep links", "invalid year", "load failure and retry", "independent chart/editorial loading"]
         (output / f"{browser_name}-report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n")
         print(json.dumps(report, ensure_ascii=False))
     finally:

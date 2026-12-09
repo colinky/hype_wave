@@ -1,6 +1,250 @@
 {
   "editions": [
     {
+      "year": 2026,
+      "status": "final",
+      "published_at": "2026-12-09",
+      "source_url": "https://brunch.co.kr/@atelier/28",
+      "playlist_url": "https://www.youtube.com/playlist?list=PLSz1ABKmMO1U",
+      "spotify_url": "https://open.spotify.com/playlist/0MdUT3G5s76y7ZhwlEFqlk",
+      "melon_url": "https://www.melon.com/mymusic/playlist/mymusicplaylistview_inform.htm?plylstSeq=559713997",
+      "tracks": [
+        {
+          "title": "404 (New Era)",
+          "artist": "KiiiKiii",
+          "reason": "지난해 신인 중 키키를 눈여겨본 보람을 느낀 곡.",
+          "videos": [
+            {
+              "id": "zhHB4dZTChw",
+              "label": "공식 뮤직비디오"
+            }
+          ]
+        },
+        {
+          "title": "Odd",
+          "artist": "가을 (of IVE)",
+          "reason": "아이브의 여섯 솔로곡 중 유독 귀에 남은 가을의 목소리.",
+          "videos": [
+            {
+              "id": "lipGiP6I3Ik",
+              "label": "가을 솔로 음원"
+            }
+          ]
+        },
+        {
+          "title": "햇빛 bless you",
+          "artist": "AKMU",
+          "reason": "다합과 시나이반도에서 쬔 햇빛을 떠올리게 한 노래.",
+          "videos": [
+            {
+              "id": "sAJh3t_meGw",
+              "label": "듣기"
+            }
+          ]
+        },
+        {
+          "title": "갑자기",
+          "artist": "아이오아이",
+          "reason": "10년 만의 재결합 무대에서 되살아난 아이오아이 데뷔 시절의 기억.",
+          "videos": [
+            {
+              "id": "R5By6ms2a3Y",
+              "label": "스튜디오 음원"
+            },
+            {
+              "id": "gGPjJUgm_S4",
+              "label": "MMA 메들리 무대"
+            }
+          ]
+        },
+        {
+          "title": "REDRED",
+          "artist": "CORTIS",
+          "reason": "파격적인 가사와 거침없는 무대에서 느낀 초기 빅뱅의 에너지.",
+          "videos": [
+            {
+              "id": "5sOgJQ3N03Q",
+              "label": "스튜디오 음원"
+            },
+            {
+              "id": "nb0MxHSoCI4",
+              "label": "MMA 메들리 무대"
+            }
+          ],
+          "highlight": true
+        },
+        {
+          "title": "사랑한다는 말은 부끄러운 게 아냐",
+          "artist": "구름",
+          "reason": "바이바이배드맨부터 솔로 활동까지 믿고 들어온 구름의 음악.",
+          "videos": [
+            {
+              "id": "RFIyrUvRsug",
+              "label": "듣기"
+            }
+          ]
+        },
+        {
+          "title": "KISS KISS KISS (Feat. 선우 (THE BOYZ)) (Prod. by Hukky Shibaseki)",
+          "artist": "NOWIMYOUNG, Royal 44",
+          "reason": null,
+          "videos": [
+            {
+              "id": "8rMARLBfd3U",
+              "label": "듣기"
+            }
+          ]
+        },
+        {
+          "title": "MAKGEOLLI BANGER",
+          "artist": "Effie",
+          "reason": "익숙한 일렉트로닉 사운드와 오토튠을 되살린 Effie의 하이퍼팝.",
+          "videos": [
+            {
+              "id": "cayNt1VNnXk",
+              "label": "듣기"
+            }
+          ]
+        },
+        {
+          "title": "HEADLOCK",
+          "artist": "Luci Gang",
+          "reason": "망원과 한강공원 이야기로 걱정을 잠시 잊게 한 재치 있는 가사.",
+          "videos": [
+            {
+              "id": "cythnn3VTLg",
+              "label": "공식 뮤직비디오"
+            }
+          ]
+        },
+        {
+          "title": "Less than a Lover",
+          "artist": "제니",
+          "reason": "가을과 겨울에 어울리는 제니의 포근한 음색.",
+          "videos": [
+            {
+              "id": "vR49dHUwMUA",
+              "label": "공식 리릭 비디오"
+            }
+          ]
+        },
+        {
+          "title": "Orchestra",
+          "artist": "Red Velvet",
+          "reason": "다섯 멤버가 다시 모인 앨범에 담긴 레드벨벳 특유의 장르 감각.",
+          "videos": [
+            {
+              "id": "sUjhPLauVE4",
+              "label": "듣기"
+            }
+          ]
+        },
+        {
+          "title": "Candy Pink Magic Hole Flip Phone",
+          "artist": "Effie",
+          "reason": "두 버전을 듣고 고른 Effie의 가이드 녹음.",
+          "videos": [
+            {
+              "id": "tXjbVJ0SKSs",
+              "label": "Effie 가이드 버전"
+            }
+          ]
+        },
+        {
+          "title": "GRLS",
+          "artist": "TUIDE",
+          "reason": null,
+          "videos": [
+            {
+              "id": "f7-z0FDBpZo",
+              "label": "듣기"
+            }
+          ]
+        },
+        {
+          "title": "Skibidi",
+          "artist": "소녀시대-효리수",
+          "reason": "예능에서 웃음을 주던 세 멤버가 무대에서 빛난 유닛 데뷔곡.",
+          "videos": [
+            {
+              "id": "qxxOgqxosds",
+              "label": "스튜디오 음원"
+            },
+            {
+              "id": "oAwzFFEYm38",
+              "label": "퍼포먼스 비디오"
+            }
+          ]
+        },
+        {
+          "title": "퇴사할게여 (Narr. 기안84)",
+          "artist": "소연 (of i-dle)",
+          "reason": "최근 타이틀곡의 아쉬움을 씻어 준 소연의 프로듀싱.",
+          "videos": [
+            {
+              "id": "nxdxwZztGj0",
+              "label": "듣기"
+            }
+          ]
+        },
+        {
+          "title": "꿈꾸던 어른이 되었나요?",
+          "artist": "머무르",
+          "reason": "AI로 만든 음악도 듣기 좋으면 충분하다고 느낀 곡.",
+          "videos": [
+            {
+              "id": "JJx_WQXOeK0",
+              "label": "듣기"
+            }
+          ]
+        },
+        {
+          "title": "(They Long To Be) Close To You",
+          "artist": "백예린",
+          "reason": "다합의 게스트하우스에서 뒤늦게 만난 백예린의 노래.",
+          "videos": [
+            {
+              "id": "8h9e0AxgVbw",
+              "label": "듣기"
+            }
+          ]
+        },
+        {
+          "title": "NEON",
+          "artist": "A2O LITE",
+          "reason": "이수만의 프로듀싱과 유영진의 작사·작곡에서 다시 만난 SM 사운드.",
+          "videos": [
+            {
+              "id": "rlYOsUfpi3M",
+              "label": "듣기"
+            }
+          ]
+        },
+        {
+          "title": "백화요란 (Inside Out)",
+          "artist": "RESCENE",
+          "reason": "자체 콘텐츠의 인기를 차트까지 이어 간 리센느의 신곡.",
+          "videos": [
+            {
+              "id": "nrBsmCzbE0U",
+              "label": "듣기"
+            }
+          ]
+        },
+        {
+          "title": "Excerpts from 'Romeo and Juliet' Suites (S. Prokofiev)",
+          "artist": "정명훈, KBS교향악단",
+          "reason": "취소표를 구한 끝에 현장에서 들은 ‘로미오와 줄리엣’ 실황.",
+          "videos": [
+            {
+              "id": "1_H2Dz07F3c",
+              "label": "KBS교향악단 공연 실황"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "year": 2025,
       "status": "final",
       "published_at": "2025-12-15",
