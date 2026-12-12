@@ -2461,6 +2461,7 @@ def _hidden_policy(requested, hidden, reset_ids=None):
 
 
 _IDENTITY_MISMATCHES = {"title_mismatch", "author_mismatch", "version_mismatch", "duration_mismatch"}
+_ARTIST_EXCLUSIONS = {"requested_artist_identity_unavailable", "artist_identity_missing"}
 
 
 def _identity_review_required(differences):
@@ -2472,20 +2473,27 @@ def _record_observation(evidence, phase, items, **fields):
               "chunk_order": 0, "attempt": 1, "items": items, **fields})
 
 
+def _exclusion_reason(row):
+    # Only a successful title/version/duration check reaches artist verification.
+    # A missing identity in the response is distinct from a failed API request.
+    if row["reason"] == "metadata_error" and row.get("artist_identity", {}).get("error") == "artist_identity_missing":
+        return "artist_identity_missing"
+    return row["reason"]
+
+
 def _exclude_substitutions(requested, policy, rejected):
     positions = {video: pos for pos, video in enumerate(requested, 1)}
     excluded = list(policy.get("excluded_items", []))
     for row in rejected:
         video = row["expected_id"]
         excluded.append({"position": positions[video], "requested_video_id": video,
-                         "actual_video_id": row["actual_id"], "reason": row["reason"]})
+                         "actual_video_id": row["actual_id"], "reason": _exclusion_reason(row)})
     return _partial_policy(requested, excluded)
 
 
 def _can_omit_substitution(row, acknowledged):
-    if row["reason"] == "requested_artist_identity_unavailable":
-        return acknowledged
-    return row["reason"] in _IDENTITY_MISMATCHES
+    reason = _exclusion_reason(row)
+    return reason in _IDENTITY_MISMATCHES or (acknowledged and reason in _ARTIST_EXCLUSIONS)
 
 
 def _acknowledged_additions(payload):
@@ -2728,7 +2736,7 @@ def _resume_previous_daily_update(ytmusic: YTMusic, pending: dict[str, Any]) -> 
     if not reconcile:
         hidden = snapshot.get("hidden_items", [])
         current = get_existing_playlist_items(ytmusic, playlist_id, hidden_items=hidden)
-        reconcile = bool(hidden) or any(row["reason"] == "requested_artist_identity_unavailable"
+        reconcile = bool(hidden) or any(row["reason"] in _ARTIST_EXCLUSIONS
                                        for row in pending.get("excluded_items", []))
         if not reconcile:
             added = _acknowledged_additions(payload)
@@ -2929,6 +2937,10 @@ def _publish_ytmusic_playlist(
         failure = exc
         if isinstance(exc, PlaylistIdentityRejected):
             comparison, actual = exc.comparison, exc.actual
+            for row in comparison["differences"]:
+                if not row["accepted"]:
+                    LOG.error("Rejected substitution: requested=%s actual=%s reason=%s",
+                              row["expected_id"], row["actual_id"], _exclusion_reason(row))
 
     needs_review = _identity_review_required(comparison["differences"])
     if needs_review:

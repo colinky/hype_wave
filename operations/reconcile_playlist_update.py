@@ -13,6 +13,7 @@ from typing import Any
 
 from hype_db.store import _assert_partial_publication_request, _legacy_tail_events, _legacy_tail_slots
 from playlists.sync import (
+    _ARTIST_EXCLUSIONS,
     _acknowledged_additions,
     _send_playlist_edit,
     _audit_playlist_items,
@@ -20,6 +21,7 @@ from playlists.sync import (
     _compare_playlist_video_ids,
     _hidden_policy,
     _identity_review_required,
+    _exclusion_reason,
     _exclude_substitutions,
     _record_observation,
     _recoverable_playlist_items,
@@ -88,7 +90,7 @@ def reconcile_playlist_update(
             if video == actual or video not in requested:
                 continue
             difference = _compare_playlist_video_ids(ytmusic, [video], [actual])["differences"][0]
-            if difference["reason"] == "requested_artist_identity_unavailable":
+            if _exclusion_reason(difference) in _ARTIST_EXCLUSIONS:
                 new_exclusions.append(difference)
     if new_exclusions:
         partial_policy = _exclude_substitutions(original_requested, partial_policy, new_exclusions)
@@ -122,9 +124,9 @@ def reconcile_playlist_update(
 
     action, reason = "blocked", ownership_error
     prefix_comparison = None
-    guarded = rebuilding or bool(hidden) or any(row["reason"] == "requested_artist_identity_unavailable" for row in excluded)
-    excluded_ids = {row["requested_video_id"] for row in excluded}
-    rejected_items = [item for item in current if added.get(item["setVideoId"]) in excluded_ids]
+    guarded = rebuilding or bool(hidden) or any(row["reason"] in _ARTIST_EXCLUSIONS for row in excluded)
+    excluded_videos = {row["requested_video_id"]: row["actual_video_id"] for row in excluded}
+    rejected_items = [item for item in current if added.get(item["setVideoId"]) in excluded_videos]
     refilling = any(event.get("operation") == "add" and event.get("state") == "ack" for event in mutations)
     if tail_attempted and unresolved_mutation:
         reason = "An unresolved mutation cannot verify the legacy tail append"
@@ -132,6 +134,8 @@ def reconcile_playlist_update(
         reason = "Legacy tail slots differ from the acknowledged append"
     elif (guarded or partial_policy) and (unresolved_mutation or not owned):
         reason = "Pending edits or changed playlist slots prevent verified recovery"
+    elif any(item["videoId"] != excluded_videos[added[item["setVideoId"]]] for item in rejected_items):
+        reason = "Excluded video changed after verification"
     elif requested_comparison["matches"] and not (guarded and rejected_items) and (not rebuilding or refilling):
         action, reason = "finalize_requested", "Current playlist verifies against the original request"
         review_required = False  # Fresh requested-state proof resolves the old rejection, not its history.
