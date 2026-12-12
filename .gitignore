@@ -49,6 +49,8 @@
 !/docs/index.html
 !/docs/editors-choice.css
 !/docs/editors-choice.js
+!/docs/vendor/
+!/docs/vendor/chart.umd.min.js
 !/docs/api/
 !/docs/api/history.json
 !/docs/api/editors-choice.json
