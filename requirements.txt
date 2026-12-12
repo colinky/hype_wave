@@ -1,0 +1,15 @@
+# Pinned runtime dependencies, including transitive packages.
+requests==2.34.2
+ytmusicapi==1.12.3
+yt-dlp==2026.12.6
+beautifulsoup4==4.15.0
+psycopg2-binary==2.9.13
+playwright==1.59.0
+certifi==2026.10.23
+charset-normalizer==3.5.2
+greenlet==3.5.6
+idna==3.20
+pyee==13.0.1
+soupsieve==3.0.4
+typing-extensions==4.16.0
+urllib3==2.8.0
