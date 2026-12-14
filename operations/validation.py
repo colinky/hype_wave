@@ -8,6 +8,7 @@ from hype_db.schema import connect
 
 
 EXIT_PUBLICATION_BLOCKED = 5
+EXIT_SOURCE_NOT_UPDATED = 6
 _writer_lock_held = ContextVar('hype_writer_lock_held', default=False)
 
 

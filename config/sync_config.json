@@ -133,6 +133,47 @@
         "entity_limit": 100
     },
     {
+        "job_name": "Melon-Indie-Top100",
+        "enabled": false,
+        "service": "melon",
+        "frequency": "daily",
+        "list_type": "playlist",
+        "playlist_name": "mln_indc_to_ytm",
+        "include_in_hype": false,
+        "source_urls": [
+            "https://www.melon.com/mymusic/dj/mymusicdjplaylistview_inform.htm?plylstSeq=457536706"
+        ],
+        "target_id": "PLOV_5z-nOVsI"
+    },
+    {
+        "job_name": "Melon-Track-Zero-Top100",
+        "enabled": false,
+        "service": "melon",
+        "frequency": "weekly",
+        "list_type": "playlist",
+        "playlist_name": "mln_trk0_to_ytm",
+        "include_in_hype": false,
+        "source_urls": [
+            "https://www.melon.com/mymusic/dj/mymusicdjplaylistview_inform.htm?plylstSeq=516742352"
+        ],
+        "schedule": "Tuesday",
+        "target_id": "PLL9hoMpI6HUg"
+    },
+    {
+        "job_name": "Melon-Indie-New",
+        "enabled": false,
+        "service": "melon",
+        "frequency": "weekly",
+        "list_type": "playlist",
+        "playlist_name": "mln_indnew_to_ytm",
+        "include_in_hype": false,
+        "source_urls": [
+            "https://www.melon.com/mymusic/dj/mymusicdjplaylistview_inform.htm?plylstSeq=457622720"
+        ],
+        "schedule": "Tuesday",
+        "target_id": "PLVovYJmXW2Xs"
+    },
+    {
         "job_name": "Weekly-Hot-100",
         "enabled": true,
         "service": "ytmusic",

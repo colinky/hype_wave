@@ -540,6 +540,12 @@ def load_sync_config(config_path: str | Path | None = None) -> list[dict[str, An
         return []
     return json.loads(path.read_text(encoding="utf-8"))
 
+
+def melon_dj_jobs():
+    return {task["job_name"]: task for task in load_sync_config()
+            if task.get("service") == "melon" and task.get("list_type") == "playlist"}
+
+
 def hype_inputs(config_path: str | Path | None = None) -> dict[str, dict[str, Any]]:
     out: dict[str, dict[str, Any]] = {}
     config_list = load_sync_config(config_path)

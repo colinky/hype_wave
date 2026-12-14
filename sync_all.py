@@ -11,6 +11,7 @@ from hype_db.store import data_snapshot_ready
 from hype_db.common import (
     DAY_MAP, _sync_config_path, load_dotenv as load_env_file, normalized_service, reference_period_for_date,
 )
+from operations.validation import EXIT_SOURCE_NOT_UPDATED
 
 
 logging.basicConfig(
@@ -221,18 +222,20 @@ def publication_result(conn, task: dict, started_at: str) -> dict | None:
     result = _verified_publication(row)
     if not result or (name and row["job_name"] != name):
         return None
-    if task.get('job_name') == 'Weekly-Hot-100':
+    weekly = name == "Weekly-Hot-100"
+    if weekly or (task.get("service") == "melon" and task.get("list_type") == "playlist"):
+        result["source_count"], result["matched"] = conn.execute(
+            """SELECT COUNT(*), MAX(m.matched_tracks) FROM playlist_order p JOIN match_runs m
+               USING(service,job_name,source_variant,reference_period)
+               WHERE m.service=%s AND m.job_name=%s AND m.started_at=%s""",
+            ("ytmusic" if weekly else "melon", name, started_at)).fetchone()
+    if weekly:
         from collectors.youtube_weekly_playlist import HELD
         held = conn.execute(
             """SELECT a.rank_order AS position, a.song_id AS source_song_id, a.query AS reason
                FROM match_attempts a JOIN match_runs m ON a.run_id=m.run_id
                WHERE m.service='ytmusic' AND m.job_name=%s AND m.started_at=%s AND a.query=%s
                ORDER BY a.rank_order""", (task['job_name'], started_at, HELD)).fetchall()
-        result['source_count'] = conn.execute(
-            """SELECT COUNT(*) FROM playlist_order p JOIN match_runs m
-               USING(service,job_name,source_variant,reference_period)
-               WHERE m.service='ytmusic' AND m.job_name=%s AND m.started_at=%s""",
-            (task['job_name'], started_at)).fetchone()[0]
         if held:
             result['mode'] = 'partial'
             result['excluded'].extend(dict(item) for item in held)
@@ -280,7 +283,7 @@ WORKERS = {
     "apple": ("collectors.apple_music", "--apple-playlist-urls", "--apple-chart-limit"),
     "spotify": ("collectors.spotify", "--spotify-playlist-urls", "--spotify-track-limit"),
     "melon": ("collectors.melon", "--melon-urls", "--track-limit"),
-    "melon_gen": ("collectors.melon_gen", None, "--track-limit"),
+    "melon_gen": ("collectors.melon", None, "--track-limit"),
     "ytmusic": ("collectors.youtube_music", None, "--track-limit"),
     "hypex": ("charts.hype_moment", None, "--limit"),
 }
@@ -338,6 +341,9 @@ def _run_task(cmd, env, task, name, service, anchors):
         subprocess.run(cmd, check=True, cwd=ROOT, env={**env, "HYPE_MATCH_STARTED_AT": started})
     except (subprocess.CalledProcessError, OSError) as exc:
         code = getattr(exc, "returncode", None)
+        if (code == EXIT_SOURCE_NOT_UPDATED and service == "melon"
+                and task.get("list_type") == "playlist" and task.get("schedule")):
+            return False, "waiting_source", None
         LOG.error("Task '%s' failed with exit code %s: %s", name, code, exc)
         if service == "hypex":
             phase = classify_task_failure(None, task, started, returncode=code)
@@ -395,6 +401,7 @@ def main():
     yt_auth = os.environ.get("YTMUSIC_AUTH_FILE", ".secrets/browser.json")
 
     partial_tasks = []
+    waiting_tasks = []
     publication_rows = []
     skipped_count = 0
     failed_tasks = []
@@ -485,6 +492,9 @@ def main():
 
         data_ready, failure_phase, publication = _run_task(
             cmd, task_env, task, job_name, task_type, anchor_dates)
+        if failure_phase == "waiting_source":
+            waiting_tasks.append(job_name)
+            continue
         if task_type == "hypex" and failure_phase and failure_phase != "publish":
             history_blocked = True
         if not data_ready:
@@ -511,13 +521,19 @@ def main():
     LOG.info("=== Sync Summary ===")
     LOG.info(f"Total tasks: {len(tasks)}")
     LOG.info(f"Skipped: {skipped_count}")
+    if waiting_tasks:
+        LOG.info("Waiting for Melon updates: %s", ", ".join(waiting_tasks))
     LOG.info("Successful: %d", len(publication_rows) - len(partial_tasks))
     LOG.info('Partially published: %d (%s)', len(partial_tasks), ', '.join(partial_tasks))
-    if os.environ.get('GITHUB_STEP_SUMMARY') and publication_rows:
+    if os.environ.get('GITHUB_STEP_SUMMARY') and (publication_rows or waiting_tasks):
         with open(os.environ['GITHUB_STEP_SUMMARY'], 'a', encoding='utf-8') as stream:
-            stream.write('\n| Task | Publication | Source ranks | Requested | Published | Excluded |\n|---|---|---:|---:|---:|---:|\n')
+            if waiting_tasks:
+                stream.write(f"\nWaiting for Melon updates ({current_utc.date()}), retry next sync: {', '.join(waiting_tasks)}\n")
+            stream.write('\n| Task | Publication | Source slots | Matched | Requested | Published | Excluded |\n'
+                         '|---|---|---:|---:|---:|---:|---:|\n')
             for name, result in publication_rows:
-                stream.write(f"| {name} | {result['mode']} | {result.get('source_count', '')} | {result['requested']} | {result['published']} | {len(result['excluded'])} |\n")
+                stream.write(f"| {name} | {result['mode']} | {result.get('source_count', '')} | {result.get('matched', '')} "
+                             f"| {result['requested']} | {result['published']} | {len(result['excluded'])} |\n")
     if any_ready and not history_blocked and not failed_hype_inputs(tasks, data_unready_tasks):
         try:
             from hype_db import export_frontend_history, validate_frontend_history

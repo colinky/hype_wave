@@ -17,6 +17,7 @@ from hype_db.common import (
     build_track_url,
     hype_identity_key,
     hype_inputs,
+    melon_dj_jobs,
     normalized_service,
     reference_period_for_date,
 )
@@ -516,10 +517,14 @@ def build_hype_report_from_rows(
     rows: Iterable[Any],
 ) -> list[dict[str, Any]]:
     input_config = hype_inputs()
+    # A DJ position must not select a chart song's display metadata or video.
+    excluded = melon_dj_jobs().keys() - input_config.keys()
     grouped = {}
     group_by_video = {}
     group_by_identity = {}
     for row in rows:
+        if row["job_name"] in excluded:
+            continue
         identity = hype_identity_key(row)
         video_id = row["video_id"] or ""
         uid = group_by_video.get(video_id) or group_by_identity.get(identity) or identity

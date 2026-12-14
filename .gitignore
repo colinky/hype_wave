@@ -18,7 +18,6 @@
 !/collectors/common.py
 !/collectors/apple_music.py
 !/collectors/melon.py
-!/collectors/melon_gen.py
 !/collectors/spotify.py
 !/collectors/youtube_music.py
 !/collectors/youtube_weekly_playlist.py

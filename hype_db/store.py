@@ -21,6 +21,7 @@ from hype_db.common import (
     infer_album_id,
     legacy_to_job_name,
     match_method_for_status,
+    melon_dj_jobs,
     metadata_key,
     normalize_song_id,
     normalize_source_variant,
@@ -96,12 +97,14 @@ _UPSERT_PLATFORM_SONG_ID_SQL = """
     WHERE platform_song_ids.track_uid IS DISTINCT FROM excluded.track_uid
 """
 
-_UPSERT_TRACK_LIST_SQL = """
+_INSERT_TRACK_LIST_SQL = """
     INSERT INTO track_list(
         service, song_id, album_id, title_ko, artist_ko, album_ko,
         title_en, artist_en, album_en, artwork_url
     )
     VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+"""
+_UPSERT_TRACK_LIST_SQL = _INSERT_TRACK_LIST_SQL + """
     ON CONFLICT(service, song_id) DO UPDATE SET
         album_id = COALESCE(NULLIF(excluded.album_id, ''), track_list.album_id),
         title_ko = COALESCE(NULLIF(excluded.title_ko, ''), track_list.title_ko),
@@ -2036,7 +2039,11 @@ def _persist_crawled_tracks_impl(conn, scope, slots):
         tracks,
     )
     conn.executemany(_UPSERT_PLATFORM_SONG_ID_SQL, bindings)
-    conn.executemany(_UPSERT_TRACK_LIST_SQL, metadata)
+    # Chart and DJ rows share the same Melon song ID. Keep chart metadata authoritative.
+    if service == "melon" and scope[1] in melon_dj_jobs():
+        conn.executemany(_INSERT_TRACK_LIST_SQL + " ON CONFLICT(service, song_id) DO NOTHING", metadata)
+    else:
+        conn.executemany(_UPSERT_TRACK_LIST_SQL, metadata)
     conn.executemany(
         """
         INSERT INTO playlist_order(service, job_name, source_variant, reference_period, song_id, rank_order)
@@ -2127,6 +2134,7 @@ def _save_match_attempts(conn, run_id, service, attempts, canonical, now):
 
 def _persist_crawl_run_bulk_impl(conn, scope, started_at, track_by_song, matches_by_key):
     service, job_name, source_variant, resolved_period = scope
+    is_dj = service == "melon" and job_name in melon_dj_jobs()
     run_id = start_match_run(conn, service=service, job_name=job_name, source_variant=source_variant,
                              reference_period=resolved_period, started_at=started_at, source="crawler",
                              total_tracks=len(track_by_song))
@@ -2174,6 +2182,8 @@ def _persist_crawl_run_bulk_impl(conn, scope, started_at, track_by_song, matches
 
         current_track = tracks_by_uid.get(track_uid) or {}
         metadata = _video_metadata(merged) if not observed_video_id or observed_video_id == canonical_video else {}
+        if is_dj and current_track.get("canonical_yt_video_id") == canonical_video:
+            metadata = {key: value for key, value in metadata.items() if not current_track.get(key)}
         allow_switch = (override_action in {"set_canonical", "split"}
                         or (track_uid in manual_targets and manual_targets[track_uid] == canonical_video))
         canonical_video, canonical_title, canonical_artist, canonical_album, identity_supported = _canonical_track_values(
@@ -2201,7 +2211,8 @@ def _persist_crawl_run_bulk_impl(conn, scope, started_at, track_by_song, matches
         if not (service == "spotify" and song_id.startswith("fallback:")):
             if override_action == "split" or (canonical_video and accepted):
                 platform_song_ids_params.append((service, song_id, track_uid))
-            track_list_params.append(track_list_metadata_params(service=service, song_id=song_id, row=merged))
+            if not is_dj:
+                track_list_params.append(track_list_metadata_params(service=service, song_id=song_id, row=merged))
         if canonical_video and accepted and override_action != "split":
             metadata_params.extend(metadata_lookup_params(track_uid=track_uid, source=status, score=score,
                                                           row=source_row if identity_conflict else merged))

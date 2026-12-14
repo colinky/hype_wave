@@ -10,6 +10,8 @@ Apple Music·Spotify·멜론·YouTube Charts의 순위를 수집해 Aiven Postgr
 |---|---|---|
 | 매일 | `KR-Top-Songs`, `KR-Top-100`, `Seoul-Top-25`, `Busan-Top-25` | Apple Music 한국·서울·부산 차트 |
 | 매일 | `Top-100-Daily`, `Gen-Z-Daily` | 멜론 일간 차트와 세대별 합산 차트 |
+| 매일 | `Melon-Indie-Top100` | 멜론 DJ 인디음악 TOP100. 초기 비활성 |
+| 화요일 | `Melon-Track-Zero-Top100`, `Melon-Indie-New` | 멜론 DJ 트랙제로 TOP100과 인디 신곡. 초기 비활성 |
 | 월요일 | `Top-100-Weekly`, `Weekly-Hot-100` | 멜론 주간 차트와 YouTube 한국 주간 차트 |
 | 금요일 | `Hot-Hits-Korea`, `Fresh-Indie-Korea` | Spotify 재생목록. Fresh-Indie는 두 목록을 합치고 게시 순서만 섞음 |
 | 매일 마지막 | `Hype-Wave-Daily` | 통합 점수 상위 100곡 게시 |
@@ -18,10 +20,11 @@ Apple Music·Spotify·멜론·YouTube Charts의 순위를 수집해 Aiven Postgr
 - YouTube 주간 차트는 직전 금요일부터 목요일까지의 순위 100개와 매칭 결과를 저장하고 전체 또는 부분 게시를 검증하면 완료됩니다. 월요일 작업이 미완료되면 화요일에 한 번 자동 재시도합니다.
 - 수동 실행에서 `weekly_only`를 선택하면 UTC 월·화요일에만 YouTube 주간 작업을 실행합니다. 화요일 자동 재시도 이후에는 해당 주의 원본과 매칭이 준비되고 게시만 미완료된 경우 다시 시도할 수 있습니다.
 - 다른 주간 작업은 미완료 또는 부분 게시 상태이면 예정일의 다음 날까지 다시 시도합니다. 금요일 작업은 토요일까지입니다.
+- 멜론 DJ 주간 목록의 수정일이 이번 화요일보다 이르면 갱신을 기다립니다. 수요일까지 갱신되지 않은 작업은 실패로 보고하고 기존 목록은 유지합니다. 수요일 보충 수집도 화요일 기준으로 저장합니다.
 
 ### ㅇ 실행 결과 확인
 
-1. Actions 요약에서 작업별 원본 순위 수, 요청 수, 실제 게시 수, 제외 수를 확인합니다. `published`는 변경 완료, `skipped_current`는 이미 목표와 일치한 경우입니다. 검증된 부분 게시는 `partial`로 구분하고 경고를 남깁니다.
+1. Actions 요약에서 작업별 요청 수, 실제 게시 수, 제외 수를 확인합니다. 멜론 DJ와 YouTube 주간은 원본 수와 매칭 수도 표시합니다. 원본 100곡 중 매칭된 98곡을 모두 게시하면 `full`입니다. 요청한 영상 중 일부를 제외하고 나머지 순서를 검증한 경우에는 `partial`로 구분하고 경고를 남깁니다. `published`는 변경 완료, `skipped_current`는 이미 목표와 일치한 경우입니다.
 2. 수집·매칭이 완료된 경우 게시가 실패해도 웹 이력은 갱신할 수 있습니다. 반대로 Hype 입력이 준비되지 않으면 통합 계산과 이력 갱신을 보류합니다.
 3. 실행기가 내보낸 이력과 디스크에서 다시 읽은 파일을 검증한 뒤 `history_ready=true`를 출력합니다. 워크플로가 취소되지 않았고 이 신호가 있을 때만 [history.json](docs/api/history.json)의 변경분을 커밋하고 푸시합니다. 실패한 실행도 이력 커밋 여부를 따로 확인합니다.
 
@@ -113,10 +116,27 @@ HYPE_WEEKLY_ONLY=true python sync_all.py
 |---|---|
 | `collectors.apple_music` | `--apple-playlist-urls`, `--apple-chart-limit`, `--reference-period`. `--skip-playlist-update`만 지정하면 수집·매칭 결과는 저장합니다. |
 | `collectors.spotify` | `--spotify-playlist-urls`, `--spotify-track-limit`, `--shuffle`. 필수 원본 하나라도 실패하면 합본을 게시하지 않습니다. |
-| `collectors.melon` | `--melon-urls`, `--track-limit`. `--db-only`는 매칭과 게시를 생략합니다. |
-| `collectors.melon_gen` | `--melon-generation-gens 1 2`, `--top-k`, `--album-cache-ttl`. 두 세대의 날짜가 일치해야 합산합니다. |
+| `collectors.melon` | 일반 차트와 DJ는 `--melon-urls`, 연령별 차트는 `--melon-generation-gens 1 2`를 사용합니다. 두 세대의 날짜가 일치해야 합산합니다. `--top-k`는 합산 수, `--album-cache-ttl`은 앨범 캐시 유효 일수입니다. |
 | `collectors.youtube_music` | `--youtube-charts-csv`, `--chart-period-end`, `--compare-csv`, `--source-report-json`. `--db-only`는 게시를 생략하며 `--no-resolve`는 영상 검색을 생략합니다. |
 | `charts.hype_moment` | `--history-date YYYY-MM-DD`, `--limit`. 해당 날짜의 Apple 원본이 완료돼 있어야 합니다. 날짜를 지정한 실제 단독 실행은 이력 출력이 켜져 있으면 전체 보관 기간을 재계산합니다. |
+
+### ㅇ 멜론 DJ 플레이리스트
+
+작업별로 `service=melon`, `list_type=playlist`, 원본 URL 하나와 대상 ID를 지정합니다. 원본을 일부만 읽으면 기존 DB 순서와 재생목록을 유지합니다. 셔플과 Hype 집계는 적용하지 않습니다. 차트의 기본 수집 상한은 100곡이며 DJ는 전체를 수집합니다. DJ에서 명시한 `--track-limit`은 전체 검증 이후 적용됩니다.
+
+```bash
+# DB 저장과 게시 없이 인디 신곡 목록의 수록곡 수와 순서 검증
+python -m collectors.melon --job-name Melon-Indie-New \
+  --melon-urls 'https://www.melon.com/mymusic/dj/mymusicdjplaylistview_inform.htm?plylstSeq=457622720' \
+  --db-only --dry-run
+
+# 연령별 차트의 원본과 합산 확인
+python -m collectors.melon --melon-generation-gens 1 2 --db-only --dry-run
+```
+
+DJ 매칭을 미리 보려면 `--dry-run`을 유지하고 `--db-only`를 빼고 `--yt-auth .secrets/browser.json --yt-playlist-id 대상ID`를 추가합니다. `--db-only` 단독 실행은 DB에 저장합니다. `enabled`는 통합 실행기에만 적용됩니다. 직접 실행할 때도 대상 ID와 작업명이 설정과 일치해야 합니다.
+
+### ㅇ YouTube 주간 차트
 
 로컬에서 YouTube 주간 차트의 브라우저 조회를 사용하려면 `python -m playwright install webkit`을 실행합니다. Actions는 필요할 때만 설치합니다. 다음 예시는 다운로드한 공식 CSV를 **DB에 반영**하고 재생목록 게시와 웹 이력 출력을 생략합니다.
 
