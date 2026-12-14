@@ -2336,7 +2336,7 @@ def _playlist_moves(current, target):
 
 
 def _send_playlist_edit(ytmusic, playlist_id, before, operation, chunk, *, evidence, phase, order,
-                        hidden_items=(), allow_duplicates=False, prefix_comparison=None):
+                        hidden_items=(), allow_duplicates=False, prefix_comparison=None, clearing=False):
     """Commit intent, send once, then commit the receipt before another edit can begin."""
     event = {"phase": phase, "operation": operation, "chunk_order": order, "attempt": 1}
     proof = {}
@@ -2362,6 +2362,8 @@ def _send_playlist_edit(ytmusic, playlist_id, before, operation, chunk, *, evide
             proof = {"verification_matches": prefix_comparison["matches"], "differences": prefix_comparison["differences"]}
     elif operation == "remove":
         event["items"] = chunk
+        if clearing:
+            proof["reconciliation_action"] = "clear_for_refill"
     else:
         raise ValueError(f"Unknown playlist edit: {operation}")
 
@@ -2410,7 +2412,7 @@ def _replace_playlist_contents(
     evidence: Any,
     phase: str,
     allow_duplicates: bool = False,
-    remove_items: list[dict[str, str]] | None = None,
+    remove_items: list[dict[str, str]],
     require_exact_items: bool = False, hidden_items=(),
 ) -> list[dict[str, str]]:
     """Mutate once per durably recorded intent; retain every acknowledged slot."""
@@ -2418,8 +2420,8 @@ def _replace_playlist_contents(
         raise RuntimeError("Cannot prove receipt order for duplicate requested IDs")
     expected = list(current_items)
     _playlist_slots(expected)
-    removals = expected if remove_items is None else list(remove_items)
-    if removals and remove_items is not None:
+    removals = list(remove_items)
+    if removals:
         selected = set(_playlist_slots(removals))
         if [item for item in expected if item["setVideoId"] in selected] != removals:
             raise RuntimeError("Selected removals do not belong to the exact current snapshot")
@@ -2436,10 +2438,39 @@ def _replace_playlist_contents(
     return expected
 
 
-def _clear_for_refill(ytmusic, playlist_id, current, evidence, phase):
-    _replace_playlist_contents(ytmusic, playlist_id, current, [], evidence=evidence, phase=phase)
+class _ClearProgress:
+    """Only a shrinking remainder can replace the expected order during a full clear."""
+
+    def __init__(self):
+        self.removed = set()
+        self.before_count = 0
+
+    def record(self, before):
+        self.before_count = len(before)
+        self.removed.update(_playlist_slots(before[:50]))
+
+    def advanced(self, items):
+        return len(items) < self.before_count and self.removed.isdisjoint(_playlist_slots(items))
+
+
+def _clear_for_refill(ytmusic, playlist_id, current, evidence, phase, progress=None):
+    progress = progress or _ClearProgress()
+    order = 0
+    while current:
+        order += 1
+        _send_playlist_edit(ytmusic, playlist_id, current, "remove", current[:50],
+                            evidence=evidence, phase=phase, order=order, clearing=True)
+        progress.record(current)
+        for attempt in range(3):
+            current = get_existing_playlist_items(ytmusic, playlist_id, include_unavailable=True)
+            if progress.advanced(current):
+                break
+            if attempt < 2:
+                time.sleep(attempt + 1)
+        else:
+            raise PlaylistObservationUnavailable("Playlist did not shrink after acknowledged removal")
     get_existing_playlist_items(ytmusic, playlist_id, verify_empty=True)
-    LOG.info("Verified empty playlist %s after clearing %d slots; starting ordered refill", playlist_id, len(current))
+    LOG.info("Verified empty playlist %s after clearing %d slots; starting ordered refill", playlist_id, len(progress.removed))
 
 
 def _partial_policy(requested, excluded):
@@ -2675,7 +2706,7 @@ def _audit_playlist_items(items: Any) -> list[dict[str, str]]:
     return normalized
 
 
-def _recoverable_playlist_items(run: dict[str, Any]) -> list[dict[str, str]]:
+def _recoverable_playlist_items(run: dict[str, Any], progress=None) -> list[dict[str, str]]:
     """Replay durable receipts, never infer ownership from matching raw IDs."""
     from hype_db.store import _check_playlist_receipt, _normalize_playlist_evidence_event
 
@@ -2684,6 +2715,8 @@ def _recoverable_playlist_items(run: dict[str, Any]) -> list[dict[str, str]]:
     if run.get("evidence_version") != 1 or not isinstance(baseline, list):
         raise RuntimeError("Legacy audit has no complete item ownership evidence")
     expected = _audit_playlist_items(baseline)
+    clearing = payload["snapshot"].get("reset_deleted_ids") is not None
+    progress = progress or _ClearProgress()
     seen_slots = set(_playlist_slots(expected))
     pending = None
     for event in payload.get("events", []):
@@ -2693,7 +2726,20 @@ def _recoverable_playlist_items(run: dict[str, Any]) -> list[dict[str, str]]:
             raise RuntimeError("Mutation acknowledgement is ambiguous; manual review required")
         if event.get("state") == "intent":
             before = _audit_playlist_items(event.get("before_items"))
-            if pending or not _same_owned_slots(before, expected):
+            if event.get("reconciliation_action") == "clear_for_refill":
+                if (not clearing or event["operation"] != "remove" or event["phase"] not in {"publish", "reconcile"}
+                        or not before or _audit_playlist_items(event["items"]) != before[:50]):
+                    raise RuntimeError("Invalid full playlist removal intent")
+                valid = progress.advanced(before) if progress.removed else before == expected
+                seen_slots.update(_playlist_slots(before))
+            elif clearing and progress.removed and event["operation"] == "add":
+                # Other removals may have emptied the playlist before our last batch.
+                valid = not before
+                clearing = False
+            else:
+                clearing = clearing and event["operation"] == "remove" and event["phase"] != "restore"
+                valid = _same_owned_slots(before, expected)
+            if pending or not valid:
                 raise RuntimeError("Mutation evidence has an unresolved or inconsistent intent")
             pending = {**_normalize_playlist_evidence_event(event), "seq": event["seq"]}
         elif event.get("state") == "ack":
@@ -2701,6 +2747,8 @@ def _recoverable_playlist_items(run: dict[str, Any]) -> list[dict[str, str]]:
                 _check_playlist_receipt(pending, _normalize_playlist_evidence_event(event), seen_slots)
             except ValueError as exc:
                 raise RuntimeError(str(exc)) from exc
+            if pending.get("reconciliation_action") == "clear_for_refill":
+                progress.record(_audit_playlist_items(pending["before_items"]))
             expected = _audit_playlist_items(event.get("after_items"))
             seen_slots.update(_playlist_slots(expected))
             pending = None
@@ -2830,6 +2878,33 @@ def _publish_ytmusic_playlist(
     initial = ({"matches": False, "differences": []} if rebuilding else
                _compare_playlist_video_ids(ytmusic, policy.get("effective_video_ids", video_ids),
                                            existing_ids, metadata_cache=metadata_cache))
+
+    # The audit must start with the items we will actually remove.
+    verification_error = None
+    metadata_missing = _metadata_unavailable(initial)
+    if not metadata_missing and (not initial["matches"] or policy):
+        try:
+            current = get_existing_playlist_items(ytmusic, playlist_id, hidden_items=hidden, include_unavailable=True)
+            if current != existing:
+                for position, (old, new) in enumerate(zip_longest(existing, current), 1):
+                    if old != new:
+                        field = "count"
+                        if old and new:
+                            field = "videoId" if old["videoId"] != new["videoId"] else "setVideoId"
+                        LOG.warning("Playlist %s changed %s at position %d; checking full list for refill",
+                                    playlist_id, field, position)
+                        break
+                latest, missing, deleted = _playlist_baseline(ytmusic, playlist_id)
+                if missing:
+                    raise RuntimeError("Cannot clear playlist without all removal slots")
+                policy = _hidden_policy(video_ids, [], deleted)
+                existing, hidden, reset_deleted_ids = latest, [], deleted or []
+                existing_ids = [item["videoId"] for item in existing]
+                rebuilding = True
+                initial = {"matches": False, "differences": []}
+        except Exception as exc:
+            verification_error = exc
+
     claim_token = uuid.uuid4().hex
     run_id = record_playlist_update(
         playlist_id=playlist_id, service=service, job_name=job_name,
@@ -2864,17 +2939,18 @@ def _publish_ytmusic_playlist(
         LOG.log(logging.WARNING if partial else logging.INFO, "Publication result: %s", json.dumps(summary, ensure_ascii=False))
         return summary
 
-    def read_current():
-        return get_existing_playlist_items(ytmusic, playlist_id, hidden_items=hidden, include_unavailable=rebuilding)
-
     def observe():
         try:
-            return read_current(), True
+            return get_existing_playlist_items(ytmusic, playlist_id, hidden_items=hidden, include_unavailable=rebuilding), True
         except Exception as exc:
             LOG.error("Final playlist observation unavailable: %s", exc)
             return [], False
 
-    if _metadata_unavailable(initial):
+    if verification_error is not None:
+        actual, complete = observe()
+        finish("verification_failed", actual, initial, str(verification_error), observation_complete=complete)
+        raise verification_error
+    if metadata_missing:
         finish("verification_failed", existing, initial, "Substitution metadata unavailable; preserving the existing playlist")
         raise RuntimeError("Requested substitutions lack metadata; preserving the existing playlist")
     if policy:
@@ -2885,21 +2961,13 @@ def _publish_ytmusic_playlist(
             ytmusic.edit_playlist(playlist_id, **metadata)
         except Exception as exc:
             LOG.warning("Failed to update playlist metadata: %s", exc)
-    if initial["matches"] and not policy:
-        LOG.info("Playlist already matches requested order; no item removal/addition.")
-        return finish("skipped_current", existing, initial)
-    try:
-        current = read_current()
-        if current != existing:
-            raise RuntimeError("Playlist changed after its full audit snapshot")
-    except Exception as exc:
-        actual, complete = observe()
-        finish("verification_failed", actual, initial, str(exc), observation_complete=complete)
-        raise
     if initial["matches"]:
-        _record_observation(evidence, "publish", current, observation_complete=True, verification_matches=True, **policy)
-        return finish("skipped_current", current, initial)
+        LOG.info("Playlist already matches requested order; no item removal/addition.")
+        if policy:
+            _record_observation(evidence, "publish", existing, observation_complete=True, verification_matches=True, **policy)
+        return finish("skipped_current", existing, initial)
 
+    current = existing
     comparison: dict[str, Any] = {"matches": False, "differences": []}
     try:
         if rebuilding:

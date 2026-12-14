@@ -14,6 +14,7 @@ from typing import Any
 from hype_db.store import _assert_partial_publication_request, _legacy_tail_events, _legacy_tail_slots
 from playlists.sync import (
     _ARTIST_EXCLUSIONS,
+    _ClearProgress,
     _acknowledged_additions,
     _send_playlist_edit,
     _audit_playlist_items,
@@ -74,15 +75,22 @@ def reconcile_playlist_update(
         partial_policy = _hidden_policy(requested, hidden, reset_ids)
     requested = partial_policy.get("effective_video_ids", requested)
     ownership_error = "Ownership or identity evidence is insufficient"
+    progress = _ClearProgress()
     try:
-        expected_current = _recoverable_playlist_items(run)
+        expected_current = _recoverable_playlist_items(run, progress)
     except (ValueError, KeyError, RuntimeError) as exc:
         expected_current, ownership_error = None, str(exc)
     current = _audit_playlist_items(get_existing_playlist_items(
         ytmusic, playlist_id, expected_items=expected_current, hidden_items=hidden, include_unavailable=rebuilding))
     # A worker can stop after the add ACK but before recording the substituted song.
     added = _acknowledged_additions(payload)
-    owned = expected_current is not None and _same_owned_slots(current, expected_current)
+    events = payload.get("events", [])
+    mutations = [e for e in events if e.get("operation") in {"add", "remove", "move", "move_batch"}]
+    unstarted = rebuilding and expected_current is not None and not mutations
+    continuing_clear = bool(progress.removed) and all(e["operation"] == "remove" for e in mutations)
+    owned = expected_current is not None and (
+        progress.advanced(current) if continuing_clear else _same_owned_slots(current, expected_current)
+    )
     new_exclusions = []
     if owned:
         for item in current:
@@ -99,8 +107,6 @@ def reconcile_playlist_update(
     actual_ids = [item["videoId"] for item in current]
     requested_comparison = _compare_playlist_video_ids(ytmusic, requested, actual_ids)
     existing_comparison = _compare_playlist_video_ids(ytmusic, existing, actual_ids)
-    events = payload.get("events", [])
-    mutations = [e for e in events if e.get("operation") in {"add", "remove", "move", "move_batch"}]
     tail = _legacy_tail_events(payload)
     tail_attempted = bool(tail)
     acknowledged_intents = {event.get("intent_seq") for event in mutations if event.get("state") == "ack"}
@@ -128,7 +134,9 @@ def reconcile_playlist_update(
     excluded_videos = {row["requested_video_id"]: row["actual_video_id"] for row in excluded}
     rejected_items = [item for item in current if added.get(item["setVideoId"]) in excluded_videos]
     refilling = any(event.get("operation") == "add" and event.get("state") == "ack" for event in mutations)
-    if tail_attempted and unresolved_mutation:
+    if unstarted and current != expected_current:
+        action, reason = "supersede_unstarted", "Playlist changed before the first removal"
+    elif tail_attempted and unresolved_mutation:
         reason = "An unresolved mutation cannot verify the legacy tail append"
     elif tail_attempted and not tail_owned:
         reason = "Legacy tail slots differ from the acknowledged append"
@@ -222,7 +230,13 @@ def reconcile_playlist_update(
     try:
         fresh = _audit_playlist_items(get_existing_playlist_items(
             ytmusic, playlist_id, expected_items=current, hidden_items=hidden, include_unavailable=rebuilding))
-        if fresh != current:
+        if action == "supersede_unstarted" or (unstarted and fresh != current):
+            reason = "Playlist changed before the first removal"
+            finish("verification_failed", fresh, {"differences": []}, reason)
+            report.update(action="supersede_unstarted", reason=reason, applied=True,
+                          status="verification_failed", actual_items=fresh)
+            return report
+        if fresh != current and not (continuing_clear and progress.advanced(fresh)):
             raise RuntimeError("Playlist changed after recovery planning; refusing reconciliation")
         if new_exclusions:
             _record_observation(evidence, "reconcile", fresh, verification_matches=False,
@@ -233,7 +247,7 @@ def reconcile_playlist_update(
         expected = None
         if action == "resume_requested":
             if rebuilding and not refilling:
-                _clear_for_refill(ytmusic, playlist_id, fresh, evidence, "reconcile")
+                _clear_for_refill(ytmusic, playlist_id, fresh, evidence, "reconcile", progress)
                 fresh = []
             if rejected_items:
                 fresh = _replace_playlist_contents(

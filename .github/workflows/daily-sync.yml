@@ -8,10 +8,11 @@ on:
         type: boolean
         default: false
   schedule:
-    # Daily at 06:53 and 07:17 UTC (15:53 and 16:17 KST).
+    # Daily at 00:32, 05:13, and 06:59 UTC (09:32, 14:13, and 15:59 KST).
     # YouTube collects on UTC Monday, with one Tuesday recovery for a missing chart.
-    - cron: "53 6 * * *"
-    - cron: "17 7 * * *"
+    - cron: "32 0 * * *"
+    - cron: "13 5 * * *"
+    - cron: "59 6 * * *"
 
 concurrency:
   group: daily-unified-music-sync
