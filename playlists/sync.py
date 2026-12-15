@@ -437,15 +437,23 @@ def _matching_feature_affiliation(left: str, right: str) -> bool:
 
 
 @lru_cache(maxsize=1024)
-def _extract_parentheses_variants(value: str) -> list[str]:
-    if not value: return []
+def _extract_parentheses_variants(value: str, *, for_title: bool = False) -> list[str]:
+    if not value:
+        return []
     variants = [value]
     # 괄호나 구분자(/, |)를 기준으로 원곡명과 부제목을 분리하여 변형 생성
     match = re.search(r"^(.*?)\s*[\(\[/\uFF08]\s*(.*?)\s*[\)\]/\uFF09]\s*$", value)
     if match:
         main, sub = match.groups()
-        if main: variants.append(main.strip())
-        if sub: variants.append(sub.strip())
+        if main:
+            variants.append(main.strip())
+        # A release year is not an alternate title. Keep actual titles like "2022".
+        year_suffix = (
+            for_title and main and value.rstrip().endswith((")", "]", "）"))
+            and re.fullmatch(r"(?:19|20)\d{2}", unicodedata.normalize("NFKC", sub))
+        )
+        if sub and not year_suffix:
+            variants.append(sub.strip())
 
     # Try splitting by common delimiters if no parentheses match
     if len(variants) == 1:
@@ -766,7 +774,7 @@ def artist_variants(artist: str) -> list[str]:
 
 def _text_variants(text, category):
     return unique_values([part for alias in ALIASES.get_variants(text, category)
-                          for part in _extract_parentheses_variants(alias)])
+                          for part in _extract_parentheses_variants(alias, for_title=category == "title")])
 
 
 def title_variants(title: str) -> list[str]:
@@ -1062,13 +1070,20 @@ def _channel_names(ytmusic, artist_id):
 
 def _version_penalty(sources, title, album, details):
     source = " ".join(f"{t.title} {t.artist} {t.album}" for t in sources)
-    candidate = " ".join((title, album, details.get("title_ko", ""), details.get("title_en", "")))
+    fields = (title, album, details.get("title_ko", ""), details.get("title_en", ""))
     source = normalize_edition_labels(source.lower())
-    candidate = normalize_edition_labels(candidate.lower())
+    candidate = normalize_edition_labels(" ".join(fields).lower())
+    if re.search(r"\blive\b", candidate):
+        def has_live(values):
+            return any("live" in version_signature(value).split("|") for value in values)
+
+        if has_live(fields) and not has_live(v for t in sources for v in (t.title, t.album)):
+            return 0.5
+
     # First unmatched marker wins. A performance label precedes cover/language labels.
     for penalty, markers in (
         (0.5, ("preview", "teaser", "instrumental", "inst", "karaoke", "performance",
-               "acoustic", "live", "sped up", "slowed", "remix", "clip", "broadcast")),
+               "acoustic", "sped up", "slowed", "remix", "clip", "broadcast")),
         (0.1, ("cover", "커버", "tribute", "fanmade", "mashup",
                "japanese", "japanese ver", "japanese version", "jp ver", "jp version",
                "chinese", "chinese ver", "chinese version", "cn ver", "cn version",

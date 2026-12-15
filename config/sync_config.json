@@ -134,7 +134,7 @@
     },
     {
         "job_name": "Melon-Indie-Top100",
-        "enabled": false,
+        "enabled": true,
         "service": "melon",
         "frequency": "daily",
         "list_type": "playlist",
@@ -147,7 +147,7 @@
     },
     {
         "job_name": "Melon-Track-Zero-Top100",
-        "enabled": false,
+        "enabled": true,
         "service": "melon",
         "frequency": "weekly",
         "list_type": "playlist",
@@ -161,7 +161,7 @@
     },
     {
         "job_name": "Melon-Indie-New",
-        "enabled": false,
+        "enabled": true,
         "service": "melon",
         "frequency": "weekly",
         "list_type": "playlist",
