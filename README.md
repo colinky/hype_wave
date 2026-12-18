@@ -179,8 +179,6 @@ python -m operations.reconcile_playlist_update \
 
 `action`이 `blocked`이면 `reason`을 확인하고 감사 기록을 유지합니다. 복구 가능 판정을 받으면 예약·수동 작업이 모두 중지됐는지 확인한 뒤 같은 명령에 `--apply --workers-quiescent`를 추가합니다. `--reclaim-recovery`는 중단된 복구의 인수, `--append-missing-last`는 기존 요청의 마지막 한 곡만 누락된 특수 복구에 사용합니다.
 
-재생목록 게시 및 복구 테스트는 `python -m unittest discover -s tests`로 실행합니다. 테스트는 외부 요청과 DB 쓰기를 모의 처리합니다.
-
 ## ㅁ 웹 데이터와 이력 복원
 
 [차트](docs/index.html)는 [이력 JSON](docs/api/history.json)의 공통 곡 정보(`tracks`)와 날짜별 순위(`rankings`)를 읽습니다. 기본 실행은 최신 날짜만 갱신하고 31일 범위를 유지합니다. 중간 누락일이 자동으로 채워지지는 않습니다.
