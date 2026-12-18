@@ -33,6 +33,7 @@ from hype_db.common import (
     _clean_track_text,
     _move_playlist_slot,
     load_dotenv as load_dotenv,
+    normalized_service,
     has_version_mismatch,
     strip_content_rating_version_markers,
     version_signature,
@@ -1672,6 +1673,12 @@ class StablePlaylistCountMismatch(RuntimeError):
         self.count = count
 
 
+def _playlist_track_count(text):
+    match = re.fullmatch(r"(?:노래\s*)?(\d{1,3}(?:,\d{3})+|\d+)\s*(?:tracks?|songs?|곡)", (text or "").strip(), re.I)
+    if match:
+        return int(match[1].replace(",", ""))
+
+
 def get_existing_playlist_items(
     ytmusic: YTMusic, playlist_id: str, *, expected_items: list[dict[str, str]] | None = None,
     hidden_items=(), include_unavailable=False, verify_empty=False,
@@ -1684,7 +1691,8 @@ def get_existing_playlist_items(
             playlist = ytmusic.get_playlist(playlist_id, limit=None)
         except Exception as exc:
             # The pinned parser can index the last continuation of an empty shelf.
-            if isinstance(exc, (IndexError, KeyError)) and not _read_owned_playlist_slots(ytmusic, playlist_id):
+            if (isinstance(exc, (IndexError, KeyError)) and not hidden_items
+                    and not _read_owned_playlist_slots(ytmusic, playlist_id)):
                 return []
             previous = None
             status = getattr(getattr(exc, "response", None), "status_code", None)
@@ -1726,7 +1734,20 @@ def get_existing_playlist_items(
                         playlist_id, attempt + 2)
             time.sleep(attempt + 1)
             continue
-        reported_count = playlist.get("trackCount")
+        if playlist.get("id") and playlist["id"] != playlist_id:
+            raise RuntimeError("Music returned a different playlist")
+        # Without a duration, ytmusicapi can read "views • tracks" as "tracks • duration".
+        reported_count = _playlist_track_count(playlist.get("duration"))
+        if reported_count is None:
+            reported_count = playlist.get("trackCount")
+        numeric = isinstance(reported_count, int) or isinstance(reported_count, str) and reported_count.isdigit()
+        count = int(reported_count) if numeric else None
+        if not items and not hidden_items and count in (None, 0):
+            if not _read_owned_playlist_slots(ytmusic, playlist_id):
+                return []
+            raise RuntimeError("Owner playlist still contains items")
+        if verify_empty and (items or hidden_items):
+            raise RuntimeError("Playlist has not been verified empty")
         if hidden_items:
             hidden_slots = {item["set_video_id"] for item in hidden_items if item.get("set_video_id")}
             hidden_ids = {item["video_id"] for item in hidden_items}
@@ -1738,8 +1759,6 @@ def get_existing_playlist_items(
                 raise RuntimeError("Playlist count or visible slots no longer match confirmed hidden items")
             time.sleep(attempt + 1)
             continue
-        numeric = isinstance(reported_count, int) or isinstance(reported_count, str) and reported_count.isdigit()
-        count = int(reported_count) if numeric else None
         if count is not None and count != len(items):
             message = f"Playlist {playlist_id} returned {len(items)} tracks but reports trackCount={reported_count}"
             if attempt < 2:
@@ -1748,7 +1767,8 @@ def get_existing_playlist_items(
                 previous = (items, count)
                 time.sleep(attempt + 1)
                 continue
-            if not include_unavailable and expected_items is not None and slots == _playlist_slots(expected_items):
+            if (items and count and not include_unavailable and expected_items is not None
+                    and slots == _playlist_slots(expected_items)):
                 LOG.warning("%s; complete ordered ownership receipts verify all %d tracks", message, len(items))
                 return items
             if count > len(items) and previous == (items, count):
@@ -1757,10 +1777,6 @@ def get_existing_playlist_items(
                     return _complete_playlist_slots(ytmusic, playlist_id, mismatch)[0]
                 raise mismatch
             raise RuntimeError(message)
-        if verify_empty and (items or str(reported_count) != "0"):
-            if not items and reported_count is None and not _read_owned_playlist_slots(ytmusic, playlist_id):
-                return []
-            raise RuntimeError("Playlist has not been verified empty")
         return items
 
 
@@ -1830,21 +1846,30 @@ def _read_public_playlist(playlist_id, ytmusic=None):
 
 def _read_owned_playlist_slots(ytmusic, playlist_id):
     from ytmusicapi.continuations import get_continuations_2025
-    from ytmusicapi.navigation import (CONTENT, EDITABLE_PLAYLIST_DETAIL_HEADER, RESPONSIVE_HEADER, SECTION,
+    from ytmusicapi.navigation import (EDITABLE_PLAYLIST_DETAIL_HEADER, RESPONSIVE_HEADER, SECTION,
                                       SECTION_LIST_ITEM, TAB_CONTENT, TWO_COLUMN_RENDERER, nav)
-    from ytmusicapi.parsers.playlists import parse_playlist_header_meta
 
     def request(body):
         return ytmusic._send_request("browse", body)
 
     response = request({"browseId": "VL" + playlist_id, "params": "wgYCCAA="})
-    shelf = nav(response, [*TWO_COLUMN_RENDERER, "secondaryContents", *SECTION, *CONTENT, "musicPlaylistShelfRenderer"], True)
+    sections = nav(response, [*TWO_COLUMN_RENDERER, "secondaryContents", *SECTION, "contents"], True) or []
+    shelves = [section["musicPlaylistShelfRenderer"] for section in sections if "musicPlaylistShelfRenderer" in section]
+    if len(shelves) > 1 or any("continuationItemRenderer" in section or "musicResponsiveListItemRenderer" in section
+                               for section in sections):
+        raise ValueError("Music returned additional playlist items or pages")
+    shelf = shelves[0] if shelves else {}
     owner = nav(response, [*TWO_COLUMN_RENDERER, *TAB_CONTENT, *SECTION_LIST_ITEM, *EDITABLE_PLAYLIST_DETAIL_HEADER], True) or {}
-    if shelf is None and owner.get("playlistId") == playlist_id:
+    if any(data.get("playlistId", playlist_id) != playlist_id for data in (owner, shelf)):
+        raise ValueError("Music returned a different playlist")
+    if not shelf.get("contents"):
         header = nav(owner, ["header", *RESPONSIVE_HEADER], True) or {}
-        if parse_playlist_header_meta(header)["trackCount"] == 0:
+        runs = header.get("secondSubtitle", {}).get("runs", [])
+        counts = {_playlist_track_count(run.get("text")) for run in runs}
+        if owner.get("playlistId") == playlist_id and counts - {None} == {0} and not shelf.get("continuations"):
             return []
-    if not shelf or (shelf.get("playlistId") or owner.get("playlistId")) != playlist_id:
+        raise ValueError("Cannot verify an empty owner playlist")
+    if (shelf.get("playlistId") or owner.get("playlistId")) != playlist_id:
         raise ValueError("Music did not return the target playlist shelf")
 
     def rows(contents):
@@ -1866,8 +1891,9 @@ def _read_owned_playlist_slots(ytmusic, playlist_id):
         return entries
 
     entries = rows(shelf["contents"])
-    if shelf["contents"]:
-        entries.extend(get_continuations_2025(shelf, None, request, rows))
+    if not entries:
+        raise ValueError("Playlist shelf contains no identifiable items")
+    entries.extend(get_continuations_2025(shelf, None, request, rows))
     return entries
 
 
@@ -2774,56 +2800,77 @@ def _recoverable_playlist_items(run: dict[str, Any], progress=None) -> list[dict
     return expected
 
 
-def _resume_previous_daily_update(ytmusic: YTMusic, pending: dict[str, Any]) -> None:
-    """Keep yesterday's uncertain receipts, but start today from a stable complete observation."""
+_AUTOMATIC_RECOVERY = "Verified prior edits and stable playlist under the exclusive synchronization writer lock."
+
+
+def retryable_playlist_items(run, now, progress=None):
+    """Check only durable evidence. The writer must also verify the live playlist."""
+    from hype_db.store import _assert_partial_publication_request
+
+    payload = run.get("recovery_payload") or {}
+    if (not run.get("evidence_complete") or not run.get("requested_count")
+            or not isinstance(payload.get("events"), list)):
+        raise PlaylistPublicationBlocked("Incomplete publication evidence")
+    started = datetime.fromisoformat(run["started_at"])
+    if started.tzinfo is None or started > now:
+        raise PlaylistPublicationBlocked("Invalid publication start time")
+    if run["status"] == "running" or not run.get("completed_at"):
+        # The scheduled worker may run for 120 minutes. Never displace a recent writer.
+        if now - started < timedelta(hours=3):
+            raise PlaylistPublicationBlocked("Publication may still be running")
+    claim = payload["claim"]
+    if claim.get("role") != "publisher" and claim.get("attestation") != _AUTOMATIC_RECOVERY:
+        raise PlaylistPublicationBlocked("Another recovery owns this publication")
+    if run.get("identity_review_required") or _identity_review_required(run.get("differences", [])):
+        raise PlaylistPublicationBlocked("Recording identity needs review")
+    _assert_partial_publication_request(payload, run)
+    return _recoverable_playlist_items(run, progress)
+
+
+def _resume_previous_daily_update(ytmusic: YTMusic, pending: dict[str, Any]):
+    """Close an interrupted publication without replaying its old request."""
     from hype_db import (claim_playlist_update_recovery, append_playlist_update_evidence,
                          finish_playlist_update, get_playlist_update_run)
-    now = datetime.now(timezone.utc)
-    if not pending.get('state_fingerprint') or not pending.get('playlist_id'):
-        raise PlaylistPublicationBlocked(f"Incomplete pending publication (run_id={pending.get('update_run_id')}, started_at={pending.get('started_at')})")
-    try:
-        started = datetime.fromisoformat(pending['started_at'])
-        if started.tzinfo is None:
-            raise ValueError('Missing timezone')
-        started = started.astimezone(timezone.utc)
-    except (KeyError, TypeError, ValueError):
-        raise PlaylistPublicationBlocked('Pending publication has no valid start time')
-    # The scheduled worker has a 120-minute timeout; never take over a recent attempt.
-    if started.date() >= now.date() or now - started < timedelta(hours=3):
-        raise PlaylistPublicationBlocked(f"Recent publication is still pending (run_id={pending['update_run_id']}, started_at={pending['started_at']})")
-    from operations.reconcile_playlist_update import reconcile_playlist_update
+
     run_id, playlist_id = pending["update_run_id"], pending["playlist_id"]
-    payload = pending.get("recovery_payload") or {}
-    snapshot = payload.get("snapshot", {})
-    reconcile = "reset_deleted_ids" in snapshot
-    if not reconcile:
-        hidden = snapshot.get("hidden_items", [])
-        current = get_existing_playlist_items(ytmusic, playlist_id, hidden_items=hidden)
-        reconcile = bool(hidden) or any(row["reason"] in _ARTIST_EXCLUSIONS
-                                       for row in pending.get("excluded_items", []))
-        if not reconcile:
-            added = _acknowledged_additions(payload)
-            if any(added.get(row["setVideoId"], row["videoId"]) != row["videoId"] for row in current):
-                plan = reconcile_playlist_update(ytmusic, run_id, playlist_id)
-                reconcile = plan["action"] == "resume_requested"
-    if reconcile:
-        reconcile_playlist_update(ytmusic, run_id, playlist_id, apply=True, workers_quiescent=True, reclaim_recovery=True)
-        return
+    progress = _ClearProgress()
+    expected = retryable_playlist_items(pending, datetime.now(timezone.utc), progress)
+    payload = pending["recovery_payload"]
+    snapshot = payload["snapshot"]
+
+    def read():
+        return get_existing_playlist_items(ytmusic, playlist_id, hidden_items=snapshot.get("hidden_items", []),
+                                           include_unavailable="reset_deleted_ids" in snapshot)
+
+    current = read()
+    if not any(event["operation"] in {"remove", "add", "move", "move_batch"} for event in payload["events"]):
+        # No edit was sent, so the original snapshot need not still be current.
+        expected = current
+    elif progress.removed and not _acknowledged_additions(payload):
+        if not progress.advanced(current):
+            raise PlaylistPublicationBlocked("Acknowledged removals are not reflected in the playlist")
+        remaining = set(_playlist_slots(current))
+        expected = [item for item in expected if item["setVideoId"] in remaining]
+    if not _same_owned_slots(current, expected):
+        raise PlaylistPublicationBlocked("Playlist slots differ from the acknowledged edits")
+    if current != expected:
+        comparison = _compare_playlist_items(ytmusic, [item["videoId"] for item in expected], current)
+        if not comparison["matches"]:
+            raise PlaylistPublicationBlocked("Changed recordings need review")
     time.sleep(2)
-    if get_existing_playlist_items(ytmusic, playlist_id) != current:
-        raise PlaylistPublicationBlocked('Pending playlist is still changing; postponing new publication')
+    if read() != current:
+        raise PlaylistPublicationBlocked("Playlist changed during recovery")
     fresh = get_playlist_update_run(run_id, read_only=True)
-    if fresh['state_fingerprint'] != pending['state_fingerprint']:
-        raise PlaylistPublicationBlocked('Pending publication evidence changed during observation')
-    attestation = ('Automatic next-day takeover under the exclusive synchronization writer lock; '
-                   'previous worker timeout has elapsed and two complete observations agree. '
-                   'Previous requests remain uncertain and are not replayed; current items become a new baseline.')
+    if fresh["state_fingerprint"] != pending["state_fingerprint"]:
+        raise PlaylistPublicationBlocked("Publication evidence changed during recovery")
+    attestation = _AUTOMATIC_RECOVERY
     claim = claim_playlist_update_recovery(
         run_id, expected_claim_token=pending['claim_token'],
         expected_state_fingerprint=pending['state_fingerprint'], expected_statuses=(pending['status'],),
-        workers_quiescent=True, allow_reclaim=True, attestation=attestation,
+        workers_quiescent=True, allow_reclaim=payload["claim"].get("attestation") == attestation,
+        attestation=attestation,
     )
-    if get_existing_playlist_items(ytmusic, playlist_id) != current:
+    if read() != current:
         raise PlaylistPublicationBlocked('Playlist changed after takeover; preserving pending recovery')
     evidence = append_playlist_update_evidence(
         run_id,
@@ -2840,22 +2887,25 @@ def _resume_previous_daily_update(ytmusic: YTMusic, pending: dict[str, Any]) -> 
     )
     LOG.warning('Preserved previous failed publication %s; starting a new daily publication from %d observed items',
                 run_id, len(current))
+    return current
 
 
 def update_ytmusic_playlist(ytmusic: YTMusic, playlist_id: str, video_ids: list[str], *,
                           description: str = '', dry_run: bool,
                           service: str = '', job_name: str = '', playlist_name: str = '',
+                          match_started_at: str = '',
                           metadata_cache: dict[str, Any] | None = None) -> dict[str, Any]:
     from operations.validation import sync_run_lock
     with sync_run_lock() if not dry_run else nullcontext():
         return _publish_ytmusic_playlist(ytmusic, playlist_id, video_ids, description=description,
             dry_run=dry_run, service=service, job_name=job_name,
-            playlist_name=playlist_name, metadata_cache=metadata_cache)
+            playlist_name=playlist_name, metadata_cache=metadata_cache, match_started_at=match_started_at)
 
 
 def _publish_ytmusic_playlist(
     ytmusic: YTMusic, playlist_id: str, video_ids: list[str], *, description: str = "", dry_run: bool,
     service: str = "", job_name: str = "", playlist_name: str = "", metadata_cache: dict[str, Any] | None = None,
+    match_started_at: str = "",
 ) -> dict[str, Any]:
     """Publish with durable item ownership; never equate recovery with song identity."""
     if not video_ids or any(not isinstance(value, str) or not value.strip() for value in video_ids):
@@ -2871,18 +2921,24 @@ def _publish_ytmusic_playlist(
         append_playlist_update_evidence, finish_playlist_update, get_pending_playlist_recovery,
         get_playlist_update_run, record_playlist_update,
     )
-    # Source crawl/matching has already completed. Only publication is blocked.
-    while pending := get_pending_playlist_recovery(playlist_id):
+    recovered = None
+    try:
+        pending = get_pending_playlist_recovery(playlist_id, service=service, job_name=job_name,
+                                                match_started_at=match_started_at)
+    except ValueError as exc:
+        raise PlaylistPublicationBlocked(str(exc)) from exc
+    if pending:
+        if (pending["playlist_id"] != playlist_id or pending["job_name"] != job_name
+                or pending["service"] != normalized_service(service)):
+            raise PlaylistPublicationBlocked("Pending publication belongs to another task")
         try:
-            _resume_previous_daily_update(ytmusic, pending)
-        except PlaylistPublicationBlocked:
-            raise
+            recovered = _resume_previous_daily_update(ytmusic, pending)
         except Exception as exc:
-            raise PlaylistPublicationBlocked(
-                f"Cannot establish a complete stable baseline for previous publication {pending['update_run_id']}; publication deferred"
-            ) from exc
+            raise PlaylistPublicationBlocked(f"Cannot resume after {pending['update_run_id']}: {exc}") from exc
     try:
         existing, hidden, reset_deleted_ids = _playlist_baseline(ytmusic, playlist_id)
+        if recovered is not None and existing != recovered:
+            raise PlaylistPublicationBlocked("Playlist changed after recovery")
         rebuilding = reset_deleted_ids is not None
         policy = _hidden_policy(video_ids, hidden, reset_deleted_ids)
     except Exception as exc:
@@ -2901,6 +2957,8 @@ def _publish_ytmusic_playlist(
         try:
             current = get_existing_playlist_items(ytmusic, playlist_id, hidden_items=hidden, include_unavailable=True)
             if current != existing:
+                if recovered is not None:
+                    raise PlaylistPublicationBlocked("Playlist changed before the new publication")
                 for position, (old, new) in enumerate(zip_longest(existing, current), 1):
                     if old != new:
                         field = "count"
@@ -2918,6 +2976,8 @@ def _publish_ytmusic_playlist(
                 rebuilding = True
                 initial = {"matches": False, "differences": []}
         except Exception as exc:
+            if recovered is not None:
+                raise PlaylistPublicationBlocked(f"Cannot confirm recovered playlist: {exc}") from exc
             verification_error = exc
 
     claim_token = uuid.uuid4().hex
@@ -2925,7 +2985,7 @@ def _publish_ytmusic_playlist(
         playlist_id=playlist_id, service=service, job_name=job_name,
         requested_video_ids=video_ids, existing_video_ids=existing_ids,
         existing_items=existing, hidden_items=hidden, reset_deleted_ids=reset_deleted_ids,
-        dry_run=False, claim_token=claim_token,
+        dry_run=False, claim_token=claim_token, match_started_at=match_started_at,
     )
     if not run_id:
         raise RuntimeError("Playlist audit returned no run ID; refusing external mutation")

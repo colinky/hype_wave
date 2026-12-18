@@ -2787,6 +2787,7 @@ def record_playlist_update(
     hidden_items: Iterable[Mapping[str, str]] = (),
     reset_deleted_ids: list[str] | None = None,
     claim_token: str = "",
+    match_started_at: str = "",
     dry_run: bool = False,
 ) -> str:
     requested = _playlist_ids(requested_video_ids)
@@ -2843,7 +2844,7 @@ def record_playlist_update(
             VALUES (%s, %s, %s, %s, %s, %s, %s, %s, 'running', NULL, '', '[]', %s, %s, %s, %s)
             """,
             (run_id, playlist_id, normalized_service(service) if service else "", job_name, now,
-             1 if dry_run else 0, len(requested), len(existing), os.environ.get("HYPE_MATCH_STARTED_AT", ""),
+             1 if dry_run else 0, len(requested), len(existing), match_started_at or os.environ.get("HYPE_MATCH_STARTED_AT", ""),
              evidence_version, _playlist_json(payload), now),
         )
         _save_playlist_items(conn, run_id, "existing", existing, now)
@@ -3167,9 +3168,24 @@ def get_last_verified_playlist(playlist_id):
     return outcome["actual"], payload["snapshot"].get("hidden_items", [])
 
 
-def get_pending_playlist_recovery(playlist_id: str) -> dict[str, Any] | None:
-    """Return the active claim. Incomplete legacy evidence is manual-only."""
-    with connect() as conn:
+def get_pending_playlist_recovery(
+    playlist_id: str, *, service: str = "", job_name: str = "", match_started_at: str = "",
+) -> dict[str, Any] | None:
+    """Do not retire an active claim for an obsolete chart."""
+    with connect(read_only=True) as conn:
+        if match_started_at:
+            runs = conn.execute(
+                """WITH completed AS (
+                       SELECT reference_period, started_at FROM match_runs
+                       WHERE service = %s AND job_name = %s AND status = 'completed' AND completed_at IS NOT NULL
+                   )
+                   SELECT started_at FROM completed WHERE reference_period = (SELECT MAX(reference_period) FROM completed)""",
+                (normalized_service(service), job_name),
+            )
+            # Standalone collectors use compact UTC timestamps, scheduled runs use ISO offsets.
+            latest = max((row["started_at"] for row in runs), key=datetime.fromisoformat, default=None)
+            if latest != match_started_at:
+                raise ValueError("Publication needs the latest completed chart for this task")
         row = conn.execute(
             """SELECT * FROM playlist_update_runs
                WHERE playlist_id = %s AND status IN ('running', 'mutation_failed', 'recovery_required')

@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import json
+from contextlib import nullcontext
 from pathlib import Path
 from typing import Any
 
@@ -307,6 +308,7 @@ def reconcile_playlist_update(
 
 
 def main() -> int:
+    from operations.validation import sync_run_lock
     from sync_all import load_env_file
 
     root = Path(__file__).resolve().parents[1]
@@ -325,7 +327,7 @@ def main() -> int:
     args = parser.parse_args()
     if args.apply and not args.workers_quiescent:
         parser.error("--apply requires --workers-quiescent after stopping all workers")
-    with bilingual_cache_read_only():
+    with bilingual_cache_read_only(), sync_run_lock() if args.apply else nullcontext():
         result = reconcile_playlist_update(
             make_ytmusic(args.yt_auth), args.run_id, args.playlist_id,
             apply=args.apply, workers_quiescent=args.workers_quiescent,

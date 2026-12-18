@@ -1198,6 +1198,7 @@ def main() -> int:
     publication = update_ytmusic_playlist(
         client, playlist_id, videos, description=desc, dry_run=args.dry_run, service="ytmusic",
         job_name=args.job_name, playlist_name=args.playlist_name or args.job_name, metadata_cache=metadata_cache,
+        match_started_at=started_at,
     )
     mode = "partial" if held_ranks else publication["publication_mode"]
     LOG.log(logging.WARNING if mode == "partial" else logging.INFO,

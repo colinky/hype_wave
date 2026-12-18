@@ -1,4 +1,4 @@
-# Only production files belong in this repository.
+# Track production files and playlist regression tests.
 *
 !/.gitignore
 !/README.md

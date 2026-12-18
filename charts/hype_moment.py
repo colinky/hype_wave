@@ -42,7 +42,7 @@ def main() -> int:
     parser.add_argument(
         "--history-date",
         type=parse_history_date,
-        help="Generate a specific historical Hype Wave date instead of the latest date",
+        help="Require this Hype date when publishing, or inspect a historical date with --dry-run",
     )
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args()
@@ -53,7 +53,9 @@ def main() -> int:
     try:
         if args.limit <= 0:
             raise ValueError("Hype playlist limit must be positive")
-        history_date, report = load_hype_chart(args.history_date, dry_run=args.dry_run)
+        history_date, report = load_hype_chart(args.history_date if args.dry_run else None, dry_run=args.dry_run)
+        if args.history_date and history_date != args.history_date:
+            raise ValueError(f"Requested Hype date {args.history_date} differs from latest date {history_date}")
     except Exception as exc:
         LOG.error("DB hype calculation failed: %s", exc)
         return EXIT_CALCULATION_FAILED
