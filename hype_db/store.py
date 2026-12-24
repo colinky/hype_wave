@@ -10,6 +10,8 @@ from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
 from typing import Any, Iterable, Mapping
 
+from psycopg2 import InterfaceError, OperationalError
+
 from hype_db.common import (
     MATCHED_STATUSES,
     _move_playlist_slot,
@@ -2862,7 +2864,8 @@ def append_playlist_update_evidence(
     """Commit one intent/receipt before the publisher advances to its next side effect."""
     normalized = _normalize_playlist_evidence_event(event)
     now = utc_now_iso()
-    with connect() as conn:
+
+    def save(conn):
         run, payload, complete = _locked_playlist_update_run(
             conn, update_run_id, ACTIVE_PLAYLIST_UPDATE_STATUSES, expected_state_fingerprint, "append",
         )
@@ -2882,7 +2885,27 @@ def append_playlist_update_evidence(
             _assert_legacy_tail_event(payload, normalized)
         stored = _append_payload_entry(payload, "events", normalized, now)
         fingerprint = _save_playlist_evidence(conn, run, payload)
-    return {**stored, "state_fingerprint": fingerprint}
+        return {**stored, "state_fingerprint": fingerprint}
+
+    # Retry only the database write for a provider-confirmed edit.
+    for attempt in range(2):
+        saved = None
+        try:
+            with connect() as conn:
+                saved = save(conn)
+            return saved
+        except (OperationalError, InterfaceError):
+            if normalized["state"] != "ack":
+                raise
+            if saved is not None:
+                # COMMIT may have succeeded even if its response was lost.
+                current = get_playlist_update_run(update_run_id, read_only=True)
+                if current and current["state_fingerprint"] == saved["state_fingerprint"]:
+                    return saved
+            if attempt:
+                raise
+            LOG.warning("Retrying database receipt for playlist update %s, intent %d",
+                        update_run_id, normalized["intent_seq"])
 
 
 def claim_playlist_update_recovery(
