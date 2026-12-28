@@ -32,6 +32,7 @@
 !/playlists/
 !/playlists/__init__.py
 !/playlists/sync.py
+!/playlists/substitution.py
 !/playlists/recording_language.py
 
 !/charts/

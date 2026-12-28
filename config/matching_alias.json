@@ -1,5 +1,8 @@
 {
   "artists": [],
+  "music_distributors": {
+    "UCd-OrgPLrnQiQBcq19j5oEQ": "GENIE MUSIC"
+  },
   "verified_single_artists": [
     {
       "names": ["투모로우바이투게더", "TOMORROW X TOGETHER"],

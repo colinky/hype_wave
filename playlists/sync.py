@@ -26,7 +26,9 @@ from urllib3.util import Retry
 from ytmusicapi import YTMusic
 from ytmusicapi.exceptions import YTMusicServerError
 
+from playlists import substitution
 from playlists.recording_language import RecordingLanguage, normalize_edition_labels
+from playlists.substitution import normalize_title as _normalize_substitution_title
 
 from hype_db import schema as hype_db_schema
 from hype_db.common import (
@@ -172,6 +174,7 @@ class AliasManager:
     def __init__(self, path: str | Path | None = None):
         self.artist_map: dict[str, list[str]] = {}
         self.solo_artists: dict[str, VerifiedSoloArtist] = {}
+        self.music_distributors: dict[str, str] = {}
         self.title_map: dict[str, list[str]] = {}
         self.album_map: dict[str, list[str]] = {}
         self.overrides: dict[str, str] = {}
@@ -182,11 +185,13 @@ class AliasManager:
 
     def load(self, path: str | Path):
         self.solo_artists.clear()
+        self.music_distributors.clear()
         p = Path(path)
         if not p.exists():
             return
         try:
             data = json.loads(p.read_text(encoding="utf-8"))
+            self.music_distributors = dict(data.get("music_distributors", {}))
             self._build_map(data.get("artists", []), self.artist_map)
             self._build_map(data.get("titles", []), self.title_map)
             self._build_map(data.get("albums", []), self.album_map)
@@ -2014,19 +2019,6 @@ def _require_playlist_mutation_success(result: Any, operation: str) -> None:
                        + json.dumps(detail, ensure_ascii=False))
 
 
-@lru_cache(maxsize=4096)
-def _normalize_substitution_title(value: str) -> str:
-    """Normalize punctuation only, retaining featured artists and version markers."""
-    value = unicodedata.normalize("NFKC", value).lower()
-    value = re.sub(
-        r"[^0-9a-z가-힣\u1100-\u11ff\u3130-\u318f\ua960-\ua97f\ud7b0-\ud7ff"
-        r"\u3040-\u30ff\u4e00-\u9fff]+",
-        " ",
-        value,
-    )
-    return re.sub(r"\s+", " ", value).strip()
-
-
 def _playlist_video_details(
     ytmusic: YTMusic, video_id: str, metadata_cache: dict[str, dict[str, Any]]
 ) -> dict[str, Any]:
@@ -2056,6 +2048,7 @@ def _playlist_video_details(
             "title": raw_title,
             "normalized_title": _normalize_substitution_title(raw_title),
             "author": raw_author,
+            "channel_id": video.get("channelId") or "",
             "normalized_author": _normalize_substitution_title(raw_author),
             "length_seconds": length_seconds,
             "music_video_type": str(video.get("musicVideoType") or ""),
@@ -2213,15 +2206,61 @@ def _compare_playlist_artists(ytmusic, expected_id, actual_id, cache):
     return identity, bool(expected["artist_ids"] and expected["artist_ids"] == actual["artist_ids"])
 
 
+def _watch_counterpart(ytmusic, video_id, video_type, cache):
+    """Use only the exact track in the publisher's queue, never a recommendation."""
+    key = f"counterpart:{video_type}:{video_id}"
+    if key not in cache:
+        tracks = _watch_playlist_for_metadata(ytmusic, video_id).get("tracks") or []
+        exact = [t for t in tracks if t.get("videoId") == video_id]
+        if len(exact) != 1 or exact[0].get("videoType") != video_type:
+            raise ValueError("Cannot verify the requested watch track and type")
+        other = exact[0].get("counterpart") or {}
+        cache[key] = (other.get("videoId"), other.get("videoType"))
+    other_id, other_type = cache[key]
+    target_type = substitution.OMV if video_type == substitution.ATV else substitution.ATV
+    return other_id if other_type == target_type else None
+
+
+def _verify_video_audio_pair(ytmusic, video, audio, kind, identity, cache):
+    """Extra proof for an omitted credit, localized title or longer video intro."""
+    mv = _watch_counterpart(ytmusic, audio["video_id"], substitution.ATV, cache)
+    if not mv or (kind != "distributor_mv" and mv != video["video_id"]):
+        return False
+    if _watch_counterpart(ytmusic, mv, substitution.OMV, cache) != audio["video_id"]:
+        return False
+    identity["linked_music_video"] = mv
+    source, target = identity["expected"], identity["actual"]
+    if kind == "distributor_mv":
+        if source["artist_ids"] != [video["channel_id"]]:
+            return False
+        official = get_verified_video_metadata(ytmusic, mv, metadata_cache=cache)
+        return substitution.distributor_credits_match(video, target, official)
+    if source["artist_ids"] and source["artist_ids"] == target["artist_ids"]:
+        return True
+    if kind == "localized_live":
+        return substitution.live_credits_match(source, target, audio["title"])
+    # Music may omit featured artists from the audio. Do not accept an
+    # unrelated or additional artist, or simultaneously relax the duration.
+    return (abs(video["length_seconds"] - audio["length_seconds"]) <= 2
+            and bool(target["artist_ids"]) and set(target["artist_ids"]) < set(source["artist_ids"]))
+
+
 def _compare_substitution(ytmusic, expected_id, actual_id, cache):
     expected = _playlist_video_details(ytmusic, expected_id, cache)
     actual = _playlist_video_details(ytmusic, actual_id, cache)
-    title = expected["normalized_title"]
-    title_matches = bool(title) and title == actual["normalized_title"]
+    kind = substitution.title_candidate(expected, actual, ALIASES.music_distributors)
+    title_matches = bool(kind)
     left, right = expected["length_seconds"], actual["length_seconds"]
     tolerance = max(10, round(max(left, right) * 0.05)) if left and right else 0
+    if kind == "distributor_mv":
+        tolerance = min(tolerance, 2)
     duration_matches = bool(left and right) and abs(left - right) <= tolerance
     version_matches = not _has_recording_version_mismatch([expected["title"]], [actual["title"]])
+    video_to_audio = (expected["music_video_type"] == substitution.OMV
+                      and actual["music_video_type"] == substitution.ATV)
+    mv_tolerance = min(25, round(right * 0.10))
+    longer_video = (video_to_audio and kind == "exact" and not version_signature(expected["title"])
+                    and tolerance < left - right <= mv_tolerance)
     author_matches = False
     identity = {"status": "not_checked", "reason": "title_duration_or_version_not_verified"}
     if expected["error"] or actual["error"]:
@@ -2230,21 +2269,34 @@ def _compare_substitution(ytmusic, expected_id, actual_id, cache):
         reason = "version_mismatch"
     elif not title_matches:
         reason = "title_mismatch"
-    elif not duration_matches:
+    elif not duration_matches and not longer_video:
         reason = "duration_mismatch"
     else:
         identity, author_matches = _compare_playlist_artists(ytmusic, expected_id, actual_id, cache)
+        needs_pair = kind != "exact" or longer_video or (video_to_audio and not author_matches)
+        if needs_pair and "error" not in identity:
+            try:
+                verified = _verify_video_audio_pair(ytmusic, expected, actual, kind, identity, cache)
+            except Exception as exc:
+                identity["error"] = f"Counterpart lookup failed: {type(exc).__name__}"
+                verified = False
+            if verified and longer_video:
+                tolerance = mv_tolerance
+                duration_matches = True
+            author_matches = verified
         if identity.get("error") == "requested_artist_identity_unavailable":
             reason = identity["error"]
         elif "error" in identity:
             reason = "metadata_error"
+        elif not duration_matches:
+            reason = "duration_mismatch"
         else:
             reason = "metadata_equivalent" if author_matches else "author_mismatch"
     return {
         "accepted": reason == "metadata_equivalent", "reason": reason,
         "expected": expected, "actual": actual, "artist_identity": identity,
-        "checks": {"title": title_matches, "duration": duration_matches, "duration_tolerance_seconds": tolerance,
-                   "author": author_matches, "version": version_matches},
+        "checks": {"title": title_matches, "title_match": kind, "duration": duration_matches,
+                   "duration_tolerance_seconds": tolerance, "author": author_matches, "version": version_matches},
     }
 
 
@@ -2609,7 +2661,7 @@ def _select_playlist_slots(ytmusic, current, target, preferred_items, cache):
             continue
         wanted = details(video, "requested")
         for slot, actual in available.items():
-            if wanted["normalized_title"] != details(actual, "existing")["normalized_title"]:
+            if not substitution.title_candidate(wanted, details(actual, "existing"), ALIASES.music_distributors):
                 continue
             comparison = _compare_playlist_video_ids(ytmusic, [video], [actual], metadata_cache=cache)
             if _metadata_unavailable(comparison):
