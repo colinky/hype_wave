@@ -45,10 +45,12 @@ def official_playlist_rows(client):
     if (
         shelf.get("playlistId") != PLAYLIST_ID
         or meta.get("author", {}).get("id") != "FEmusic_charts"
-        or meta["title"] != "Top 100 Songs South Korea"
-        or meta["trackCount"] != 100
+        or meta.get("title") != "Top 100 Songs South Korea"
     ):
-        raise ValueError("Unexpected official KR Top Songs playlist identity or count")
+        raise ValueError("Unexpected official KR Top Songs playlist ID, author or title")
+    if meta.get("trackCount") != 100:
+        raise ValueError(f"Official KR Top Songs playlist reports {meta.get('trackCount')} songs, expected 100. "
+                         "Use the dated YouTube Charts CSV to preserve missing ranks")
 
     def parse_rows(contents):
         rows = []
@@ -92,8 +94,10 @@ def official_playlist_rows(client):
 
     rows = parse_rows(shelf["contents"])
     rows.extend(get_continuations_2025(shelf, 101 - len(rows), request, parse_rows))
-    if len(rows) != 100 or len({r["song_id"] for r in rows}) != 100:
-        raise ValueError("Official weekly playlist must contain 100 distinct songs")
+    distinct = len({r["song_id"] for r in rows})
+    if len(rows) != 100 or distinct != 100:
+        raise ValueError(f"Official weekly playlist returned {len(rows)} rows and {distinct} distinct songs, "
+                         "expected 100 of each")
     for rank, row in enumerate(rows, 1):
         row["rank"] = rank
     return rows

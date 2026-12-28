@@ -7,6 +7,10 @@ on:
         description: Retry Weekly-Hot-100 only, within its normal publication window
         type: boolean
         default: false
+      weekly_csv:
+        description: Optional official Korean weekly CSV (original filename followed by a colon and Base64 content)
+        type: string
+        required: false
   schedule:
     # Daily at 00:32, 05:13, and 06:59 UTC (09:32, 14:13, and 15:59 KST).
     # YouTube collects on UTC Monday, with one Tuesday recovery for a missing chart.
@@ -59,6 +63,8 @@ jobs:
           YTMUSIC_AUTH_FILE: .secrets/browser.json
           HYPE_INSTALL_WEBKIT_ON_DEMAND: '1'
           HYPE_WEEKLY_ONLY: ${{ inputs.weekly_only }}
+          HYPE_WEEKLY_CSV: ${{ inputs.weekly_csv }}
+          HYPE_WEEKLY_CSV_BACKUP: ${{ secrets.YOUTUBE_CHARTS_WEEKLY_CSV }}
         run: |
           set -euo pipefail
           python sync_all.py

@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
+import base64
+import binascii
 import json
 import logging
 import os
 import subprocess
 import sys
+import tempfile
 from datetime import datetime, timedelta, timezone
 from importlib.util import find_spec
 from pathlib import Path
@@ -244,10 +247,12 @@ def publication_result(conn, task: dict, started_at: str) -> dict | None:
 
 def classify_task_failure(conn, task: dict, started_at: str, *, returncode: int | None = None) -> str:
     """Identify the failure phase independently of source data eligibility."""
-    from operations.validation import EXIT_PUBLICATION_BLOCKED
+    from operations.validation import EXIT_PUBLICATION_BLOCKED, EXIT_SOURCE_VALIDATION_FAILED
 
     if returncode == EXIT_PUBLICATION_BLOCKED:
         return "publish"
+    if returncode == EXIT_SOURCE_VALIDATION_FAILED:
+        return "source_validation"
     job_name = task.get("job_name") or task.get("name") or ""
     service = str(task.get("service") or task.get("type") or "")
     if service == "hypex":
@@ -377,11 +382,49 @@ def _run_task(cmd, env, task, name, service, anchors):
         return ready, phase, None
 
 
+def _weekly_csv_file(value: str, now: datetime, directory: str, *, required: bool) -> Path | None:
+    """Only admit the official filename for this Monday/Tuesday collection window."""
+    from collectors.youtube_music import _weekly_csv_rows
+
+    today = now.astimezone(timezone.utc).date()
+    end = today - timedelta(days=today.weekday() + 4)
+    expected = f"youtube-charts-top-songs-kr-weekly-{end:%Y%m%d}.csv"
+    name, sep, encoded = value.strip().partition(":")
+    if today.weekday() > 1 or name != expected:
+        if required:
+            raise ValueError(f"weekly_csv requires UTC Monday or Tuesday and the original file {expected}")
+        if today.weekday() <= 1:
+            LOG.info("Ignoring weekly CSV backup for a different period. Expected %s", expected)
+        return None
+    try:
+        data = base64.b64decode(encoded, validate=True)
+        if not sep or not data:
+            raise ValueError
+        _weekly_csv_rows(data.decode("utf-8-sig"), end.isoformat(),
+                         (end - timedelta(days=6)).isoformat(), end.isoformat())
+    except (binascii.Error, ValueError) as exc:
+        raise ValueError(f"Invalid weekly_csv for {expected}. Check Base64, UTF-8 and ranks 1–100") from exc
+    # Never use an input-supplied path or pass the encoded file to child processes.
+    path = Path(directory) / expected
+    path.write_bytes(data)
+    LOG.info("Verified weekly CSV %s with 100 source ranks", expected)
+    return path
+
+
 def main():
     current_utc = utc_now()
     load_env_file(ROOT / ".env")
     load_env_file(ROOT / ".secrets" / ".env")
+    supplied = os.environ.pop("HYPE_WEEKLY_CSV", "")
+    backup = os.environ.pop("HYPE_WEEKLY_CSV_BACKUP", "")
+    if not (supplied or backup):
+        return _sync_tasks(current_utc)
+    with tempfile.TemporaryDirectory() as directory:
+        path = _weekly_csv_file(supplied or backup, current_utc, directory, required=bool(supplied))
+        return _sync_tasks(current_utc, path, manual_csv=bool(supplied))
 
+
+def _sync_tasks(current_utc, weekly_csv=None, *, manual_csv=False):
     config_path = _sync_config_path()
     if not config_path.exists():
         LOG.error("Configuration file not found: %s", config_path)
@@ -475,7 +518,8 @@ def main():
         anchor = None
         if task_type == "ytmusic" and job_name == "Weekly-Hot-100":
             _, _, anchor = schedule_window(task, current_utc)
-            if current_utc.weekday() == 1:
+            # A verified manual file can recover after Tuesday's single network retry.
+            if current_utc.weekday() == 1 and not manual_csv:
                 from hype_db import connect
                 try:
                     with connect() as conn:
@@ -489,6 +533,8 @@ def main():
                     data_unready_tasks.append(job_name)
                     continue
         cmd = _command(task_type, task, job_name, yt_auth, expected_history_date, anchor)
+        if job_name == "Weekly-Hot-100" and weekly_csv:
+            cmd.extend(["--youtube-charts-csv", str(weekly_csv)])
 
         data_ready, failure_phase, publication = _run_task(
             cmd, task_env, task, job_name, task_type, anchor_dates)
@@ -517,6 +563,10 @@ def main():
         else:
             failed_tasks.append(job_name)
             LOG.error("Task '%s': failure_phase=%s data_ready=%s", job_name, failure_phase, data_ready)
+            if job_name == "Weekly-Hot-100" and failure_phase == "source_validation":
+                end = anchor.date() - timedelta(days=4)
+                LOG.error("Retry with the official youtube-charts-top-songs-kr-weekly-%s.csv "
+                          "using the weekly_csv workflow input (see README)", end.strftime("%Y%m%d"))
 
     LOG.info("=== Sync Summary ===")
     LOG.info(f"Total tasks: {len(tasks)}")

@@ -1690,11 +1690,19 @@ def get_existing_playlist_items(
         try:
             playlist = ytmusic.get_playlist(playlist_id, limit=None)
         except Exception as exc:
-            # The pinned parser can index the last continuation of an empty shelf.
-            if (isinstance(exc, (IndexError, KeyError)) and not hidden_items
-                    and not _read_owned_playlist_slots(ytmusic, playlist_id)):
-                return []
             previous = None
+            if isinstance(exc, (IndexError, KeyError)):
+                # Immediately after an edit the Music response can lack the shelf.
+                # Retry the read only. Never log the parser's full response body.
+                if attempt < 2:
+                    LOG.warning("Incomplete playlist response for %s; retrying complete read (%d/3)",
+                                playlist_id, attempt + 2)
+                    time.sleep(attempt + 1)
+                    continue
+                # The pinned parser can also fail on an actually empty shelf.
+                if not hidden_items and not _read_owned_playlist_slots(ytmusic, playlist_id):
+                    return []
+                raise RuntimeError(f"Incomplete YouTube Music playlist response for {playlist_id}") from None
             status = getattr(getattr(exc, "response", None), "status_code", None)
             transient = isinstance(exc, (
                 json.JSONDecodeError, requests.exceptions.JSONDecodeError,

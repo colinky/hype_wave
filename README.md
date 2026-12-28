@@ -18,7 +18,7 @@ Apple Music·Spotify·멜론·YouTube Charts의 순위를 수집해 Aiven Postgr
 
 - 실행기는 시작 시점의 UTC 날짜를 `HYPE_SYNC_DATE`로 고정합니다. Apple 일간 차트는 전날이 원본 기준일이고, Hype 표시일은 그 다음 날입니다. 멜론과 YouTube는 원본의 집계 기간을 사용합니다.
 - YouTube 주간 차트는 직전 금요일부터 목요일까지의 순위 100개와 매칭 결과를 저장하고 전체 또는 부분 게시를 검증하면 완료됩니다. 월요일 작업이 미완료되면 화요일에 한 번 자동 재시도합니다.
-- 수동 실행에서 `weekly_only`를 선택하면 UTC 월·화요일에만 YouTube 주간 작업을 실행합니다. 화요일 자동 재시도 이후에는 해당 주의 원본과 매칭이 준비되고 게시만 미완료된 경우 다시 시도할 수 있습니다.
+- 수동 실행에서 `weekly_only`를 선택하면 UTC 월·화요일에만 YouTube 주간 작업을 실행합니다. 화요일 자동 재시도 이후에도 원본·매칭이 준비된 주차의 게시를 재시도하거나, 해당 주차의 공식 CSV를 `weekly_csv`로 지정해 원본부터 복구할 수 있습니다.
 - 다른 주간 작업은 미완료 또는 부분 게시 상태이면 예정일의 다음 날까지 다시 시도합니다. 금요일 작업은 토요일까지입니다.
 - 멜론 DJ 주간 목록의 수정일이 이번 화요일보다 이르면 갱신을 기다립니다. 수요일까지 갱신되지 않은 작업은 실패로 보고하고 기존 목록은 유지합니다. 수요일 보충 수집도 화요일 기준으로 저장합니다.
 
@@ -137,6 +137,19 @@ python -m collectors.melon --melon-generation-gens 1 2 --db-only --dry-run
 DJ 매칭을 미리 보려면 `--dry-run`을 유지하고 `--db-only`를 빼고 `--yt-auth .secrets/browser.json --yt-playlist-id 대상ID`를 추가합니다. `--db-only` 단독 실행은 DB에 저장합니다. `enabled`는 통합 실행기에만 적용됩니다. 직접 실행할 때도 대상 ID와 작업명이 설정과 일치해야 합니다.
 
 ### ㅇ YouTube 주간 차트
+
+Actions에서 `source_validation`으로 실패하면 [한국 주간 인기곡](https://charts.youtube.com/charts/TopSongs/kr/weekly)에서 로그에 나온 종료일의 공식 CSV를 내려받습니다. 공식 재생목록이 99곡인 경우에도 원본 100개 순위를 임의로 보충하지 않습니다.
+
+macOS에서는 아래 예시의 파일명을 다운로드한 원본 파일명으로 바꿔 실행하면 Actions 입력값이 클립보드로 복사됩니다.
+
+```bash
+file="$HOME/Downloads/youtube-charts-top-songs-kr-weekly-20261224.csv"
+{ printf '%s:' "${file##*/}"; base64 -i "$file" | tr -d '\n'; } | pbcopy
+```
+
+- **수동 복구**는 기존 **Run workflow**의 `weekly_csv`에 복사한 값을 붙여 넣습니다. 주간 차트와 함께 Hype까지 갱신하려면 `weekly_only`를 해제하고 전체 동기화를 실행합니다. 입력값은 실행 기록에 표시될 수 있으므로 공식 차트 파일만 사용합니다.
+- **예약 실행**에 미리 제공하려면 같은 값을 선택 사항인 Actions Secret `YOUTUBE_CHARTS_WEEKLY_CSV`에 저장합니다. 해당 주차의 파일이 없으면 기존 온라인 수집을 진행합니다. 지난 주차의 Secret은 무시합니다.
+- UTC 월·화요일에 직전 목요일로 끝나는 파일만 사용합니다. 수동 입력이 우선하며 파일명과 1~100위, 곡 정보가 검증돼야 합니다. 파일은 실행 중 임시 폴더에서만 사용하며, 이미 완료된 주차는 다시 게시하지 않습니다.
 
 로컬에서 YouTube 주간 차트의 브라우저 조회를 사용하려면 `python -m playwright install webkit`을 실행합니다. Actions는 필요할 때만 설치합니다. 다음 예시는 다운로드한 공식 CSV를 **DB에 반영**하고 재생목록 게시와 웹 이력 출력을 생략합니다.
 

@@ -1002,6 +1002,7 @@ def _read_source(args, use_charts, client, credentials, started_at):
 def _check_source(audit, period, dry_run):
     """A failed source stops the job. A verified older chart leaves the current week in place."""
     from hype_db import connect
+    from operations.validation import EXIT_SOURCE_VALIDATION_FAILED
 
     if audit["status"] != "published":
         LOG.warning("YouTube Charts weekly chart is not usable (%s). Preserving existing data and failing source validation.",
@@ -1009,7 +1010,7 @@ def _check_source(audit, period, dry_run):
         if not dry_run:
             with connect() as conn:
                 record_chart_source_audit(conn, **audit)
-        return 1
+        return EXIT_SOURCE_VALIDATION_FAILED
     if dry_run:
         return None
     with connect() as conn:
