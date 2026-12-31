@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "generated_at": "2026-12-31T07:18:20+00:00",
+  "generated_at": "2026-12-31T15:10:10+00:00",
   "days": 31,
   "dates": [
     "2026-12-31",
@@ -88,19 +88,6 @@
       "spotify_url": "https://open.spotify.com/track/5PvLNQRNRj61y3CU4SFIY4",
       "apple_url": ""
     },
-    "rodFpxo7wkE": {
-      "video_id": "rodFpxo7wkE",
-      "title": "With",
-      "artist": "RESCENE (리센느)",
-      "album": "PULSE",
-      "yt_title": "With",
-      "yt_artist": "RESCENE",
-      "yt_album": "PULSE",
-      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/b3/df/b7/b3dfb7ba-715f-1f5a-5528-eb82acd5225a/888272191394_Cover.jpg/100x100bb.jpg",
-      "melon_url": "https://www.melon.com/song/detail.htm?songId=603712834",
-      "spotify_url": "https://open.spotify.com/track/6GNvsmhrkdPp5skYLq42nY",
-      "apple_url": ""
-    },
     "DBOyG7y_FQg": {
       "video_id": "DBOyG7y_FQg",
       "title": "REDRED",
@@ -113,6 +100,19 @@
       "apple_url": "https://music.apple.com/album/1887671065?i=1887671067",
       "melon_url": "https://www.melon.com/song/detail.htm?songId=601807965",
       "spotify_url": "https://open.spotify.com/track/2fCwv2ppU5nTRTckomIGsd"
+    },
+    "rodFpxo7wkE": {
+      "video_id": "rodFpxo7wkE",
+      "title": "With",
+      "artist": "RESCENE (리센느)",
+      "album": "PULSE",
+      "yt_title": "With",
+      "yt_artist": "RESCENE",
+      "yt_album": "PULSE",
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/b3/df/b7/b3dfb7ba-715f-1f5a-5528-eb82acd5225a/888272191394_Cover.jpg/100x100bb.jpg",
+      "melon_url": "https://www.melon.com/song/detail.htm?songId=603712834",
+      "spotify_url": "https://open.spotify.com/track/6GNvsmhrkdPp5skYLq42nY",
+      "apple_url": ""
     },
     "w0t18LgzTSA": {
       "video_id": "w0t18LgzTSA",
@@ -244,19 +244,6 @@
       "spotify_url": "https://open.spotify.com/track/4GvlnnM60E0IOpjgAbXFzg",
       "apple_url": ""
     },
-    "Q8a1Im3LIQo": {
-      "video_id": "Q8a1Im3LIQo",
-      "title": "눈이 오잖아(Feat.헤이즈)",
-      "artist": "이무진",
-      "album": "눈이 오잖아(Feat.헤이즈)",
-      "yt_title": "When it snows(Feat.Heize) (눈이 오잖아 (feat. Heize)",
-      "yt_artist": "Lee Mujin",
-      "yt_album": "When it snows(Feat.Heize) (눈이 오잖아(Feat.헤이즈))",
-      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/26/2d/da/262ddac9-329d-fb00-8e3f-1d6f2d3219e5/cover_KM0014407_1.jpg/100x100bb.jpg",
-      "apple_url": "https://music.apple.com/album/1598537211?i=1598537212",
-      "melon_url": "https://www.melon.com/song/detail.htm?songId=34360855",
-      "spotify_url": "https://open.spotify.com/track/2vA5M8uXee4amGQajyUMFR"
-    },
     "bB8rDZPNjyI": {
       "video_id": "bB8rDZPNjyI",
       "title": "삐그덕 (Feat. 아이유)",
@@ -282,6 +269,19 @@
       "apple_url": "https://music.apple.com/album/1887194024?i=1887194026",
       "melon_url": "https://www.melon.com/song/detail.htm?songId=601899271",
       "spotify_url": "https://open.spotify.com/track/1D5L58KLBbceOynTP4DQnY"
+    },
+    "Q8a1Im3LIQo": {
+      "video_id": "Q8a1Im3LIQo",
+      "title": "눈이 오잖아(Feat.헤이즈)",
+      "artist": "이무진",
+      "album": "눈이 오잖아(Feat.헤이즈)",
+      "yt_title": "When it snows(Feat.Heize) (눈이 오잖아 (feat. Heize)",
+      "yt_artist": "Lee Mujin",
+      "yt_album": "When it snows(Feat.Heize) (눈이 오잖아(Feat.헤이즈))",
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/26/2d/da/262ddac9-329d-fb00-8e3f-1d6f2d3219e5/cover_KM0014407_1.jpg/100x100bb.jpg",
+      "apple_url": "https://music.apple.com/album/1598537211?i=1598537212",
+      "melon_url": "https://www.melon.com/song/detail.htm?songId=34360855",
+      "spotify_url": "https://open.spotify.com/track/2vA5M8uXee4amGQajyUMFR"
     },
     "jWYFI10cZfw": {
       "video_id": "jWYFI10cZfw",
@@ -309,18 +309,18 @@
       "melon_url": "https://www.melon.com/song/detail.htm?songId=30877002",
       "spotify_url": "https://open.spotify.com/track/6HgeeiHqVpxxFCB0bjBRT6"
     },
-    "h0b4nw7NDhA": {
-      "video_id": "h0b4nw7NDhA",
-      "title": "첫 눈",
-      "artist": "EXO",
-      "album": "겨울 스페셜 앨범 '12월의 기적 (Miracles In December)'",
-      "yt_title": "첫 눈 The First Snow",
-      "yt_artist": "EXO",
-      "yt_album": "12월의 기적 Miracles in December",
-      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/ae/ae/5b/aeae5b60-57e1-a742-084c-06e4fcbc6707/asset.jpg/100x100bb.jpg",
-      "melon_url": "https://www.melon.com/song/detail.htm?songId=4352438",
-      "apple_url": "",
-      "spotify_url": ""
+    "za0moRpUMVY": {
+      "video_id": "za0moRpUMVY",
+      "title": "Looks Can Kill",
+      "artist": "IVE",
+      "album": "Looks Can Kill",
+      "yt_title": "Looks Can Kill",
+      "yt_artist": "IVE",
+      "yt_album": "Looks Can Kill",
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/f3/96/41/f39641dc-d2a7-58e6-0fd0-9e14a87ee67a/711641081975.jpg/100x100bb.jpg",
+      "melon_url": "https://www.melon.com/song/detail.htm?songId=603448999",
+      "spotify_url": "https://open.spotify.com/track/39sjfpQLGBJnvwTox6LLkn",
+      "apple_url": ""
     },
     "-_r_Y5nuHlo": {
       "video_id": "-_r_Y5nuHlo",
@@ -348,18 +348,18 @@
       "melon_url": "https://www.melon.com/song/detail.htm?songId=34002233",
       "spotify_url": "https://open.spotify.com/track/5BGxDtIEw8zxoP29Fid69a"
     },
-    "za0moRpUMVY": {
-      "video_id": "za0moRpUMVY",
-      "title": "Looks Can Kill",
-      "artist": "IVE",
-      "album": "Looks Can Kill",
-      "yt_title": "Looks Can Kill",
-      "yt_artist": "IVE",
-      "yt_album": "Looks Can Kill",
-      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/f3/96/41/f39641dc-d2a7-58e6-0fd0-9e14a87ee67a/711641081975.jpg/100x100bb.jpg",
-      "melon_url": "https://www.melon.com/song/detail.htm?songId=603448999",
-      "spotify_url": "https://open.spotify.com/track/39sjfpQLGBJnvwTox6LLkn",
-      "apple_url": ""
+    "PGADim6UzHE": {
+      "video_id": "PGADim6UzHE",
+      "title": "Antifreeze",
+      "artist": "검정치마",
+      "album": "201 (Special Edition)",
+      "yt_title": "Antifreeze",
+      "yt_artist": "The Black Skirts",
+      "yt_album": "201 (Special Edition)",
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music128/v4/59/85/0b/59850bdc-1a15-bbe8-68b2-63a11e639f22/201_cover.jpg/100x100bb.jpg",
+      "apple_url": "https://music.apple.com/album/1316404325?i=1316404636",
+      "melon_url": "https://www.melon.com/song/detail.htm?songId=2613352",
+      "spotify_url": ""
     },
     "ItlRNtYGrBQ": {
       "video_id": "ItlRNtYGrBQ",
@@ -374,31 +374,18 @@
       "melon_url": "",
       "spotify_url": ""
     },
-    "PGADim6UzHE": {
-      "video_id": "PGADim6UzHE",
-      "title": "Antifreeze",
-      "artist": "검정치마",
-      "album": "201 (Special Edition)",
-      "yt_title": "Antifreeze",
-      "yt_artist": "The Black Skirts",
-      "yt_album": "201 (Special Edition)",
-      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music128/v4/59/85/0b/59850bdc-1a15-bbe8-68b2-63a11e639f22/201_cover.jpg/100x100bb.jpg",
-      "apple_url": "https://music.apple.com/album/1316404325?i=1316404636",
-      "melon_url": "https://www.melon.com/song/detail.htm?songId=2613352",
+    "h0b4nw7NDhA": {
+      "video_id": "h0b4nw7NDhA",
+      "title": "첫 눈",
+      "artist": "EXO",
+      "album": "겨울 스페셜 앨범 '12월의 기적 (Miracles In December)'",
+      "yt_title": "첫 눈 The First Snow",
+      "yt_artist": "EXO",
+      "yt_album": "12월의 기적 Miracles in December",
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/ae/ae/5b/aeae5b60-57e1-a742-084c-06e4fcbc6707/asset.jpg/100x100bb.jpg",
+      "melon_url": "https://www.melon.com/song/detail.htm?songId=4352438",
+      "apple_url": "",
       "spotify_url": ""
-    },
-    "EIc13cn7tWo": {
-      "video_id": "EIc13cn7tWo",
-      "title": "노스탈지아",
-      "artist": "BIG Naughty (서동현)",
-      "album": "노스탈지아",
-      "yt_title": "Nostalgia",
-      "yt_artist": "BIG Naughty",
-      "yt_album": "Nostalgia",
-      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/d9/e1/62/d9e162a7-7125-6cd0-2df5-a4a3c909c285/cover_KM0025140_1.jpg/100x100bb.jpg",
-      "melon_url": "https://www.melon.com/song/detail.htm?songId=602939768",
-      "spotify_url": "https://open.spotify.com/track/776vLcNy6mHNmPisdejR0I",
-      "apple_url": ""
     },
     "LBhcqYqeu0U": {
       "video_id": "LBhcqYqeu0U",
@@ -426,6 +413,19 @@
       "apple_url": "",
       "spotify_url": ""
     },
+    "4sdN33l2WTw": {
+      "video_id": "4sdN33l2WTw",
+      "title": "ROSE (Feat. Skinny Brown, Homeboy)",
+      "artist": "양홍원",
+      "album": "Stranger",
+      "yt_title": "ROSE (feat. Skinny Brown & Homeboy)",
+      "yt_artist": "YANGHONGWON",
+      "yt_album": "Stranger",
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/31/fb/ea/31fbea99-3de5-5acd-f869-b125ff1d6509/cover-_NEW.jpg/100x100bb.jpg",
+      "apple_url": "https://music.apple.com/album/1453379457?i=1453379466",
+      "melon_url": "https://www.melon.com/song/detail.htm?songId=31615308",
+      "spotify_url": ""
+    },
     "E5BLkMGxDgQ": {
       "video_id": "E5BLkMGxDgQ",
       "title": "영원은 그렇듯",
@@ -439,18 +439,18 @@
       "melon_url": "https://www.melon.com/song/detail.htm?songId=33186501",
       "spotify_url": "https://open.spotify.com/track/3tbHqU6PKS2bIGWx9cn082"
     },
-    "4sdN33l2WTw": {
-      "video_id": "4sdN33l2WTw",
-      "title": "ROSE (Feat. Skinny Brown, Homeboy)",
-      "artist": "양홍원",
-      "album": "Stranger",
-      "yt_title": "ROSE (feat. Skinny Brown & Homeboy)",
-      "yt_artist": "YANGHONGWON",
-      "yt_album": "Stranger",
-      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/31/fb/ea/31fbea99-3de5-5acd-f869-b125ff1d6509/cover-_NEW.jpg/100x100bb.jpg",
-      "apple_url": "https://music.apple.com/album/1453379457?i=1453379466",
-      "melon_url": "https://www.melon.com/song/detail.htm?songId=31615308",
-      "spotify_url": ""
+    "EIc13cn7tWo": {
+      "video_id": "EIc13cn7tWo",
+      "title": "노스탈지아",
+      "artist": "BIG Naughty (서동현)",
+      "album": "노스탈지아",
+      "yt_title": "Nostalgia",
+      "yt_artist": "BIG Naughty",
+      "yt_album": "Nostalgia",
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/d9/e1/62/d9e162a7-7125-6cd0-2df5-a4a3c909c285/cover_KM0025140_1.jpg/100x100bb.jpg",
+      "melon_url": "https://www.melon.com/song/detail.htm?songId=602939768",
+      "spotify_url": "https://open.spotify.com/track/776vLcNy6mHNmPisdejR0I",
+      "apple_url": ""
     },
     "wKF-mcbwHjo": {
       "video_id": "wKF-mcbwHjo",
@@ -478,19 +478,6 @@
       "melon_url": "https://www.melon.com/song/detail.htm?songId=36730261",
       "spotify_url": "https://open.spotify.com/track/3WvM2dIR9iIxMGNMP7WsNw"
     },
-    "oPVxdNe1hrk": {
-      "video_id": "oPVxdNe1hrk",
-      "title": "거리에서 (Feat. ASH ISLAND)",
-      "artist": "릴러말즈 (Leellamarz)",
-      "album": "거리에서",
-      "yt_title": "On the street (feat. ASH ISLAND)",
-      "yt_artist": "Leellamarz",
-      "yt_album": "On the street",
-      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/ee/a7/30/eea730c4-3d0e-a6d0-3481-76997cc3d07a/888272121469_Cover.jpg/100x100bb.jpg",
-      "melon_url": "https://www.melon.com/song/detail.htm?songId=36695861",
-      "spotify_url": "https://open.spotify.com/track/7Mmv4tVcaAAM0M9bn6h6zY",
-      "apple_url": ""
-    },
     "_1juftZumOQ": {
       "video_id": "_1juftZumOQ",
       "title": "Deja Vu",
@@ -517,6 +504,19 @@
       "melon_url": "https://www.melon.com/song/detail.htm?songId=601013499",
       "spotify_url": "https://open.spotify.com/track/1rEa59P5yEal5cp1h7kl2e"
     },
+    "oPVxdNe1hrk": {
+      "video_id": "oPVxdNe1hrk",
+      "title": "거리에서 (Feat. ASH ISLAND)",
+      "artist": "릴러말즈 (Leellamarz)",
+      "album": "거리에서",
+      "yt_title": "On the street (feat. ASH ISLAND)",
+      "yt_artist": "Leellamarz",
+      "yt_album": "On the street",
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/ee/a7/30/eea730c4-3d0e-a6d0-3481-76997cc3d07a/888272121469_Cover.jpg/100x100bb.jpg",
+      "melon_url": "https://www.melon.com/song/detail.htm?songId=36695861",
+      "spotify_url": "https://open.spotify.com/track/7Mmv4tVcaAAM0M9bn6h6zY",
+      "apple_url": ""
+    },
     "mLwfuskNDOo": {
       "video_id": "mLwfuskNDOo",
       "title": "거리에서",
@@ -528,6 +528,19 @@
       "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/21/7c/88/217c88ed-80bf-adfa-7cdf-a5c219daf9f7/8809784722939.jpg/100x100bb.jpg",
       "apple_url": "https://music.apple.com/album/1543850903?i=1543850904",
       "melon_url": "https://www.melon.com/song/detail.htm?songId=1467722",
+      "spotify_url": ""
+    },
+    "X0PUdt1gt5c": {
+      "video_id": "X0PUdt1gt5c",
+      "title": "It`s You (Feat. NO:EL)",
+      "artist": "한요한",
+      "album": "Shining Star",
+      "yt_title": "It's You (feat. NO:EL)",
+      "yt_artist": "Han Yo Han",
+      "yt_album": "Shining Star",
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/50/b3/fc/50b3fc25-e388-9300-91c9-c2542814c342/cover_KM0017713_1.jpg/100x100bb.jpg",
+      "apple_url": "https://music.apple.com/album/1692738272?i=1692738275",
+      "melon_url": "https://www.melon.com/song/detail.htm?songId=36521506",
       "spotify_url": ""
     },
     "7Zs7UM-EBLs": {
@@ -556,19 +569,6 @@
       "apple_url": "",
       "spotify_url": ""
     },
-    "X0PUdt1gt5c": {
-      "video_id": "X0PUdt1gt5c",
-      "title": "It`s You (Feat. NO:EL)",
-      "artist": "한요한",
-      "album": "Shining Star",
-      "yt_title": "It's You (feat. NO:EL)",
-      "yt_artist": "Han Yo Han",
-      "yt_album": "Shining Star",
-      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/50/b3/fc/50b3fc25-e388-9300-91c9-c2542814c342/cover_KM0017713_1.jpg/100x100bb.jpg",
-      "apple_url": "https://music.apple.com/album/1692738272?i=1692738275",
-      "melon_url": "https://www.melon.com/song/detail.htm?songId=36521506",
-      "spotify_url": ""
-    },
     "sgxwL8V39Lc": {
       "video_id": "sgxwL8V39Lc",
       "title": "0+0",
@@ -582,19 +582,6 @@
       "melon_url": "https://www.melon.com/song/detail.htm?songId=39504779",
       "spotify_url": "https://open.spotify.com/track/3sOAwRg5esaxDcWnUigWPv"
     },
-    "z0em-2fqIZE": {
-      "video_id": "z0em-2fqIZE",
-      "title": "NO FUCKERY (feat. Young B & ARAHEUN)",
-      "artist": "식케이 & 릴 모쉬핏",
-      "album": "ANTIHERO",
-      "yt_title": "NO FUCKERY (feat. YANGHONGWON & ARAHEUN)",
-      "yt_artist": "Sik-K Lil Moshpit",
-      "yt_album": "ANTIHERO",
-      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/be/83/21/be832168-d1dc-ac85-d20b-74ce7cc30cad/FrontCoverImage_1.jpg/100x100bb.jpg",
-      "apple_url": "",
-      "melon_url": "https://www.melon.com/song/detail.htm?songId=604249841",
-      "spotify_url": ""
-    },
     "5JkTq9rOYI8": {
       "video_id": "5JkTq9rOYI8",
       "title": "Angel Bite",
@@ -607,19 +594,6 @@
       "melon_url": "https://www.melon.com/song/detail.htm?songId=603801191",
       "spotify_url": "https://open.spotify.com/track/1Xj3PFuCJM9kZezAg4oxnZ",
       "apple_url": ""
-    },
-    "1jtban6rFAA": {
-      "video_id": "1jtban6rFAA",
-      "title": "FLYING HIGH WITH U",
-      "artist": "빈첸",
-      "album": "FLYING HIGH WITH U",
-      "yt_title": "FLYING HIGH WITH U",
-      "yt_artist": "VINXEN",
-      "yt_album": "FLYING HIGH WITH U",
-      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/97/4d/9b/974d9be9-e579-84c0-2e2f-d0c5f23ba8cf/8804775159190.jpg/100x100bb.jpg",
-      "apple_url": "https://music.apple.com/album/1577892511?i=1577892512",
-      "melon_url": "https://www.melon.com/song/detail.htm?songId=33334136",
-      "spotify_url": ""
     },
     "UOKLtaE2U90": {
       "video_id": "UOKLtaE2U90",
@@ -660,32 +634,6 @@
       "spotify_url": "https://open.spotify.com/track/26GehcyfHwgzfS0ok9yDYk",
       "apple_url": ""
     },
-    "4rlUpgvtbQc": {
-      "video_id": "4rlUpgvtbQc",
-      "title": "로맨틱 겨울 (Feat. 김진호 Of SG워너비)",
-      "artist": "김진표",
-      "album": "Romantic 겨울",
-      "yt_title": "Romantic winter (feat.Kim Jin Ho of SG Wannabe) (로맨틱 겨울 ) (feat. Kim Jin Ho of SG Wannabe)",
-      "yt_artist": "Kim Jinpyo",
-      "yt_album": "Romantic Winter (EP) (Romantic 겨울 (EP))",
-      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music1/v4/1a/95/a0/1a95a052-5082-e815-0c75-acf2f8b20bd4/romantic.jpg/100x100bb.jpg",
-      "melon_url": "https://www.melon.com/song/detail.htm?songId=2511767",
-      "apple_url": "",
-      "spotify_url": ""
-    },
-    "dgZlLjfh6q4": {
-      "video_id": "dgZlLjfh6q4",
-      "title": "yours",
-      "artist": "데이먼스 이어 (Damons year)",
-      "album": "yours",
-      "yt_title": "yours",
-      "yt_artist": "Damons Year",
-      "yt_album": "yours",
-      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/53/8b/95/538b9573-4e96-d9ee-1ef5-ddc0d7dc0c72/5021732767813.jpg/100x100bb.jpg",
-      "apple_url": "https://music.apple.com/album/1806264605?i=1806264606",
-      "melon_url": "https://www.melon.com/song/detail.htm?songId=31726704",
-      "spotify_url": "https://open.spotify.com/track/7JQH2lBMZ10ztDnpoeq6Ki"
-    },
     "I0Hu7PRF4j0": {
       "video_id": "I0Hu7PRF4j0",
       "title": "입춘",
@@ -699,17 +647,43 @@
       "melon_url": "https://www.melon.com/song/detail.htm?songId=34753369",
       "spotify_url": "https://open.spotify.com/track/4qdBPJta3BVPXCS0wJZ6yO"
     },
-    "QX2dqXr8mOU": {
-      "video_id": "QX2dqXr8mOU",
-      "title": "사랑으로",
-      "artist": "wave to earth",
-      "album": "0.1 flaws and all.",
-      "yt_title": "love.",
-      "yt_artist": "wave to earth",
-      "yt_album": "0.1 flaws and all.",
-      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/71/b6/82/71b6820b-97a2-9968-c5a8-b659103030b1/5054197659843.jpg/100x100bb.jpg",
-      "apple_url": "https://music.apple.com/album/1770274106?i=1770274550",
-      "melon_url": "https://www.melon.com/song/detail.htm?songId=36386455",
+    "z0em-2fqIZE": {
+      "video_id": "z0em-2fqIZE",
+      "title": "NO FUCKERY (feat. Young B & ARAHEUN)",
+      "artist": "식케이 & 릴 모쉬핏",
+      "album": "ANTIHERO",
+      "yt_title": "NO FUCKERY (feat. YANGHONGWON & ARAHEUN)",
+      "yt_artist": "Sik-K Lil Moshpit",
+      "yt_album": "ANTIHERO",
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/be/83/21/be832168-d1dc-ac85-d20b-74ce7cc30cad/FrontCoverImage_1.jpg/100x100bb.jpg",
+      "apple_url": "",
+      "melon_url": "https://www.melon.com/song/detail.htm?songId=604249841",
+      "spotify_url": ""
+    },
+    "1jtban6rFAA": {
+      "video_id": "1jtban6rFAA",
+      "title": "FLYING HIGH WITH U",
+      "artist": "빈첸",
+      "album": "FLYING HIGH WITH U",
+      "yt_title": "FLYING HIGH WITH U",
+      "yt_artist": "VINXEN",
+      "yt_album": "FLYING HIGH WITH U",
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/97/4d/9b/974d9be9-e579-84c0-2e2f-d0c5f23ba8cf/8804775159190.jpg/100x100bb.jpg",
+      "apple_url": "https://music.apple.com/album/1577892511?i=1577892512",
+      "melon_url": "https://www.melon.com/song/detail.htm?songId=33334136",
+      "spotify_url": ""
+    },
+    "4rlUpgvtbQc": {
+      "video_id": "4rlUpgvtbQc",
+      "title": "로맨틱 겨울 (Feat. 김진호 Of SG워너비)",
+      "artist": "김진표",
+      "album": "Romantic 겨울",
+      "yt_title": "Romantic winter (feat.Kim Jin Ho of SG Wannabe) (로맨틱 겨울 ) (feat. Kim Jin Ho of SG Wannabe)",
+      "yt_artist": "Kim Jinpyo",
+      "yt_album": "Romantic Winter (EP) (Romantic 겨울 (EP))",
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music1/v4/1a/95/a0/1a95a052-5082-e815-0c75-acf2f8b20bd4/romantic.jpg/100x100bb.jpg",
+      "melon_url": "https://www.melon.com/song/detail.htm?songId=2511767",
+      "apple_url": "",
       "spotify_url": ""
     },
     "j-seAiANLG8": {
@@ -725,17 +699,30 @@
       "melon_url": "https://www.melon.com/song/detail.htm?songId=8271355",
       "spotify_url": ""
     },
-    "YH8H0GtgccI": {
-      "video_id": "YH8H0GtgccI",
-      "title": "그녀가 웃잖아....",
-      "artist": "김형중",
-      "album": "Kim Hyung Joong Vol. 2",
-      "yt_title": "She′s laughing",
-      "yt_artist": "Kim hyung joong",
-      "yt_album": "Kim Hyung Joong Vol. 2",
-      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/4b/c1/d6/4bc1d6c2-d500-f9ad-b069-c7b27a4e8a39/191953491639.jpg/100x100bb.jpg",
-      "melon_url": "https://www.melon.com/song/detail.htm?songId=526407",
-      "apple_url": "",
+    "dgZlLjfh6q4": {
+      "video_id": "dgZlLjfh6q4",
+      "title": "yours",
+      "artist": "데이먼스 이어 (Damons year)",
+      "album": "yours",
+      "yt_title": "yours",
+      "yt_artist": "Damons Year",
+      "yt_album": "yours",
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/53/8b/95/538b9573-4e96-d9ee-1ef5-ddc0d7dc0c72/5021732767813.jpg/100x100bb.jpg",
+      "apple_url": "https://music.apple.com/album/1806264605?i=1806264606",
+      "melon_url": "https://www.melon.com/song/detail.htm?songId=31726704",
+      "spotify_url": "https://open.spotify.com/track/7JQH2lBMZ10ztDnpoeq6Ki"
+    },
+    "QX2dqXr8mOU": {
+      "video_id": "QX2dqXr8mOU",
+      "title": "사랑으로",
+      "artist": "wave to earth",
+      "album": "0.1 flaws and all.",
+      "yt_title": "love.",
+      "yt_artist": "wave to earth",
+      "yt_album": "0.1 flaws and all.",
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/71/b6/82/71b6820b-97a2-9968-c5a8-b659103030b1/5054197659843.jpg/100x100bb.jpg",
+      "apple_url": "https://music.apple.com/album/1770274106?i=1770274550",
+      "melon_url": "https://www.melon.com/song/detail.htm?songId=36386455",
       "spotify_url": ""
     },
     "BEPSc8q6Bd8": {
@@ -750,6 +737,19 @@
       "melon_url": "https://www.melon.com/song/detail.htm?songId=602313594",
       "spotify_url": "https://open.spotify.com/track/0NGFAcYQVHCIdQea2qSs1I",
       "apple_url": ""
+    },
+    "YH8H0GtgccI": {
+      "video_id": "YH8H0GtgccI",
+      "title": "그녀가 웃잖아....",
+      "artist": "김형중",
+      "album": "Kim Hyung Joong Vol. 2",
+      "yt_title": "She′s laughing",
+      "yt_artist": "Kim hyung joong",
+      "yt_album": "Kim Hyung Joong Vol. 2",
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/4b/c1/d6/4bc1d6c2-d500-f9ad-b069-c7b27a4e8a39/191953491639.jpg/100x100bb.jpg",
+      "melon_url": "https://www.melon.com/song/detail.htm?songId=526407",
+      "apple_url": "",
+      "spotify_url": ""
     },
     "DWGROwMNFek": {
       "video_id": "DWGROwMNFek",
@@ -777,32 +777,6 @@
       "melon_url": "https://www.melon.com/song/detail.htm?songId=1556553",
       "spotify_url": "https://open.spotify.com/track/7hlEhmg5h9XuFtaGfgvqjF"
     },
-    "KczYjTVrK_o": {
-      "video_id": "KczYjTVrK_o",
-      "title": "어떻게 이별까지 사랑하겠어, 널 사랑하는 거지",
-      "artist": "AKMU",
-      "album": "SAILING",
-      "yt_title": "어떻게 이별까지 사랑하겠어, 널 사랑하는 거지(How can I love the heartbreak, you're the one I love)",
-      "yt_artist": "AKMU",
-      "yt_album": "SAILING",
-      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/e4/a2/80/e4a28015-490b-255a-ff26-aadd6257cfa1/AKMU_DS.jpg/100x100bb.jpg",
-      "apple_url": "https://music.apple.com/album/1480802547?i=1480802550",
-      "melon_url": "https://www.melon.com/song/detail.htm?songId=32061975",
-      "spotify_url": "https://open.spotify.com/track/0hqj5JBnFt1BHEz2UCFwrl"
-    },
-    "fRyhqobl0sk": {
-      "video_id": "fRyhqobl0sk",
-      "title": "All I Want for Christmas Is You",
-      "artist": "Mariah Carey",
-      "album": "Merry Christmas (Deluxe Anniversary Edition)",
-      "yt_title": "All I Want for Christmas Is You",
-      "yt_artist": "Mariah Carey",
-      "yt_album": "Merry Christmas",
-      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/c6/b7/27/c6b727f7-3a32-6b43-cee2-05bb71daf1cf/dj.itfmdeif.jpg/100x100bb.jpg",
-      "melon_url": "https://www.melon.com/song/detail.htm?songId=14776",
-      "spotify_url": "https://open.spotify.com/track/0bYg9bo50gSsH3LtXe2SQn",
-      "apple_url": ""
-    },
     "cCpBqHKPh-E": {
       "video_id": "cCpBqHKPh-E",
       "title": "귀귀・강강술래 (feat. Kasane Teto GUMI & Una Otomachi)",
@@ -815,19 +789,6 @@
       "apple_url": "",
       "melon_url": "",
       "spotify_url": ""
-    },
-    "R5By6ms2a3Y": {
-      "video_id": "R5By6ms2a3Y",
-      "title": "갑자기",
-      "artist": "아이오아이 (I.O.I)",
-      "album": "I.O.I 3rd MINI ALBUM [I.O.I : LOOP]",
-      "yt_title": "Suddenly",
-      "yt_artist": "I.O.I",
-      "yt_album": "I.O.I 3rd MINI ALBUM [I.O.I : LOOP]",
-      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/4e/f0/d9/4ef0d927-e14f-49c7-b273-e92ed3ce354b/888272181623_Cover.jpg/100x100bb.jpg",
-      "melon_url": "https://www.melon.com/song/detail.htm?songId=602024048",
-      "spotify_url": "https://open.spotify.com/track/7u0yW2XPSJozIGdUSRET19",
-      "apple_url": ""
     },
     "IMWT6937uUs": {
       "video_id": "IMWT6937uUs",
@@ -853,6 +814,45 @@
       "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/be/ce/5c/bece5cff-2caf-6d8a-9c21-3035537d2a4d/Album_cover_1400X1400.jpg/100x100bb.jpg",
       "apple_url": "https://music.apple.com/album/1242154383?i=1242155576",
       "melon_url": "",
+      "spotify_url": ""
+    },
+    "R5By6ms2a3Y": {
+      "video_id": "R5By6ms2a3Y",
+      "title": "갑자기",
+      "artist": "아이오아이 (I.O.I)",
+      "album": "I.O.I 3rd MINI ALBUM [I.O.I : LOOP]",
+      "yt_title": "Suddenly",
+      "yt_artist": "I.O.I",
+      "yt_album": "I.O.I 3rd MINI ALBUM [I.O.I : LOOP]",
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/4e/f0/d9/4ef0d927-e14f-49c7-b273-e92ed3ce354b/888272181623_Cover.jpg/100x100bb.jpg",
+      "melon_url": "https://www.melon.com/song/detail.htm?songId=602024048",
+      "spotify_url": "https://open.spotify.com/track/7u0yW2XPSJozIGdUSRET19",
+      "apple_url": ""
+    },
+    "KczYjTVrK_o": {
+      "video_id": "KczYjTVrK_o",
+      "title": "어떻게 이별까지 사랑하겠어, 널 사랑하는 거지",
+      "artist": "AKMU",
+      "album": "SAILING",
+      "yt_title": "어떻게 이별까지 사랑하겠어, 널 사랑하는 거지(How can I love the heartbreak, you're the one I love)",
+      "yt_artist": "AKMU",
+      "yt_album": "SAILING",
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/e4/a2/80/e4a28015-490b-255a-ff26-aadd6257cfa1/AKMU_DS.jpg/100x100bb.jpg",
+      "apple_url": "https://music.apple.com/album/1480802547?i=1480802550",
+      "melon_url": "https://www.melon.com/song/detail.htm?songId=32061975",
+      "spotify_url": "https://open.spotify.com/track/0hqj5JBnFt1BHEz2UCFwrl"
+    },
+    "f73laCUMUW0": {
+      "video_id": "f73laCUMUW0",
+      "title": "toxic till the end",
+      "artist": "로제 (ROSÉ)",
+      "album": "rosie",
+      "yt_title": "toxic till the end",
+      "yt_artist": "ROSÉ",
+      "yt_album": "rosie",
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/2d/14/66/2d14661b-345b-d0f3-4e86-56ef626e68aa/075679629203.jpg/100x100bb.jpg",
+      "apple_url": "https://music.apple.com/album/1783280221?i=1783280225",
+      "melon_url": "https://www.melon.com/song/detail.htm?songId=38300904",
       "spotify_url": ""
     },
     "HBqH4uJS0PU": {
@@ -881,19 +881,6 @@
       "spotify_url": "https://open.spotify.com/track/6piGysTzX1hCj2l0mygEl9",
       "apple_url": ""
     },
-    "107UoVP2fAA": {
-      "video_id": "107UoVP2fAA",
-      "title": "Heroine",
-      "artist": "백 넘버",
-      "album": "Heroine - EP",
-      "yt_title": "ヒロイン - Heroine",
-      "yt_artist": "back number",
-      "yt_album": "Chandelier",
-      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/5d/d1/f0/5dd1f0aa-4b50-e6b1-73b1-fb740989afba/00602577303906.rgb.jpg/100x100bb.jpg",
-      "apple_url": "https://music.apple.com/album/1451566360?i=1451566361",
-      "melon_url": "https://www.melon.com/song/detail.htm?songId=106849980",
-      "spotify_url": ""
-    },
     "IQI2qaqHFlg": {
       "video_id": "IQI2qaqHFlg",
       "title": "기립 (GiiiRIP)",
@@ -906,19 +893,6 @@
       "melon_url": "https://www.melon.com/song/detail.htm?songId=604028779",
       "spotify_url": "https://open.spotify.com/track/4i115Ijs5MbfNBYpNsM0Sq",
       "apple_url": ""
-    },
-    "f73laCUMUW0": {
-      "video_id": "f73laCUMUW0",
-      "title": "toxic till the end",
-      "artist": "로제 (ROSÉ)",
-      "album": "rosie",
-      "yt_title": "toxic till the end",
-      "yt_artist": "ROSÉ",
-      "yt_album": "rosie",
-      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/2d/14/66/2d14661b-345b-d0f3-4e86-56ef626e68aa/075679629203.jpg/100x100bb.jpg",
-      "apple_url": "https://music.apple.com/album/1783280221?i=1783280225",
-      "melon_url": "https://www.melon.com/song/detail.htm?songId=38300904",
-      "spotify_url": ""
     },
     "VkpkUWj_hgQ": {
       "video_id": "VkpkUWj_hgQ",
@@ -959,18 +933,18 @@
       "spotify_url": "https://open.spotify.com/track/4xeugB5MqWh0jwvXZPxahq",
       "apple_url": ""
     },
-    "6POlUfjBIB4": {
-      "video_id": "6POlUfjBIB4",
-      "title": "사쿠란보",
-      "artist": "YENA",
-      "album": "J-POP REMAKE Vol.5",
-      "yt_title": "사쿠란보",
-      "yt_artist": "YENA (최예나)",
-      "yt_album": "J-POP REMAKE Vol.5",
-      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/b9/74/b5/b974b571-c61c-1a63-ebb2-4858bc51724f/FrontCoverImage_1.jpg/100x100bb.jpg",
-      "melon_url": "https://www.melon.com/song/detail.htm?songId=603959665",
-      "spotify_url": "https://open.spotify.com/track/3P0SMqfpyzi9Qbeyq7Dc5R",
-      "apple_url": ""
+    "107UoVP2fAA": {
+      "video_id": "107UoVP2fAA",
+      "title": "Heroine",
+      "artist": "백 넘버",
+      "album": "Heroine - EP",
+      "yt_title": "ヒロイン - Heroine",
+      "yt_artist": "back number",
+      "yt_album": "Chandelier",
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/5d/d1/f0/5dd1f0aa-4b50-e6b1-73b1-fb740989afba/00602577303906.rgb.jpg/100x100bb.jpg",
+      "apple_url": "https://music.apple.com/album/1451566360?i=1451566361",
+      "melon_url": "https://www.melon.com/song/detail.htm?songId=106849980",
+      "spotify_url": ""
     },
     "vrM2mrI83uk": {
       "video_id": "vrM2mrI83uk",
@@ -984,6 +958,19 @@
       "apple_url": "https://music.apple.com/album/1744448415?i=1744448416",
       "melon_url": "",
       "spotify_url": ""
+    },
+    "6POlUfjBIB4": {
+      "video_id": "6POlUfjBIB4",
+      "title": "사쿠란보",
+      "artist": "YENA",
+      "album": "J-POP REMAKE Vol.5",
+      "yt_title": "사쿠란보",
+      "yt_artist": "YENA (최예나)",
+      "yt_album": "J-POP REMAKE Vol.5",
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/b9/74/b5/b974b571-c61c-1a63-ebb2-4858bc51724f/FrontCoverImage_1.jpg/100x100bb.jpg",
+      "melon_url": "https://www.melon.com/song/detail.htm?songId=603959665",
+      "spotify_url": "https://open.spotify.com/track/3P0SMqfpyzi9Qbeyq7Dc5R",
+      "apple_url": ""
     },
     "cQPXraDIvS4": {
       "video_id": "cQPXraDIvS4",
@@ -1011,31 +998,18 @@
       "melon_url": "https://www.melon.com/song/detail.htm?songId=35454426",
       "spotify_url": ""
     },
-    "hmzlgMhbefo": {
-      "video_id": "hmzlgMhbefo",
-      "title": "DEMON'S SHOT",
-      "artist": "Aiobahn +81, DEMONDICE",
-      "album": "DEMON'S SHOT",
-      "yt_title": "DEMON'S SHOT",
-      "yt_artist": "Aiobahn +81, DEMONDICE",
-      "yt_album": "DEMON'S SHOT",
-      "artwork_url": "https://yt3.googleusercontent.com/-EY1kxP9Io4PR70NkLRnZyS3lwofQCxnrSm12jBkKG_BMQml_uVmOFK02e3UJ_7LmfRlUzdbrZKoijpBkg=w180-h180-l90-rj",
-      "apple_url": "",
-      "melon_url": "",
+    "7Eo-TAWu0oo": {
+      "video_id": "7Eo-TAWu0oo",
+      "title": "Whiplash",
+      "artist": "aespa",
+      "album": "Whiplash - The 5th Mini Album - EP",
+      "yt_title": "Whiplash",
+      "yt_artist": "aespa",
+      "yt_album": "Whiplash - The 5th Mini Album",
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/d5/c1/f5/d5c1f505-f588-775f-df05-c672a8ec22e9/888735949562_Cover.jpg/100x100bb.jpg",
+      "apple_url": "https://music.apple.com/album/1772644600?i=1772644601",
+      "melon_url": "https://www.melon.com/song/detail.htm?songId=38123332",
       "spotify_url": ""
-    },
-    "t8P-zdkoeJA": {
-      "video_id": "t8P-zdkoeJA",
-      "title": "주저하는 연인들을 위해",
-      "artist": "잔나비",
-      "album": "전설",
-      "yt_title": "for lovers who hesitate(주저하는 연인들을 위해)",
-      "yt_artist": "JANNABI",
-      "yt_album": "[Vol.133] 유희열의 스케치북 With you : 여든 여섯 번째 목소리 '유스케 X 잔나비 최정훈&이무진'",
-      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/fc/a9/b2/fca9b2d4-b1ed-92e8-2e5f-1838d77cbce7/cover-_NEW.jpg/100x100bb.jpg",
-      "apple_url": "https://music.apple.com/album/1456102975?i=1456103133",
-      "melon_url": "https://www.melon.com/song/detail.htm?songId=31666417",
-      "spotify_url": "https://open.spotify.com/track/5BqwC9kOBbqYkzdOKeXFFk"
     },
     "pERDk4KoW-s": {
       "video_id": "pERDk4KoW-s",
@@ -1048,19 +1022,6 @@
       "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/4b/98/c2/4b98c269-4ca3-9fe6-e510-3dc70fca0968/8809634389206.jpg/100x100bb.jpg",
       "apple_url": "https://music.apple.com/album/1747314944?i=1747314948",
       "melon_url": "https://www.melon.com/song/detail.htm?songId=33939313",
-      "spotify_url": ""
-    },
-    "7Eo-TAWu0oo": {
-      "video_id": "7Eo-TAWu0oo",
-      "title": "Whiplash",
-      "artist": "aespa",
-      "album": "Whiplash - The 5th Mini Album - EP",
-      "yt_title": "Whiplash",
-      "yt_artist": "aespa",
-      "yt_album": "Whiplash - The 5th Mini Album",
-      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/d5/c1/f5/d5c1f505-f588-775f-df05-c672a8ec22e9/888735949562_Cover.jpg/100x100bb.jpg",
-      "apple_url": "https://music.apple.com/album/1772644600?i=1772644601",
-      "melon_url": "https://www.melon.com/song/detail.htm?songId=38123332",
       "spotify_url": ""
     },
     "57o-BmJBuAU": {
@@ -1076,18 +1037,44 @@
       "melon_url": "",
       "spotify_url": ""
     },
-    "pJ-IGZKyfpU": {
-      "video_id": "pJ-IGZKyfpU",
-      "title": "시차 (We Are) (Feat. 로꼬 & GRAY)",
-      "artist": "우원재",
-      "album": "시차 (We Are)",
-      "yt_title": "시차 (We Are) (feat. 로꼬, GRAY)",
-      "yt_artist": "우원재",
-      "yt_album": "시차 (We Are)",
-      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/f7/07/d9/f707d9a0-2769-1cfb-a4af-adac843f24bf/8809534467462_Cover.jpg/100x100bb.jpg",
-      "melon_url": "https://www.melon.com/song/detail.htm?songId=30613202",
-      "spotify_url": "https://open.spotify.com/track/2SMq0lOqCTHayWa9juoI0d",
-      "apple_url": "https://music.apple.com/album/1569744570?i=1569744573"
+    "hmzlgMhbefo": {
+      "video_id": "hmzlgMhbefo",
+      "title": "DEMON'S SHOT",
+      "artist": "Aiobahn +81, DEMONDICE",
+      "album": "DEMON'S SHOT",
+      "yt_title": "DEMON'S SHOT",
+      "yt_artist": "Aiobahn +81, DEMONDICE",
+      "yt_album": "DEMON'S SHOT",
+      "artwork_url": "https://yt3.googleusercontent.com/-EY1kxP9Io4PR70NkLRnZyS3lwofQCxnrSm12jBkKG_BMQml_uVmOFK02e3UJ_7LmfRlUzdbrZKoijpBkg=w180-h180-l90-rj",
+      "apple_url": "",
+      "melon_url": "",
+      "spotify_url": ""
+    },
+    "fRyhqobl0sk": {
+      "video_id": "fRyhqobl0sk",
+      "title": "All I Want for Christmas Is You",
+      "artist": "Mariah Carey",
+      "album": "Merry Christmas (Deluxe Anniversary Edition)",
+      "yt_title": "All I Want for Christmas Is You",
+      "yt_artist": "Mariah Carey",
+      "yt_album": "Merry Christmas",
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/c6/b7/27/c6b727f7-3a32-6b43-cee2-05bb71daf1cf/dj.itfmdeif.jpg/100x100bb.jpg",
+      "melon_url": "https://www.melon.com/song/detail.htm?songId=14776",
+      "spotify_url": "https://open.spotify.com/track/0bYg9bo50gSsH3LtXe2SQn",
+      "apple_url": ""
+    },
+    "t8P-zdkoeJA": {
+      "video_id": "t8P-zdkoeJA",
+      "title": "주저하는 연인들을 위해",
+      "artist": "잔나비",
+      "album": "전설",
+      "yt_title": "for lovers who hesitate(주저하는 연인들을 위해)",
+      "yt_artist": "JANNABI",
+      "yt_album": "[Vol.133] 유희열의 스케치북 With you : 여든 여섯 번째 목소리 '유스케 X 잔나비 최정훈&이무진'",
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/fc/a9/b2/fca9b2d4-b1ed-92e8-2e5f-1838d77cbce7/cover-_NEW.jpg/100x100bb.jpg",
+      "apple_url": "https://music.apple.com/album/1456102975?i=1456103133",
+      "melon_url": "https://www.melon.com/song/detail.htm?songId=31666417",
+      "spotify_url": "https://open.spotify.com/track/5BqwC9kOBbqYkzdOKeXFFk"
     },
     "8rMARLBfd3U": {
       "video_id": "8rMARLBfd3U",
@@ -1101,6 +1088,19 @@
       "apple_url": "https://music.apple.com/album/1886030533?i=1886030615",
       "melon_url": "https://www.melon.com/song/detail.htm?songId=601587114",
       "spotify_url": "https://open.spotify.com/track/1alWuqrk1v7xzECNR8ovRo"
+    },
+    "pJ-IGZKyfpU": {
+      "video_id": "pJ-IGZKyfpU",
+      "title": "시차 (We Are) (Feat. 로꼬 & GRAY)",
+      "artist": "우원재",
+      "album": "시차 (We Are)",
+      "yt_title": "시차 (We Are) (feat. 로꼬, GRAY)",
+      "yt_artist": "우원재",
+      "yt_album": "시차 (We Are)",
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/f7/07/d9/f707d9a0-2769-1cfb-a4af-adac843f24bf/8809534467462_Cover.jpg/100x100bb.jpg",
+      "melon_url": "https://www.melon.com/song/detail.htm?songId=30613202",
+      "spotify_url": "https://open.spotify.com/track/2SMq0lOqCTHayWa9juoI0d",
+      "apple_url": "https://music.apple.com/album/1569744570?i=1569744573"
     },
     "JG6YHjbj4zQ": {
       "video_id": "JG6YHjbj4zQ",
@@ -1128,6 +1128,19 @@
       "melon_url": "",
       "spotify_url": ""
     },
+    "kdOS94IjzzE": {
+      "video_id": "kdOS94IjzzE",
+      "title": "Attention",
+      "artist": "뉴진스",
+      "album": "NewJeans 1st EP 'New Jeans'",
+      "yt_title": "Attention",
+      "yt_artist": "NewJeans",
+      "yt_album": "NewJeans 1st EP 'New Jeans'",
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music112/v4/4e/64/34/4e64344b-3ac6-c503-2c41-257a15401416/192641873096_Cover.jpg/100x100bb.jpg",
+      "apple_url": "https://music.apple.com/album/1635469682?i=1635469694",
+      "melon_url": "",
+      "spotify_url": ""
+    },
     "GJvGf_ifiKw": {
       "video_id": "GJvGf_ifiKw",
       "title": "Last Christmas",
@@ -1152,6 +1165,19 @@
       "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music122/v4/ff/34/4f/ff344f3d-31b0-6c99-c28e-f3e241bf0a27/8809603545916_Cover.jpg/100x100bb.jpg",
       "melon_url": "https://www.melon.com/song/detail.htm?songId=2314377",
       "apple_url": "https://music.apple.com/album/1619746921?i=1619747166",
+      "spotify_url": ""
+    },
+    "tkzYyEp4zB4": {
+      "video_id": "tkzYyEp4zB4",
+      "title": "Next Level",
+      "artist": "aespa",
+      "album": "Next Level - Single",
+      "yt_title": "Next Level",
+      "yt_artist": "aespa",
+      "yt_album": "Next Level",
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/60/8d/ac/608dacc2-d6d6-462d-26f0-d693e4364751/artwork.jpg/100x100bb.jpg",
+      "apple_url": "https://music.apple.com/album/1567326687?i=1567326688",
+      "melon_url": "",
       "spotify_url": ""
     },
     "CkYhpAxsSmI": {
@@ -1206,31 +1232,31 @@
       "apple_url": "",
       "melon_url": "https://www.melon.com/song/detail.htm?songId=30717645"
     },
-    "kdOS94IjzzE": {
-      "video_id": "kdOS94IjzzE",
-      "title": "Attention",
-      "artist": "뉴진스",
-      "album": "NewJeans 1st EP 'New Jeans'",
-      "yt_title": "Attention",
-      "yt_artist": "NewJeans",
-      "yt_album": "NewJeans 1st EP 'New Jeans'",
-      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music112/v4/4e/64/34/4e64344b-3ac6-c503-2c41-257a15401416/192641873096_Cover.jpg/100x100bb.jpg",
-      "apple_url": "https://music.apple.com/album/1635469682?i=1635469694",
-      "melon_url": "",
+    "TQLVa3iVtTw": {
+      "video_id": "TQLVa3iVtTw",
+      "title": "OK OK OK (feat. ZICO)",
+      "artist": "식케이 & 릴 모쉬핏",
+      "album": "ANTIHERO",
+      "yt_title": "OK OK OK (feat. 지코 (ZICO))",
+      "yt_artist": "식케이 (Sik-K) Lil Moshpit",
+      "yt_album": "ANTIHERO",
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/be/83/21/be832168-d1dc-ac85-d20b-74ce7cc30cad/FrontCoverImage_1.jpg/100x100bb.jpg",
+      "apple_url": "",
+      "melon_url": "https://www.melon.com/song/detail.htm?songId=604249845",
       "spotify_url": ""
     },
-    "z1Ci3DSPs0s": {
-      "video_id": "z1Ci3DSPs0s",
-      "title": "Vancouver",
-      "artist": "BIG Naughty (서동현)",
-      "album": "Lovey Dovey",
-      "yt_title": "Vancouver",
-      "yt_artist": "BIG Naughty",
-      "yt_album": "Lovey Dovey",
-      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/25/12/60/25126097-f534-0393-d6a2-3c168a9ea47e/cover_KM0015226_1.jpg/100x100bb.jpg",
-      "apple_url": "https://music.apple.com/album/1622167330?i=1622167332",
-      "spotify_url": "https://open.spotify.com/track/4p4yxplNCSmt9xfaAMpcd5",
-      "melon_url": "https://www.melon.com/song/detail.htm?songId=35018129"
+    "8QFM8Ews68c": {
+      "video_id": "8QFM8Ews68c",
+      "title": "Lucky Girl Syndrome",
+      "artist": "아일릿",
+      "album": "SUPER REAL ME - EP",
+      "yt_title": "Lucky Girl Syndrome",
+      "yt_artist": "ILLIT",
+      "yt_album": "SUPER REAL ME",
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music122/v4/3e/49/1e/3e491e43-4961-21ab-2abe-37fb1c0feb40/196922879227_Cover.jpg/100x100bb.jpg",
+      "apple_url": "https://music.apple.com/album/1734500886?i=1734501146",
+      "melon_url": "",
+      "spotify_url": ""
     },
     "sjtyqmA-pH4": {
       "video_id": "sjtyqmA-pH4",
@@ -1245,19 +1271,6 @@
       "spotify_url": "https://open.spotify.com/track/2O9bMJticxbQ8FH3NiQ7Xh",
       "apple_url": ""
     },
-    "jCKcEoZrlJQ": {
-      "video_id": "jCKcEoZrlJQ",
-      "title": "그대 작은 나의 세상이 되어",
-      "artist": "카더가든",
-      "album": "부재",
-      "yt_title": "My whole world",
-      "yt_artist": "Car, the garden",
-      "yt_album": "Absence",
-      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music123/v4/a1/f1/d9/a1f1d9ed-4367-b40e-42ac-27992280a208/Car_the_garden.jpg/100x100bb.jpg",
-      "apple_url": "https://music.apple.com/album/1661608701?i=1661608702",
-      "melon_url": "https://www.melon.com/song/detail.htm?songId=33241003",
-      "spotify_url": "https://open.spotify.com/track/55pCe0UgAeaeWKKSQqdiWh"
-    },
     "Vt-iCfowxfI": {
       "video_id": "Vt-iCfowxfI",
       "title": "유령열차 (feat. Hatsune Miku & Kasane Teto)",
@@ -1271,16 +1284,16 @@
       "melon_url": "",
       "spotify_url": ""
     },
-    "tkzYyEp4zB4": {
-      "video_id": "tkzYyEp4zB4",
-      "title": "Next Level",
-      "artist": "aespa",
-      "album": "Next Level - Single",
-      "yt_title": "Next Level",
-      "yt_artist": "aespa",
-      "yt_album": "Next Level",
-      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/60/8d/ac/608dacc2-d6d6-462d-26f0-d693e4364751/artwork.jpg/100x100bb.jpg",
-      "apple_url": "https://music.apple.com/album/1567326687?i=1567326688",
+    "RwrZPCKLs2E": {
+      "video_id": "RwrZPCKLs2E",
+      "title": "빌려온 고양이 (Do the Dance)",
+      "artist": "아일릿",
+      "album": "bomb - EP",
+      "yt_title": "Billyeoon Goyangi (Do the Dance)",
+      "yt_artist": "ILLIT",
+      "yt_album": "bomb",
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/e4/bc/4d/e4bc4da3-0013-9949-8e54-0eede523f9d4/198704525001_Cover.jpg/100x100bb.jpg",
+      "apple_url": "https://music.apple.com/album/1817427556?i=1817427565",
       "melon_url": "",
       "spotify_url": ""
     },
@@ -1297,19 +1310,6 @@
       "apple_url": "",
       "spotify_url": ""
     },
-    "RwrZPCKLs2E": {
-      "video_id": "RwrZPCKLs2E",
-      "title": "빌려온 고양이 (Do the Dance)",
-      "artist": "아일릿",
-      "album": "bomb - EP",
-      "yt_title": "Billyeoon Goyangi (Do the Dance)",
-      "yt_artist": "ILLIT",
-      "yt_album": "bomb",
-      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/e4/bc/4d/e4bc4da3-0013-9949-8e54-0eede523f9d4/198704525001_Cover.jpg/100x100bb.jpg",
-      "apple_url": "https://music.apple.com/album/1817427556?i=1817427565",
-      "melon_url": "",
-      "spotify_url": ""
-    },
     "qWqKrwpw2kY": {
       "video_id": "qWqKrwpw2kY",
       "title": "Must Have Love",
@@ -1322,6 +1322,19 @@
       "melon_url": "https://www.melon.com/song/detail.htm?songId=1489805",
       "apple_url": "",
       "spotify_url": ""
+    },
+    "z1Ci3DSPs0s": {
+      "video_id": "z1Ci3DSPs0s",
+      "title": "Vancouver",
+      "artist": "BIG Naughty (서동현)",
+      "album": "Lovey Dovey",
+      "yt_title": "Vancouver",
+      "yt_artist": "BIG Naughty",
+      "yt_album": "Lovey Dovey",
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/25/12/60/25126097-f534-0393-d6a2-3c168a9ea47e/cover_KM0015226_1.jpg/100x100bb.jpg",
+      "apple_url": "https://music.apple.com/album/1622167330?i=1622167332",
+      "spotify_url": "https://open.spotify.com/track/4p4yxplNCSmt9xfaAMpcd5",
+      "melon_url": "https://www.melon.com/song/detail.htm?songId=35018129"
     },
     "cZL7mpzVpgI": {
       "video_id": "cZL7mpzVpgI",
@@ -1349,6 +1362,19 @@
       "melon_url": "",
       "spotify_url": ""
     },
+    "jCKcEoZrlJQ": {
+      "video_id": "jCKcEoZrlJQ",
+      "title": "그대 작은 나의 세상이 되어",
+      "artist": "카더가든",
+      "album": "부재",
+      "yt_title": "My whole world",
+      "yt_artist": "Car, the garden",
+      "yt_album": "Absence",
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music123/v4/a1/f1/d9/a1f1d9ed-4367-b40e-42ac-27992280a208/Car_the_garden.jpg/100x100bb.jpg",
+      "apple_url": "https://music.apple.com/album/1661608701?i=1661608702",
+      "melon_url": "https://www.melon.com/song/detail.htm?songId=33241003",
+      "spotify_url": "https://open.spotify.com/track/55pCe0UgAeaeWKKSQqdiWh"
+    },
     "ZcHRydIz0eM": {
       "video_id": "ZcHRydIz0eM",
       "title": "내게 사랑이 뭐냐고 물어본다면",
@@ -1360,19 +1386,6 @@
       "artwork_url": "https://kkoimg.melon.co.kr/cm2/album/images/116/16/312/11616312_20241015135802_500.jpg?7fe2a8e6ea840ef150980dbb829a0bbd/melon/resize/96/quality/80/optimize",
       "melon_url": "https://www.melon.com/song/detail.htm?songId=38104031",
       "apple_url": "",
-      "spotify_url": ""
-    },
-    "TQLVa3iVtTw": {
-      "video_id": "TQLVa3iVtTw",
-      "title": "OK OK OK (feat. ZICO)",
-      "artist": "식케이 & 릴 모쉬핏",
-      "album": "ANTIHERO",
-      "yt_title": "OK OK OK (feat. 지코 (ZICO))",
-      "yt_artist": "식케이 (Sik-K) Lil Moshpit",
-      "yt_album": "ANTIHERO",
-      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/be/83/21/be832168-d1dc-ac85-d20b-74ce7cc30cad/FrontCoverImage_1.jpg/100x100bb.jpg",
-      "apple_url": "",
-      "melon_url": "https://www.melon.com/song/detail.htm?songId=604249845",
       "spotify_url": ""
     },
     "rhpcH2IwNYg": {
@@ -1427,19 +1440,6 @@
       "apple_url": "",
       "spotify_url": ""
     },
-    "8QFM8Ews68c": {
-      "video_id": "8QFM8Ews68c",
-      "title": "Lucky Girl Syndrome",
-      "artist": "아일릿",
-      "album": "SUPER REAL ME - EP",
-      "yt_title": "Lucky Girl Syndrome",
-      "yt_artist": "ILLIT",
-      "yt_album": "SUPER REAL ME",
-      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music122/v4/3e/49/1e/3e491e43-4961-21ab-2abe-37fb1c0feb40/196922879227_Cover.jpg/100x100bb.jpg",
-      "apple_url": "https://music.apple.com/album/1734500886?i=1734501146",
-      "melon_url": "",
-      "spotify_url": ""
-    },
     "JQyJD9o2WQE": {
       "video_id": "JQyJD9o2WQE",
       "title": "흰눈",
@@ -1464,6 +1464,19 @@
       "artwork_url": "https://kkoimg.melon.co.kr/cm2/album/images/113/82/496/11382496_20231211180054_500.jpg?01af96989937f238bce45b0e4f00b68f/melon/resize/96/quality/80/optimize",
       "melon_url": "https://www.melon.com/song/detail.htm?songId=37051616",
       "apple_url": "",
+      "spotify_url": ""
+    },
+    "AzS4LokpHmg": {
+      "video_id": "AzS4LokpHmg",
+      "title": "사계",
+      "artist": "양홍원",
+      "album": "오보에",
+      "yt_title": "4 Seasons(1.12) (사계)",
+      "yt_artist": "YANGHONGWON",
+      "yt_album": "3 STEPS FORWARD, 2 STEPS BACK (오보에)",
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/1d/91/d0/1d91d04e-e509-2d85-72f7-dcffe5359d13/cover-_0601.jpg/100x100bb.jpg",
+      "apple_url": "https://music.apple.com/album/1573192793?i=1573192803",
+      "melon_url": "https://www.melon.com/song/detail.htm?songId=33596736",
       "spotify_url": ""
     },
     "tE_STpBGVcE": {
@@ -1518,17 +1531,17 @@
       "melon_url": "",
       "spotify_url": ""
     },
-    "AzS4LokpHmg": {
-      "video_id": "AzS4LokpHmg",
-      "title": "사계",
-      "artist": "양홍원",
-      "album": "오보에",
-      "yt_title": "4 Seasons(1.12) (사계)",
-      "yt_artist": "YANGHONGWON",
-      "yt_album": "3 STEPS FORWARD, 2 STEPS BACK (오보에)",
-      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/1d/91/d0/1d91d04e-e509-2d85-72f7-dcffe5359d13/cover-_0601.jpg/100x100bb.jpg",
-      "apple_url": "https://music.apple.com/album/1573192793?i=1573192803",
-      "melon_url": "https://www.melon.com/song/detail.htm?songId=33596736",
+    "jP-tAOgye2c": {
+      "video_id": "jP-tAOgye2c",
+      "title": "비 오는 새벽 소리",
+      "artist": "민희",
+      "album": "천천히 강렬하게 (Soundtrack from Netflix Series) - Single",
+      "yt_title": "Sound of a Rainy Dawn",
+      "yt_artist": "MINHUI",
+      "yt_album": "Tantara (Soundtrack from Netflix Series)",
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/56/db/60/56db60f9-07ba-c400-79e1-e501d43561c1/8800388629938_cover.jpg/100x100bb.jpg",
+      "melon_url": "https://www.melon.com/song/detail.htm?songId=604409157",
+      "apple_url": "",
       "spotify_url": ""
     },
     "ShP6KqZVQtM": {
@@ -1544,18 +1557,18 @@
       "melon_url": "",
       "spotify_url": ""
     },
-    "-JInUb_G6Jc": {
-      "video_id": "-JInUb_G6Jc",
-      "title": "CRASH",
-      "artist": "ALLDAY PROJECT",
-      "album": "CRASH",
-      "yt_title": "CRASH",
-      "yt_artist": "ALLDAY PROJECT",
-      "yt_album": "CRASH",
-      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/d9/2d/00/d92d00ef-252d-2c80-546f-fabe48bc051d/8800388635953.jpg/100x100bb.jpg",
-      "melon_url": "https://www.melon.com/song/detail.htm?songId=603175883",
-      "spotify_url": "https://open.spotify.com/track/1pU7ywmV4nJsgJcnuPMLyw",
-      "apple_url": ""
+    "SsUU0-rysY4": {
+      "video_id": "SsUU0-rysY4",
+      "title": "Drip",
+      "artist": "ATEEZ (에이티즈)",
+      "album": "Drip",
+      "yt_title": "Drip",
+      "yt_artist": "ATEEZ",
+      "yt_album": "Drip",
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/c3/c5/84/c3c5844d-602e-e7b7-1efa-2b6bdddc9141/196874851814.jpg/100x100bb.jpg",
+      "spotify_url": "https://open.spotify.com/track/5JaMKAodzzLdFM2ARRTXb9",
+      "apple_url": "",
+      "melon_url": "https://www.melon.com/song/detail.htm?songId=603445702"
     },
     "nNgPxwyPDe0": {
       "video_id": "nNgPxwyPDe0",
@@ -1583,6 +1596,32 @@
       "melon_url": "",
       "spotify_url": ""
     },
+    "-JInUb_G6Jc": {
+      "video_id": "-JInUb_G6Jc",
+      "title": "CRASH",
+      "artist": "ALLDAY PROJECT",
+      "album": "CRASH",
+      "yt_title": "CRASH",
+      "yt_artist": "ALLDAY PROJECT",
+      "yt_album": "CRASH",
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/d9/2d/00/d92d00ef-252d-2c80-546f-fabe48bc051d/8800388635953.jpg/100x100bb.jpg",
+      "melon_url": "https://www.melon.com/song/detail.htm?songId=603175883",
+      "spotify_url": "https://open.spotify.com/track/1pU7ywmV4nJsgJcnuPMLyw",
+      "apple_url": ""
+    },
+    "D3tUvbqOAAY": {
+      "video_id": "D3tUvbqOAAY",
+      "title": "STYLE",
+      "artist": "Hearts2Hearts",
+      "album": "STYLE - Single",
+      "yt_title": "STYLE",
+      "yt_artist": "Hearts2Hearts",
+      "yt_album": "STYLE",
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/05/f3/0b/05f30b30-22fb-3c21-c497-8fd8829f2004/888735952135.png/100x100bb.jpg",
+      "apple_url": "https://music.apple.com/album/1819694545?i=1819694546",
+      "melon_url": "https://www.melon.com/song/detail.htm?songId=39161085",
+      "spotify_url": "https://open.spotify.com/track/5EoV2HmAlkqN1XvsIjOBZZ"
+    },
     "bLahVNBGdLQ": {
       "video_id": "bLahVNBGdLQ",
       "title": "멸종위기사랑",
@@ -1608,19 +1647,6 @@
       "apple_url": "",
       "melon_url": "",
       "spotify_url": ""
-    },
-    "SsUU0-rysY4": {
-      "video_id": "SsUU0-rysY4",
-      "title": "Drip",
-      "artist": "ATEEZ (에이티즈)",
-      "album": "Drip",
-      "yt_title": "Drip",
-      "yt_artist": "ATEEZ",
-      "yt_album": "Drip",
-      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/c3/c5/84/c3c5844d-602e-e7b7-1efa-2b6bdddc9141/196874851814.jpg/100x100bb.jpg",
-      "spotify_url": "https://open.spotify.com/track/5JaMKAodzzLdFM2ARRTXb9",
-      "apple_url": "",
-      "melon_url": "https://www.melon.com/song/detail.htm?songId=603445702"
     },
     "r7Rn4ryE_w8": {
       "video_id": "r7Rn4ryE_w8",
@@ -1660,19 +1686,6 @@
       "melon_url": "https://www.melon.com/song/detail.htm?songId=38429074",
       "apple_url": "",
       "spotify_url": ""
-    },
-    "D3tUvbqOAAY": {
-      "video_id": "D3tUvbqOAAY",
-      "title": "STYLE",
-      "artist": "Hearts2Hearts",
-      "album": "STYLE - Single",
-      "yt_title": "STYLE",
-      "yt_artist": "Hearts2Hearts",
-      "yt_album": "STYLE",
-      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/05/f3/0b/05f30b30-22fb-3c21-c497-8fd8829f2004/888735952135.png/100x100bb.jpg",
-      "apple_url": "https://music.apple.com/album/1819694545?i=1819694546",
-      "melon_url": "https://www.melon.com/song/detail.htm?songId=39161085",
-      "spotify_url": "https://open.spotify.com/track/5EoV2HmAlkqN1XvsIjOBZZ"
     },
     "9PNNjwmKIVI": {
       "video_id": "9PNNjwmKIVI",
@@ -1752,19 +1765,6 @@
       "apple_url": "",
       "spotify_url": ""
     },
-    "7CUz7Ec7cWc": {
-      "video_id": "7CUz7Ec7cWc",
-      "title": "hate that i made you love me",
-      "artist": "Ariana Grande",
-      "album": "petal",
-      "yt_title": "hate that i made you love me",
-      "yt_artist": "Ariana Grande",
-      "yt_album": "hate that i made you love me",
-      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/7e/e6/82/7ee682bd-1b17-6adc-be63-b5af1bdff369/26UMGIM51126.rgb.jpg/100x100bb.jpg",
-      "apple_url": "",
-      "melon_url": "",
-      "spotify_url": "https://open.spotify.com/track/20jbSiX29FDX4oQxBXyUEi"
-    },
     "mGXM3LKrUQk": {
       "video_id": "mGXM3LKrUQk",
       "title": "FANFARE!",
@@ -1790,6 +1790,19 @@
       "apple_url": "",
       "melon_url": "https://www.melon.com/song/detail.htm?songId=4322520",
       "spotify_url": ""
+    },
+    "7CUz7Ec7cWc": {
+      "video_id": "7CUz7Ec7cWc",
+      "title": "hate that i made you love me",
+      "artist": "Ariana Grande",
+      "album": "petal",
+      "yt_title": "hate that i made you love me",
+      "yt_artist": "Ariana Grande",
+      "yt_album": "hate that i made you love me",
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/7e/e6/82/7ee682bd-1b17-6adc-be63-b5af1bdff369/26UMGIM51126.rgb.jpg/100x100bb.jpg",
+      "apple_url": "",
+      "melon_url": "",
+      "spotify_url": "https://open.spotify.com/track/20jbSiX29FDX4oQxBXyUEi"
     },
     "BYyVDi8BpZw": {
       "video_id": "BYyVDi8BpZw",
@@ -1830,17 +1843,17 @@
       "melon_url": "",
       "spotify_url": ""
     },
-    "jP-tAOgye2c": {
-      "video_id": "jP-tAOgye2c",
-      "title": "비 오는 새벽 소리",
-      "artist": "민희",
-      "album": "천천히 강렬하게 (Soundtrack from Netflix Series) - Single",
-      "yt_title": "Sound of a Rainy Dawn",
-      "yt_artist": "MINHUI",
-      "yt_album": "Tantara (Soundtrack from Netflix Series)",
-      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/56/db/60/56db60f9-07ba-c400-79e1-e501d43561c1/8800388629938_cover.jpg/100x100bb.jpg",
-      "melon_url": "https://www.melon.com/song/detail.htm?songId=604409157",
+    "driAdurvDXY": {
+      "video_id": "driAdurvDXY",
+      "title": "팅팅",
+      "artist": "UNCHILD",
+      "album": "TiNG TiNG - Single",
+      "yt_title": "TiNG TiNG",
+      "yt_artist": "UNCHILD",
+      "yt_album": "TiNG TiNG",
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/fe/5f/9a/fe5f9a07-e361-8e6d-b8a4-f06453e4693e/FrontCoverImage_1.jpg/100x100bb.jpg",
       "apple_url": "",
+      "melon_url": "",
       "spotify_url": ""
     },
     "29lj9jFfJvY": {
@@ -1867,19 +1880,6 @@
       "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/29/ec/e8/29ece87b-ca51-50eb-30a5-6b3efdeb8767/00602577303920.rgb.jpg/100x100bb.jpg",
       "apple_url": "",
       "melon_url": "",
-      "spotify_url": ""
-    },
-    "Yc4gp6oeN7k": {
-      "video_id": "Yc4gp6oeN7k",
-      "title": "Skrr (feat. 지젤 of aespa)",
-      "artist": "김하온 (HAON)",
-      "album": "Skrr (feat. 지젤 of aespa)",
-      "yt_title": "Skrr (feat. GISELLE)",
-      "yt_artist": "HAON",
-      "yt_album": "Skrr",
-      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/b9/ca/44/b9ca4462-4197-6ece-c43f-a9a229203e69/5034644289472.jpg/100x100bb.jpg",
-      "apple_url": "https://music.apple.com/album/1780254494?i=1780254692",
-      "melon_url": "https://www.melon.com/song/detail.htm?songId=38229421",
       "spotify_url": ""
     },
     "-4MV7jYc0Io": {
@@ -1960,6 +1960,19 @@
       "melon_url": "",
       "spotify_url": "https://open.spotify.com/track/1j5Z0YcfGBoKoydGscerHk"
     },
+    "seFr4qWykgY": {
+      "video_id": "seFr4qWykgY",
+      "title": "너랑 나",
+      "artist": "아이유",
+      "album": "Last Fantasy",
+      "yt_title": "YOU&I (너랑 나)",
+      "yt_artist": "IU",
+      "yt_album": "Last Fantasy",
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music/61/42/2c/mzi.mezumbpd.jpg/100x100bb.jpg",
+      "apple_url": "",
+      "melon_url": "",
+      "spotify_url": ""
+    },
     "nD1p_H3qo_A": {
       "video_id": "nD1p_H3qo_A",
       "title": "희재",
@@ -1999,18 +2012,18 @@
       "melon_url": "",
       "spotify_url": ""
     },
-    "h-zuG75Ds-w": {
-      "video_id": "h-zuG75Ds-w",
-      "title": "Nicole Kidman",
-      "artist": "ADÉLA",
-      "album": "PRIMA",
-      "yt_title": "Nicole Kidman",
-      "yt_artist": "ADÉLA",
-      "yt_album": "PRIMA",
-      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/5d/77/7b/5d777b87-e796-0b3e-cef6-d37d993dd8fe/26UMGIM82371.rgb.jpg/100x100bb.jpg",
-      "apple_url": "",
+    "dTVCk33AQEs": {
+      "video_id": "dTVCk33AQEs",
+      "title": "The Chase",
+      "artist": "Hearts2Hearts",
+      "album": "The Chase - Single",
+      "yt_title": "The Chase",
+      "yt_artist": "Hearts2Hearts",
+      "yt_album": "The Chase",
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/2b/0e/e8/2b0ee80e-eae3-aff6-9ca7-01cf7a830c78/888735951398.png/100x100bb.jpg",
+      "apple_url": "https://music.apple.com/album/1796402197?i=1796402200",
       "melon_url": "",
-      "spotify_url": "https://open.spotify.com/track/70cHKK8bHAfJrOGVnfRG9J"
+      "spotify_url": ""
     },
     "m8fkHYTAFSw": {
       "video_id": "m8fkHYTAFSw",
@@ -2025,17 +2038,30 @@
       "melon_url": "",
       "spotify_url": ""
     },
-    "driAdurvDXY": {
-      "video_id": "driAdurvDXY",
-      "title": "팅팅",
-      "artist": "UNCHILD",
-      "album": "TiNG TiNG - Single",
-      "yt_title": "TiNG TiNG",
-      "yt_artist": "UNCHILD",
-      "yt_album": "TiNG TiNG",
-      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/fe/5f/9a/fe5f9a07-e361-8e6d-b8a4-f06453e4693e/FrontCoverImage_1.jpg/100x100bb.jpg",
+    "h-zuG75Ds-w": {
+      "video_id": "h-zuG75Ds-w",
+      "title": "Nicole Kidman",
+      "artist": "ADÉLA",
+      "album": "PRIMA",
+      "yt_title": "Nicole Kidman",
+      "yt_artist": "ADÉLA",
+      "yt_album": "PRIMA",
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/5d/77/7b/5d777b87-e796-0b3e-cef6-d37d993dd8fe/26UMGIM82371.rgb.jpg/100x100bb.jpg",
       "apple_url": "",
       "melon_url": "",
+      "spotify_url": "https://open.spotify.com/track/70cHKK8bHAfJrOGVnfRG9J"
+    },
+    "fwNJdxUghcc": {
+      "video_id": "fwNJdxUghcc",
+      "title": "사랑은 봄비처럼...이별은 겨울비처럼...",
+      "artist": "임현정",
+      "album": "All That Love",
+      "yt_title": "사랑은 봄비처럼...이별은 겨울비처럼",
+      "yt_artist": "임현정 (Lim Hyun Jung)",
+      "yt_album": "A Year Out...In The Island",
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music/00/2f/94/mzi.crijpvtm.jpg/100x100bb.jpg",
+      "apple_url": "https://music.apple.com/album/345400869?i=345400888",
+      "melon_url": "https://www.melon.com/song/detail.htm?songId=1121123",
       "spotify_url": ""
     },
     "R7cHKQ2rw7w": {
@@ -2051,18 +2077,18 @@
       "melon_url": "",
       "spotify_url": ""
     },
-    "seFr4qWykgY": {
-      "video_id": "seFr4qWykgY",
-      "title": "너랑 나",
-      "artist": "아이유",
-      "album": "Last Fantasy",
-      "yt_title": "YOU&I (너랑 나)",
-      "yt_artist": "IU",
-      "yt_album": "Last Fantasy",
-      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music/61/42/2c/mzi.mezumbpd.jpg/100x100bb.jpg",
+    "YJhEsDa2o8w": {
+      "video_id": "YJhEsDa2o8w",
+      "title": "Bloody Paradise",
+      "artist": "엔하이픈 (ENHYPEN)",
+      "album": "THE SIN : BLISS",
+      "yt_title": "Bloody Paradise",
+      "yt_artist": "ENHYPEN",
+      "yt_album": "THE SIN : BLISS",
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/9e/f2/dc/9ef2dc16-eefd-7cad-3d74-adbd0e394991/823375232841_Cover.jpg/100x100bb.jpg",
+      "melon_url": "https://www.melon.com/song/detail.htm?songId=602858445",
       "apple_url": "",
-      "melon_url": "",
-      "spotify_url": ""
+      "spotify_url": "https://open.spotify.com/track/0r2JVOjI7H1jhXzXBOorKu"
     },
     "0RF5pEkt0KQ": {
       "video_id": "0RF5pEkt0KQ",
@@ -2075,19 +2101,6 @@
       "artwork_url": "https://i.ytimg.com/vi/NFFgRRLInD4/hqdefault.jpg",
       "apple_url": "",
       "melon_url": "",
-      "spotify_url": ""
-    },
-    "fwNJdxUghcc": {
-      "video_id": "fwNJdxUghcc",
-      "title": "사랑은 봄비처럼...이별은 겨울비처럼...",
-      "artist": "임현정",
-      "album": "All That Love",
-      "yt_title": "사랑은 봄비처럼...이별은 겨울비처럼",
-      "yt_artist": "임현정 (Lim Hyun Jung)",
-      "yt_album": "A Year Out...In The Island",
-      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music/00/2f/94/mzi.crijpvtm.jpg/100x100bb.jpg",
-      "apple_url": "https://music.apple.com/album/345400869?i=345400888",
-      "melon_url": "https://www.melon.com/song/detail.htm?songId=1121123",
       "spotify_url": ""
     },
     "bCDiytEKOPs": {
@@ -2103,17 +2116,17 @@
       "melon_url": "",
       "spotify_url": ""
     },
-    "MLrx0P8p_s8": {
-      "video_id": "MLrx0P8p_s8",
-      "title": "Last Christmas (Single Version)",
-      "artist": "Wham!",
-      "album": "Last Christmas - Single",
-      "yt_title": "Last Christmas (Single Version)",
-      "yt_artist": "Wham!",
-      "yt_album": "All-Star Christmas",
-      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/eb/4a/f9/eb4af984-fc68-56ab-7b89-1d070c04e1dd/5099765318524.jpg/100x100bb.jpg",
-      "apple_url": "",
-      "melon_url": "",
+    "Yc4gp6oeN7k": {
+      "video_id": "Yc4gp6oeN7k",
+      "title": "Skrr (feat. 지젤 of aespa)",
+      "artist": "김하온 (HAON)",
+      "album": "Skrr (feat. 지젤 of aespa)",
+      "yt_title": "Skrr (feat. GISELLE)",
+      "yt_artist": "HAON",
+      "yt_album": "Skrr",
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/b9/ca/44/b9ca4462-4197-6ece-c43f-a9a229203e69/5034644289472.jpg/100x100bb.jpg",
+      "apple_url": "https://music.apple.com/album/1780254494?i=1780254692",
+      "melon_url": "https://www.melon.com/song/detail.htm?songId=38229421",
       "spotify_url": ""
     },
     "-ov83ClxtSI": {
@@ -2139,19 +2152,6 @@
       "yt_album": "Human",
       "artwork_url": "",
       "apple_url": "",
-      "melon_url": "",
-      "spotify_url": ""
-    },
-    "dTVCk33AQEs": {
-      "video_id": "dTVCk33AQEs",
-      "title": "The Chase",
-      "artist": "Hearts2Hearts",
-      "album": "The Chase - Single",
-      "yt_title": "The Chase",
-      "yt_artist": "Hearts2Hearts",
-      "yt_album": "The Chase",
-      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/2b/0e/e8/2b0ee80e-eae3-aff6-9ca7-01cf7a830c78/888735951398.png/100x100bb.jpg",
-      "apple_url": "https://music.apple.com/album/1796402197?i=1796402200",
       "melon_url": "",
       "spotify_url": ""
     },
@@ -2181,6 +2181,19 @@
       "melon_url": "",
       "spotify_url": ""
     },
+    "tiFpz-FxSJg": {
+      "video_id": "tiFpz-FxSJg",
+      "title": "Bye Bye My Blue",
+      "artist": "백예린",
+      "album": "Bye Bye My Blue - Single",
+      "yt_title": "Bye bye my blue",
+      "yt_artist": "Yerin Baek",
+      "yt_album": "Bye bye my blue",
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/22/8b/0e/228b0e06-d60c-2ec0-71d4-4078eb04f0c5/738676856453_Cover.jpg/100x100bb.jpg",
+      "apple_url": "https://music.apple.com/album/1125890995?i=1125891115",
+      "melon_url": "",
+      "spotify_url": ""
+    },
     "kjNGAVT_ySg": {
       "video_id": "kjNGAVT_ySg",
       "title": "DAY BY DAY",
@@ -2207,16 +2220,16 @@
       "melon_url": "",
       "spotify_url": ""
     },
-    "tiFpz-FxSJg": {
-      "video_id": "tiFpz-FxSJg",
-      "title": "Bye Bye My Blue",
-      "artist": "백예린",
-      "album": "Bye Bye My Blue - Single",
-      "yt_title": "Bye bye my blue",
-      "yt_artist": "Yerin Baek",
-      "yt_album": "Bye bye my blue",
-      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/22/8b/0e/228b0e06-d60c-2ec0-71d4-4078eb04f0c5/738676856453_Cover.jpg/100x100bb.jpg",
-      "apple_url": "https://music.apple.com/album/1125890995?i=1125891115",
+    "B5cvbwOmfY0": {
+      "video_id": "B5cvbwOmfY0",
+      "title": "혜야",
+      "artist": "검정치마",
+      "album": "TEAM BABY",
+      "yt_title": "Heya",
+      "yt_artist": "The Black Skirts",
+      "yt_album": "TEAM BABY",
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/be/ce/5c/bece5cff-2caf-6d8a-9c21-3035537d2a4d/Album_cover_1400X1400.jpg/100x100bb.jpg",
+      "apple_url": "",
       "melon_url": "",
       "spotify_url": ""
     },
@@ -2246,18 +2259,18 @@
       "melon_url": "",
       "spotify_url": ""
     },
-    "YJhEsDa2o8w": {
-      "video_id": "YJhEsDa2o8w",
-      "title": "Bloody Paradise",
-      "artist": "엔하이픈 (ENHYPEN)",
-      "album": "THE SIN : BLISS",
-      "yt_title": "Bloody Paradise",
-      "yt_artist": "ENHYPEN",
-      "yt_album": "THE SIN : BLISS",
-      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/9e/f2/dc/9ef2dc16-eefd-7cad-3d74-adbd0e394991/823375232841_Cover.jpg/100x100bb.jpg",
-      "melon_url": "https://www.melon.com/song/detail.htm?songId=602858445",
-      "apple_url": "",
-      "spotify_url": "https://open.spotify.com/track/0r2JVOjI7H1jhXzXBOorKu"
+    "V6TEcoNUmc8": {
+      "video_id": "V6TEcoNUmc8",
+      "title": "Ditto",
+      "artist": "뉴진스",
+      "album": "Ditto - Single",
+      "yt_title": "Ditto",
+      "yt_artist": "NewJeans",
+      "yt_album": "NewJeans 'OMG'",
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music112/v4/f6/29/42/f629426e-92fe-535c-cbe4-76e70850819b/196922287107_Cover.jpg/100x100bb.jpg",
+      "apple_url": "https://music.apple.com/album/1657231957?i=1657231962",
+      "melon_url": "https://www.melon.com/song/detail.htm?songId=35945927",
+      "spotify_url": ""
     },
     "D9IVOL9felk": {
       "video_id": "D9IVOL9felk",
@@ -2298,15 +2311,15 @@
       "melon_url": "",
       "spotify_url": ""
     },
-    "c0nu2cBYR8o": {
-      "video_id": "c0nu2cBYR8o",
-      "title": "넘버파이브 (feat. BIG 9ULPO, Leellamarz)",
-      "artist": "양홍원 & Panda Gomm",
-      "album": "11:12 - Single",
-      "yt_title": "Number Five (feat. BIG 9ULPO & Leellamarz)",
-      "yt_artist": "YANGHONGWON, Panda Gomm",
-      "yt_album": "11:12",
-      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/1e/6d/22/1e6d22b0-7ba7-5f0e-2a6f-04408dca9ae5/8800388610257_cover.jpg/100x100bb.jpg",
+    "z9q1iOAcSO0": {
+      "video_id": "z9q1iOAcSO0",
+      "title": "두 사람",
+      "artist": "성시경",
+      "album": "다시 꿈꾸고 싶다",
+      "yt_title": "두 사람",
+      "yt_artist": "Sung Si Kyung",
+      "yt_album": "4집 - 다시 꿈꾸고 싶다",
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/08/90/43/08904391-d938-2cbc-086b-25eb60b32775/8809784722922.jpg/100x100bb.jpg",
       "apple_url": "",
       "melon_url": "",
       "spotify_url": ""
@@ -2324,16 +2337,16 @@
       "melon_url": "",
       "spotify_url": ""
     },
-    "B5cvbwOmfY0": {
-      "video_id": "B5cvbwOmfY0",
-      "title": "혜야",
-      "artist": "검정치마",
-      "album": "TEAM BABY",
-      "yt_title": "Heya",
-      "yt_artist": "The Black Skirts",
-      "yt_album": "TEAM BABY",
-      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/be/ce/5c/bece5cff-2caf-6d8a-9c21-3035537d2a4d/Album_cover_1400X1400.jpg/100x100bb.jpg",
-      "apple_url": "",
+    "2Kff0U8w-aU": {
+      "video_id": "2Kff0U8w-aU",
+      "title": "OMG",
+      "artist": "뉴진스",
+      "album": "NewJeans 'OMG' - Single",
+      "yt_title": "OMG",
+      "yt_artist": "NewJeans",
+      "yt_album": "NewJeans 'OMG'",
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music113/v4/48/96/08/4896085e-b550-cb0a-3e5b-1f203521cb82/196922265464_Cover.jpg/100x100bb.jpg",
+      "apple_url": "https://music.apple.com/album/1659513441?i=1659513445",
       "melon_url": "",
       "spotify_url": ""
     },
@@ -2350,6 +2363,19 @@
       "melon_url": "",
       "spotify_url": ""
     },
+    "iUNLe0iD9P8": {
+      "video_id": "iUNLe0iD9P8",
+      "title": "ICONIC HEART (Korean Version)",
+      "artist": "Hearts2Hearts",
+      "album": "ICONIC HEART (Korean Version) - Single",
+      "yt_title": "ICONIC HEART (Korean Version)",
+      "yt_artist": "Hearts2Hearts",
+      "yt_album": "ICONIC HEART (Korean Version)",
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/9c/b4/80/9cb480c6-67b9-07b1-f76d-ca3714ad416a/888735956829.png/100x100bb.jpg",
+      "apple_url": "",
+      "melon_url": "",
+      "spotify_url": ""
+    },
     "pdM2259BnW8": {
       "video_id": "pdM2259BnW8",
       "title": "인연",
@@ -2361,19 +2387,6 @@
       "artwork_url": "",
       "apple_url": "",
       "melon_url": "",
-      "spotify_url": ""
-    },
-    "V6TEcoNUmc8": {
-      "video_id": "V6TEcoNUmc8",
-      "title": "Ditto",
-      "artist": "뉴진스",
-      "album": "Ditto - Single",
-      "yt_title": "Ditto",
-      "yt_artist": "NewJeans",
-      "yt_album": "NewJeans 'OMG'",
-      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music112/v4/f6/29/42/f629426e-92fe-535c-cbe4-76e70850819b/196922287107_Cover.jpg/100x100bb.jpg",
-      "apple_url": "https://music.apple.com/album/1657231957?i=1657231962",
-      "melon_url": "https://www.melon.com/song/detail.htm?songId=35945927",
       "spotify_url": ""
     },
     "7pGQq3Uppe8": {
@@ -2400,19 +2413,6 @@
       "artwork_url": "https://kkoimg.melon.co.kr/cm2/album/images/113/91/902/11391902_20250922111638_500.jpg?YUV444/melon/resize/96",
       "melon_url": "https://www.melon.com/song/detail.htm?songId=37140709",
       "apple_url": "",
-      "spotify_url": ""
-    },
-    "z9q1iOAcSO0": {
-      "video_id": "z9q1iOAcSO0",
-      "title": "두 사람",
-      "artist": "성시경",
-      "album": "다시 꿈꾸고 싶다",
-      "yt_title": "두 사람",
-      "yt_artist": "Sung Si Kyung",
-      "yt_album": "4집 - 다시 꿈꾸고 싶다",
-      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/08/90/43/08904391-d938-2cbc-086b-25eb60b32775/8809784722922.jpg/100x100bb.jpg",
-      "apple_url": "",
-      "melon_url": "",
       "spotify_url": ""
     },
     "A8-ENEqhQjg": {
@@ -2454,19 +2454,6 @@
       "melon_url": "https://www.melon.com/song/detail.htm?songId=3614360",
       "spotify_url": ""
     },
-    "2Kff0U8w-aU": {
-      "video_id": "2Kff0U8w-aU",
-      "title": "OMG",
-      "artist": "뉴진스",
-      "album": "NewJeans 'OMG' - Single",
-      "yt_title": "OMG",
-      "yt_artist": "NewJeans",
-      "yt_album": "NewJeans 'OMG'",
-      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music113/v4/48/96/08/4896085e-b550-cb0a-3e5b-1f203521cb82/196922265464_Cover.jpg/100x100bb.jpg",
-      "apple_url": "https://music.apple.com/album/1659513441?i=1659513445",
-      "melon_url": "",
-      "spotify_url": ""
-    },
     "PBp8c0qCKno": {
       "video_id": "PBp8c0qCKno",
       "title": "청춘만화",
@@ -2506,16 +2493,16 @@
       "melon_url": "",
       "spotify_url": ""
     },
-    "iUNLe0iD9P8": {
-      "video_id": "iUNLe0iD9P8",
-      "title": "ICONIC HEART (Korean Version)",
-      "artist": "Hearts2Hearts",
-      "album": "ICONIC HEART (Korean Version) - Single",
-      "yt_title": "ICONIC HEART (Korean Version)",
-      "yt_artist": "Hearts2Hearts",
-      "yt_album": "ICONIC HEART (Korean Version)",
-      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/9c/b4/80/9cb480c6-67b9-07b1-f76d-ca3714ad416a/888735956829.png/100x100bb.jpg",
-      "apple_url": "",
+    "pzJjpzayczc": {
+      "video_id": "pzJjpzayczc",
+      "title": "U",
+      "artist": "권오선",
+      "album": "OFOSUN - EP",
+      "yt_title": "U",
+      "yt_artist": "OSUN",
+      "yt_album": "OFOSUN",
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music122/v4/84/de/f5/84def565-4060-f369-8351-b12af15c9f15/888272105322_Cover.jpg/100x100bb.jpg",
+      "apple_url": "https://music.apple.com/album/1642888625?i=1642889031",
       "melon_url": "",
       "spotify_url": ""
     },
@@ -2570,6 +2557,32 @@
       "spotify_url": "https://open.spotify.com/track/6F0vhKF4fy9WQi39JPQnCv",
       "apple_url": "",
       "melon_url": "https://www.melon.com/song/detail.htm?songId=603442244"
+    },
+    "MLrx0P8p_s8": {
+      "video_id": "MLrx0P8p_s8",
+      "title": "Last Christmas (Single Version)",
+      "artist": "Wham!",
+      "album": "Last Christmas - Single",
+      "yt_title": "Last Christmas (Single Version)",
+      "yt_artist": "Wham!",
+      "yt_album": "All-Star Christmas",
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/eb/4a/f9/eb4af984-fc68-56ab-7b89-1d070c04e1dd/5099765318524.jpg/100x100bb.jpg",
+      "apple_url": "",
+      "melon_url": "",
+      "spotify_url": ""
+    },
+    "c0nu2cBYR8o": {
+      "video_id": "c0nu2cBYR8o",
+      "title": "넘버파이브 (feat. BIG 9ULPO, Leellamarz)",
+      "artist": "양홍원 & Panda Gomm",
+      "album": "11:12 - Single",
+      "yt_title": "Number Five (feat. BIG 9ULPO & Leellamarz)",
+      "yt_artist": "YANGHONGWON, Panda Gomm",
+      "yt_album": "11:12",
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/1e/6d/22/1e6d22b0-7ba7-5f0e-2a6f-04408dca9ae5/8800388610257_cover.jpg/100x100bb.jpg",
+      "apple_url": "",
+      "melon_url": "",
+      "spotify_url": ""
     },
     "lbLeVCAqd7Y": {
       "video_id": "lbLeVCAqd7Y",
@@ -4438,8 +4451,8 @@
       },
       "JJx_WQXOeK0": {
         "hype_rank": 3,
-        "hype_index": 70.24,
-        "apple_rank": 8,
+        "hype_index": 71.07,
+        "apple_rank": 7,
         "melon_rank": 1,
         "melon_genz_rank": 5,
         "ytmusic_rank": 1
@@ -4452,34 +4465,34 @@
         "melon_genz_rank": 4,
         "ytmusic_rank": 5
       },
-      "rodFpxo7wkE": {
-        "hype_rank": 5,
-        "hype_index": 58.19,
-        "apple_rank": 9,
-        "melon_rank": 5,
-        "melon_genz_rank": 7,
-        "ytmusic_rank": 11
-      },
       "DBOyG7y_FQg": {
-        "hype_rank": 6,
-        "hype_index": 57.94,
-        "apple_rank": 10,
+        "hype_rank": 5,
+        "hype_index": 58.6,
+        "apple_rank": 9,
         "melon_rank": 14,
         "melon_genz_rank": 6,
         "ytmusic_rank": 13
       },
+      "rodFpxo7wkE": {
+        "hype_rank": 6,
+        "hype_index": 57.52,
+        "apple_rank": 10,
+        "melon_rank": 5,
+        "melon_genz_rank": 7,
+        "ytmusic_rank": 11
+      },
       "w0t18LgzTSA": {
         "hype_rank": 7,
-        "hype_index": 56.66,
-        "apple_rank": 5,
+        "hype_index": 55.5,
+        "apple_rank": 6,
         "melon_rank": null,
         "melon_genz_rank": 18,
         "ytmusic_rank": 8
       },
       "InCd0ElKUAQ": {
         "hype_rank": 8,
-        "hype_index": 55.99,
-        "apple_rank": 13,
+        "hype_index": 55.49,
+        "apple_rank": 14,
         "melon_rank": null,
         "melon_genz_rank": 3,
         "ytmusic_rank": 42
@@ -4502,8 +4515,8 @@
       },
       "CgmGJZjLmes": {
         "hype_rank": 11,
-        "hype_index": 48.34,
-        "apple_rank": 6,
+        "hype_index": 49.5,
+        "apple_rank": 5,
         "melon_rank": null,
         "melon_genz_rank": 9,
         "ytmusic_rank": null
@@ -4518,64 +4531,64 @@
       },
       "1uDzUPzS2w8": {
         "hype_rank": 13,
-        "hype_index": 45.92,
-        "apple_rank": 14,
+        "hype_index": 46.42,
+        "apple_rank": 13,
         "melon_rank": 7,
         "melon_genz_rank": 23,
         "ytmusic_rank": 16
       },
       "3F9jlnANW08": {
         "hype_rank": 14,
-        "hype_index": 45.6,
-        "apple_rank": 22,
+        "hype_index": 45.97,
+        "apple_rank": 21,
         "melon_rank": 16,
         "melon_genz_rank": 20,
         "ytmusic_rank": 9
       },
       "nrBsmCzbE0U": {
         "hype_rank": 15,
-        "hype_index": 45.26,
-        "apple_rank": 18,
+        "hype_index": 44.46,
+        "apple_rank": 20,
         "melon_rank": 12,
         "melon_genz_rank": 17,
         "ytmusic_rank": 22
       },
       "v8mCh6TZfEU": {
         "hype_rank": 16,
-        "hype_index": 40.09,
-        "apple_rank": 40,
+        "hype_index": 39.58,
+        "apple_rank": 42,
         "melon_rank": 18,
         "melon_genz_rank": 11,
         "ytmusic_rank": 29
       },
-      "Q8a1Im3LIQo": {
-        "hype_rank": 17,
-        "hype_index": 39.31,
-        "apple_rank": 21,
-        "melon_rank": 33,
-        "melon_genz_rank": 10,
-        "ytmusic_rank": null
-      },
       "bB8rDZPNjyI": {
-        "hype_rank": 18,
-        "hype_index": 39.09,
-        "apple_rank": 28,
+        "hype_rank": 17,
+        "hype_index": 38.78,
+        "apple_rank": 29,
         "melon_rank": 27,
         "melon_genz_rank": 21,
         "ytmusic_rank": 28
       },
       "XDzGoMtSqZA": {
-        "hype_rank": 19,
-        "hype_index": 37.63,
-        "apple_rank": 16,
+        "hype_rank": 18,
+        "hype_index": 38.09,
+        "apple_rank": 15,
         "melon_rank": 26,
         "melon_genz_rank": 54,
         "ytmusic_rank": 12
       },
+      "Q8a1Im3LIQo": {
+        "hype_rank": 19,
+        "hype_index": 37.23,
+        "apple_rank": 27,
+        "melon_rank": 33,
+        "melon_genz_rank": 10,
+        "ytmusic_rank": null
+      },
       "jWYFI10cZfw": {
         "hype_rank": 20,
-        "hype_index": 36.38,
-        "apple_rank": 26,
+        "hype_index": 37.05,
+        "apple_rank": 24,
         "melon_rank": 6,
         "melon_genz_rank": 12,
         "ytmusic_rank": null
@@ -4588,165 +4601,165 @@
         "melon_genz_rank": 15,
         "ytmusic_rank": null
       },
-      "h0b4nw7NDhA": {
+      "za0moRpUMVY": {
         "hype_rank": 22,
-        "hype_index": 34.97,
-        "apple_rank": 45,
-        "melon_rank": 29,
-        "melon_genz_rank": 14,
-        "ytmusic_rank": 46
+        "hype_index": 33.01,
+        "apple_rank": 43,
+        "melon_rank": 17,
+        "melon_genz_rank": 31,
+        "ytmusic_rank": 20
       },
       "-_r_Y5nuHlo": {
         "hype_rank": 23,
-        "hype_index": 33.02,
-        "apple_rank": 15,
+        "hype_index": 32.56,
+        "apple_rank": 16,
         "melon_rank": null,
         "melon_genz_rank": 32,
         "ytmusic_rank": null
       },
       "gjQwwWjxPaQ": {
         "hype_rank": 24,
-        "hype_index": 32.91,
-        "apple_rank": 7,
+        "hype_index": 32.08,
+        "apple_rank": 8,
         "melon_rank": null,
         "melon_genz_rank": 52,
         "ytmusic_rank": null
       },
-      "za0moRpUMVY": {
-        "hype_rank": 25,
-        "hype_index": 32.77,
-        "apple_rank": 44,
-        "melon_rank": 17,
-        "melon_genz_rank": 31,
-        "ytmusic_rank": 20
-      },
-      "ItlRNtYGrBQ": {
-        "hype_rank": 26,
-        "hype_index": 31.38,
-        "apple_rank": 17,
-        "melon_rank": null,
-        "melon_genz_rank": null,
-        "ytmusic_rank": 6
-      },
       "PGADim6UzHE": {
-        "hype_rank": 27,
-        "hype_index": 30.63,
-        "apple_rank": 20,
+        "hype_rank": 25,
+        "hype_index": 31.42,
+        "apple_rank": 18,
         "melon_rank": null,
         "melon_genz_rank": 33,
         "ytmusic_rank": null
       },
-      "EIc13cn7tWo": {
-        "hype_rank": 28,
-        "hype_index": 29.62,
-        "apple_rank": 53,
-        "melon_rank": 71,
-        "melon_genz_rank": 13,
-        "ytmusic_rank": 90
+      "ItlRNtYGrBQ": {
+        "hype_rank": 26,
+        "hype_index": 30.56,
+        "apple_rank": 19,
+        "melon_rank": null,
+        "melon_genz_rank": null,
+        "ytmusic_rank": 6
+      },
+      "h0b4nw7NDhA": {
+        "hype_rank": 27,
+        "hype_index": 30.01,
+        "apple_rank": 69,
+        "melon_rank": 29,
+        "melon_genz_rank": 14,
+        "ytmusic_rank": 46
       },
       "LBhcqYqeu0U": {
-        "hype_rank": 29,
-        "hype_index": 28.68,
-        "apple_rank": 33,
+        "hype_rank": 28,
+        "hype_index": 28.97,
+        "apple_rank": 32,
         "melon_rank": 43,
         "melon_genz_rank": 61,
         "ytmusic_rank": 19
       },
       "kS0r5TfFCfs": {
-        "hype_rank": 30,
-        "hype_index": 28.12,
-        "apple_rank": 19,
+        "hype_rank": 29,
+        "hype_index": 28.94,
+        "apple_rank": 17,
         "melon_rank": 11,
         "melon_genz_rank": 44,
         "ytmusic_rank": null
       },
-      "E5BLkMGxDgQ": {
-        "hype_rank": 31,
-        "hype_index": 27.89,
-        "apple_rank": 34,
-        "melon_rank": null,
-        "melon_genz_rank": 27,
-        "ytmusic_rank": null
-      },
       "4sdN33l2WTw": {
-        "hype_rank": 32,
-        "hype_index": 27.73,
-        "apple_rank": 41,
+        "hype_rank": 30,
+        "hype_index": 28.24,
+        "apple_rank": 39,
         "melon_rank": null,
         "melon_genz_rank": 22,
         "ytmusic_rank": null
       },
+      "E5BLkMGxDgQ": {
+        "hype_rank": 31,
+        "hype_index": 28.18,
+        "apple_rank": 33,
+        "melon_rank": null,
+        "melon_genz_rank": 27,
+        "ytmusic_rank": null
+      },
+      "EIc13cn7tWo": {
+        "hype_rank": 32,
+        "hype_index": 28.18,
+        "apple_rank": 60,
+        "melon_rank": 71,
+        "melon_genz_rank": 13,
+        "ytmusic_rank": 90
+      },
       "wKF-mcbwHjo": {
         "hype_rank": 33,
-        "hype_index": 27.59,
-        "apple_rank": 36,
+        "hype_index": 27.31,
+        "apple_rank": 37,
         "melon_rank": null,
         "melon_genz_rank": 36,
         "ytmusic_rank": 65
       },
       "Snyan1_jGWc": {
         "hype_rank": 34,
-        "hype_index": 26.77,
-        "apple_rank": 42,
+        "hype_index": 27.02,
+        "apple_rank": 41,
         "melon_rank": 30,
         "melon_genz_rank": 24,
         "ytmusic_rank": null
       },
-      "oPVxdNe1hrk": {
-        "hype_rank": 35,
-        "hype_index": 26.5,
-        "apple_rank": 51,
-        "melon_rank": null,
-        "melon_genz_rank": 19,
-        "ytmusic_rank": null
-      },
       "_1juftZumOQ": {
-        "hype_rank": 36,
-        "hype_index": 26.41,
-        "apple_rank": 64,
+        "hype_rank": 35,
+        "hype_index": 26.6,
+        "apple_rank": 63,
         "melon_rank": 15,
         "melon_genz_rank": 29,
         "ytmusic_rank": 37
       },
       "KL7km3PxilQ": {
-        "hype_rank": 37,
-        "hype_index": 25.87,
-        "apple_rank": 24,
+        "hype_rank": 36,
+        "hype_index": 26.58,
+        "apple_rank": 22,
         "melon_rank": 57,
         "melon_genz_rank": 71,
         "ytmusic_rank": 44
       },
+      "oPVxdNe1hrk": {
+        "hype_rank": 37,
+        "hype_index": 25.64,
+        "apple_rank": 55,
+        "melon_rank": null,
+        "melon_genz_rank": 19,
+        "ytmusic_rank": null
+      },
       "mLwfuskNDOo": {
         "hype_rank": 38,
-        "hype_index": 25.04,
-        "apple_rank": 27,
+        "hype_index": 25.36,
+        "apple_rank": 26,
         "melon_rank": null,
         "melon_genz_rank": 45,
         "ytmusic_rank": null
       },
-      "7Zs7UM-EBLs": {
+      "X0PUdt1gt5c": {
         "hype_rank": 39,
-        "hype_index": 22.91,
-        "apple_rank": 56,
+        "hype_index": 23.56,
+        "apple_rank": 50,
+        "melon_rank": null,
+        "melon_genz_rank": 28,
+        "ytmusic_rank": null
+      },
+      "7Zs7UM-EBLs": {
+        "hype_rank": 40,
+        "hype_index": 23.55,
+        "apple_rank": 53,
         "melon_rank": null,
         "melon_genz_rank": 26,
         "ytmusic_rank": null
       },
       "fKUKduhTP9I": {
-        "hype_rank": 40,
+        "hype_rank": 41,
         "hype_index": 22.85,
         "apple_rank": 23,
         "melon_rank": null,
         "melon_genz_rank": 87,
         "ytmusic_rank": 51
-      },
-      "X0PUdt1gt5c": {
-        "hype_rank": 41,
-        "hype_index": 22.06,
-        "apple_rank": 57,
-        "melon_rank": null,
-        "melon_genz_rank": 28,
-        "ytmusic_rank": null
       },
       "sgxwL8V39Lc": {
         "hype_rank": 42,
@@ -4756,32 +4769,16 @@
         "melon_genz_rank": 37,
         "ytmusic_rank": null
       },
-      "z0em-2fqIZE": {
-        "hype_rank": 43,
-        "hype_index": 19.63,
-        "apple_rank": 29,
-        "melon_rank": null,
-        "melon_genz_rank": null,
-        "ytmusic_rank": 43
-      },
       "5JkTq9rOYI8": {
-        "hype_rank": 44,
+        "hype_rank": 43,
         "hype_index": 19.39,
         "apple_rank": 38,
         "melon_rank": null,
         "melon_genz_rank": 56,
         "ytmusic_rank": null
       },
-      "1jtban6rFAA": {
-        "hype_rank": 45,
-        "hype_index": 19.29,
-        "apple_rank": 54,
-        "melon_rank": null,
-        "melon_genz_rank": 40,
-        "ytmusic_rank": null
-      },
       "UOKLtaE2U90": {
-        "hype_rank": 46,
+        "hype_rank": 44,
         "hype_index": 19.2,
         "apple_rank": null,
         "melon_rank": 19,
@@ -4789,7 +4786,7 @@
         "ytmusic_rank": 35
       },
       "nxdxwZztGj0": {
-        "hype_rank": 47,
+        "hype_rank": 45,
         "hype_index": 19.11,
         "apple_rank": null,
         "melon_rank": 8,
@@ -4797,73 +4794,89 @@
         "ytmusic_rank": 15
       },
       "YVjcmz9sBIs": {
-        "hype_rank": 48,
-        "hype_index": 18.35,
-        "apple_rank": null,
+        "hype_rank": 46,
+        "hype_index": 19.01,
+        "apple_rank": 98,
         "melon_rank": 20,
         "melon_genz_rank": 43,
         "ytmusic_rank": 25
       },
-      "4rlUpgvtbQc": {
-        "hype_rank": 49,
-        "hype_index": 17.8,
-        "apple_rank": 96,
-        "melon_rank": 93,
-        "melon_genz_rank": 30,
-        "ytmusic_rank": 66
-      },
-      "dgZlLjfh6q4": {
-        "hype_rank": 50,
-        "hype_index": 17.79,
-        "apple_rank": 47,
-        "melon_rank": null,
-        "melon_genz_rank": 53,
-        "ytmusic_rank": null
-      },
       "I0Hu7PRF4j0": {
-        "hype_rank": 51,
-        "hype_index": 17.37,
-        "apple_rank": 55,
+        "hype_rank": 47,
+        "hype_index": 18.23,
+        "apple_rank": 51,
         "melon_rank": 83,
         "melon_genz_rank": 47,
         "ytmusic_rank": null
       },
-      "QX2dqXr8mOU": {
-        "hype_rank": 52,
-        "hype_index": 16.63,
-        "apple_rank": 37,
+      "z0em-2fqIZE": {
+        "hype_rank": 48,
+        "hype_index": 18.16,
+        "apple_rank": 34,
         "melon_rank": null,
-        "melon_genz_rank": 72,
+        "melon_genz_rank": null,
+        "ytmusic_rank": 43
+      },
+      "1jtban6rFAA": {
+        "hype_rank": 49,
+        "hype_index": 17.86,
+        "apple_rank": 61,
+        "melon_rank": null,
+        "melon_genz_rank": 40,
         "ytmusic_rank": null
       },
+      "4rlUpgvtbQc": {
+        "hype_rank": 50,
+        "hype_index": 17.67,
+        "apple_rank": 97,
+        "melon_rank": 93,
+        "melon_genz_rank": 30,
+        "ytmusic_rank": 66
+      },
       "j-seAiANLG8": {
-        "hype_rank": 53,
-        "hype_index": 16.38,
-        "apple_rank": 61,
+        "hype_rank": 51,
+        "hype_index": 17.39,
+        "apple_rank": 56,
         "melon_rank": null,
         "melon_genz_rank": 46,
         "ytmusic_rank": null
       },
-      "YH8H0GtgccI": {
-        "hype_rank": 54,
-        "hype_index": 16.13,
-        "apple_rank": 80,
+      "dgZlLjfh6q4": {
+        "hype_rank": 52,
+        "hype_index": 17.33,
+        "apple_rank": 49,
         "melon_rank": null,
-        "melon_genz_rank": 38,
-        "ytmusic_rank": 87
+        "melon_genz_rank": 53,
+        "ytmusic_rank": null
+      },
+      "QX2dqXr8mOU": {
+        "hype_rank": 53,
+        "hype_index": 16.9,
+        "apple_rank": 36,
+        "melon_rank": null,
+        "melon_genz_rank": 72,
+        "ytmusic_rank": null
       },
       "BEPSc8q6Bd8": {
-        "hype_rank": 55,
-        "hype_index": 16.09,
-        "apple_rank": 30,
+        "hype_rank": 54,
+        "hype_index": 16.71,
+        "apple_rank": 28,
         "melon_rank": 87,
         "melon_genz_rank": 88,
         "ytmusic_rank": null
       },
+      "YH8H0GtgccI": {
+        "hype_rank": 55,
+        "hype_index": 16.61,
+        "apple_rank": 77,
+        "melon_rank": null,
+        "melon_genz_rank": 38,
+        "ytmusic_rank": 87
+      },
       "DWGROwMNFek": {
         "hype_rank": 56,
-        "hype_index": 15.96,
-        "apple_rank": 31,
+        "hype_index": 16.26,
+        "apple_rank": 30,
         "melon_rank": null,
         "melon_genz_rank": null,
         "ytmusic_rank": 73
@@ -4876,29 +4889,29 @@
         "melon_genz_rank": 42,
         "ytmusic_rank": null
       },
-      "KczYjTVrK_o": {
-        "hype_rank": 58,
-        "hype_index": 14.48,
-        "apple_rank": 65,
-        "melon_rank": 23,
-        "melon_genz_rank": 51,
-        "ytmusic_rank": null
-      },
-      "fRyhqobl0sk": {
-        "hype_rank": 59,
-        "hype_index": 14.21,
-        "apple_rank": 69,
-        "melon_rank": 91,
-        "melon_genz_rank": null,
-        "ytmusic_rank": 18
-      },
       "cCpBqHKPh-E": {
-        "hype_rank": 60,
+        "hype_rank": 58,
         "hype_index": 14.03,
         "apple_rank": null,
         "melon_rank": null,
         "melon_genz_rank": null,
         "ytmusic_rank": 4
+      },
+      "IMWT6937uUs": {
+        "hype_rank": 59,
+        "hype_index": 13.95,
+        "apple_rank": 82,
+        "melon_rank": 42,
+        "melon_genz_rank": 41,
+        "ytmusic_rank": null
+      },
+      "HXV5aZaBLDo": {
+        "hype_rank": 60,
+        "hype_index": 13.76,
+        "apple_rank": 31,
+        "melon_rank": null,
+        "melon_genz_rank": null,
+        "ytmusic_rank": null
       },
       "R5By6ms2a3Y": {
         "hype_rank": 61,
@@ -4908,20 +4921,20 @@
         "melon_genz_rank": 60,
         "ytmusic_rank": 31
       },
-      "IMWT6937uUs": {
+      "KczYjTVrK_o": {
         "hype_rank": 62,
-        "hype_index": 13.65,
-        "apple_rank": 84,
-        "melon_rank": 42,
-        "melon_genz_rank": 41,
+        "hype_index": 13.05,
+        "apple_rank": 73,
+        "melon_rank": 23,
+        "melon_genz_rank": 51,
         "ytmusic_rank": null
       },
-      "HXV5aZaBLDo": {
+      "f73laCUMUW0": {
         "hype_rank": 63,
-        "hype_index": 13.47,
-        "apple_rank": 32,
-        "melon_rank": null,
-        "melon_genz_rank": null,
+        "hype_index": 12.79,
+        "apple_rank": 65,
+        "melon_rank": 53,
+        "melon_genz_rank": 59,
         "ytmusic_rank": null
       },
       "HBqH4uJS0PU": {
@@ -4940,32 +4953,16 @@
         "melon_genz_rank": 35,
         "ytmusic_rank": null
       },
-      "107UoVP2fAA": {
-        "hype_rank": 66,
-        "hype_index": 12.59,
-        "apple_rank": 39,
-        "melon_rank": null,
-        "melon_genz_rank": 95,
-        "ytmusic_rank": null
-      },
       "IQI2qaqHFlg": {
-        "hype_rank": 67,
+        "hype_rank": 66,
         "hype_index": 12.59,
         "apple_rank": null,
         "melon_rank": 25,
         "melon_genz_rank": 75,
         "ytmusic_rank": 21
       },
-      "f73laCUMUW0": {
-        "hype_rank": 68,
-        "hype_index": 12.42,
-        "apple_rank": 67,
-        "melon_rank": 53,
-        "melon_genz_rank": 59,
-        "ytmusic_rank": null
-      },
       "VkpkUWj_hgQ": {
-        "hype_rank": 69,
+        "hype_rank": 67,
         "hype_index": 12.24,
         "apple_rank": null,
         "melon_rank": null,
@@ -4973,19 +4970,35 @@
         "ytmusic_rank": 7
       },
       "XfzE8ku3TCI": {
-        "hype_rank": 70,
-        "hype_index": 11.88,
-        "apple_rank": 83,
+        "hype_rank": 68,
+        "hype_index": 11.73,
+        "apple_rank": 84,
         "melon_rank": null,
         "melon_genz_rank": 49,
         "ytmusic_rank": null
       },
       "NbKH4iZqq1Y": {
-        "hype_rank": 71,
+        "hype_rank": 69,
         "hype_index": 11.54,
         "apple_rank": null,
         "melon_rank": 13,
         "melon_genz_rank": 39,
+        "ytmusic_rank": null
+      },
+      "107UoVP2fAA": {
+        "hype_rank": 70,
+        "hype_index": 11.34,
+        "apple_rank": 44,
+        "melon_rank": null,
+        "melon_genz_rank": 95,
+        "ytmusic_rank": null
+      },
+      "vrM2mrI83uk": {
+        "hype_rank": 71,
+        "hype_index": 11.28,
+        "apple_rank": 40,
+        "melon_rank": null,
+        "melon_genz_rank": null,
         "ytmusic_rank": null
       },
       "6POlUfjBIB4": {
@@ -4996,16 +5009,8 @@
         "melon_genz_rank": 79,
         "ytmusic_rank": 27
       },
-      "vrM2mrI83uk": {
-        "hype_rank": 73,
-        "hype_index": 10.53,
-        "apple_rank": 43,
-        "melon_rank": null,
-        "melon_genz_rank": null,
-        "ytmusic_rank": null
-      },
       "cQPXraDIvS4": {
-        "hype_rank": 74,
+        "hype_rank": 73,
         "hype_index": 10.06,
         "apple_rank": 52,
         "melon_rank": 99,
@@ -5013,67 +5018,75 @@
         "ytmusic_rank": 80
       },
       "ghrlZIMDzbM": {
+        "hype_rank": 74,
+        "hype_index": 10.04,
+        "apple_rank": 45,
+        "melon_rank": null,
+        "melon_genz_rank": null,
+        "ytmusic_rank": null
+      },
+      "7Eo-TAWu0oo": {
         "hype_rank": 75,
         "hype_index": 9.8,
         "apple_rank": 46,
+        "melon_rank": 63,
+        "melon_genz_rank": null,
+        "ytmusic_rank": null
+      },
+      "pERDk4KoW-s": {
+        "hype_rank": 76,
+        "hype_index": 9.65,
+        "apple_rank": 68,
+        "melon_rank": null,
+        "melon_genz_rank": 73,
+        "ytmusic_rank": null
+      },
+      "57o-BmJBuAU": {
+        "hype_rank": 77,
+        "hype_index": 9.57,
+        "apple_rank": 47,
         "melon_rank": null,
         "melon_genz_rank": null,
         "ytmusic_rank": null
       },
       "hmzlgMhbefo": {
-        "hype_rank": 76,
+        "hype_rank": 78,
         "hype_index": 9.33,
         "apple_rank": null,
         "melon_rank": null,
         "melon_genz_rank": null,
         "ytmusic_rank": 17
       },
+      "fRyhqobl0sk": {
+        "hype_rank": 79,
+        "hype_index": 9.12,
+        "apple_rank": null,
+        "melon_rank": 91,
+        "melon_genz_rank": null,
+        "ytmusic_rank": 18
+      },
       "t8P-zdkoeJA": {
-        "hype_rank": 77,
-        "hype_index": 9.19,
-        "apple_rank": 66,
+        "hype_rank": 80,
+        "hype_index": 9.0,
+        "apple_rank": 67,
         "melon_rank": 52,
         "melon_genz_rank": 78,
         "ytmusic_rank": null
       },
-      "pERDk4KoW-s": {
-        "hype_rank": 78,
-        "hype_index": 9.12,
-        "apple_rank": 71,
+      "8rMARLBfd3U": {
+        "hype_rank": 81,
+        "hype_index": 8.97,
+        "apple_rank": 83,
         "melon_rank": null,
-        "melon_genz_rank": 73,
-        "ytmusic_rank": null
-      },
-      "7Eo-TAWu0oo": {
-        "hype_rank": 79,
-        "hype_index": 9.11,
-        "apple_rank": 49,
-        "melon_rank": 63,
-        "melon_genz_rank": null,
-        "ytmusic_rank": null
-      },
-      "57o-BmJBuAU": {
-        "hype_rank": 80,
-        "hype_index": 8.88,
-        "apple_rank": 50,
-        "melon_rank": null,
-        "melon_genz_rank": null,
+        "melon_genz_rank": 63,
         "ytmusic_rank": null
       },
       "pJ-IGZKyfpU": {
-        "hype_rank": 81,
+        "hype_rank": 82,
         "hype_index": 8.88,
         "apple_rank": null,
         "melon_rank": null,
         "melon_genz_rank": 50,
-        "ytmusic_rank": null
-      },
-      "8rMARLBfd3U": {
-        "hype_rank": 82,
-        "hype_index": 8.66,
-        "apple_rank": 85,
-        "melon_rank": null,
-        "melon_genz_rank": 63,
         "ytmusic_rank": null
       },
       "JG6YHjbj4zQ": {
@@ -5092,8 +5105,16 @@
         "melon_genz_rank": null,
         "ytmusic_rank": 23
       },
-      "GJvGf_ifiKw": {
+      "kdOS94IjzzE": {
         "hype_rank": 85,
+        "hype_index": 8.01,
+        "apple_rank": 54,
+        "melon_rank": null,
+        "melon_genz_rank": null,
+        "ytmusic_rank": null
+      },
+      "GJvGf_ifiKw": {
+        "hype_rank": 86,
         "hype_index": 8.0,
         "apple_rank": null,
         "melon_rank": null,
@@ -5101,15 +5122,23 @@
         "ytmusic_rank": 24
       },
       "PJfZViVdOwM": {
-        "hype_rank": 86,
+        "hype_rank": 87,
         "hype_index": 7.8,
         "apple_rank": null,
         "melon_rank": null,
         "melon_genz_rank": 55,
         "ytmusic_rank": null
       },
+      "tkzYyEp4zB4": {
+        "hype_rank": 88,
+        "hype_index": 7.38,
+        "apple_rank": 57,
+        "melon_rank": null,
+        "melon_genz_rank": null,
+        "ytmusic_rank": null
+      },
       "CkYhpAxsSmI": {
-        "hype_rank": 87,
+        "hype_rank": 89,
         "hype_index": 7.38,
         "apple_rank": null,
         "melon_rank": null,
@@ -5117,7 +5146,7 @@
         "ytmusic_rank": null
       },
       "eqKhhG4FVoQ": {
-        "hype_rank": 88,
+        "hype_rank": 90,
         "hype_index": 7.18,
         "apple_rank": 58,
         "melon_rank": null,
@@ -5125,7 +5154,7 @@
         "ytmusic_rank": null
       },
       "BY4sHNaV4WU": {
-        "hype_rank": 89,
+        "hype_rank": 91,
         "hype_index": 7.18,
         "apple_rank": null,
         "melon_rank": null,
@@ -5133,55 +5162,47 @@
         "ytmusic_rank": null
       },
       "ZSRzCbpIxZo": {
-        "hype_rank": 90,
+        "hype_rank": 92,
         "hype_index": 7.03,
         "apple_rank": null,
         "melon_rank": null,
         "melon_genz_rank": null,
         "ytmusic_rank": 30
       },
-      "kdOS94IjzzE": {
-        "hype_rank": 91,
+      "TQLVa3iVtTw": {
+        "hype_rank": 93,
+        "hype_index": 7.02,
+        "apple_rank": 66,
+        "melon_rank": null,
+        "melon_genz_rank": null,
+        "ytmusic_rank": 83
+      },
+      "8QFM8Ews68c": {
+        "hype_rank": 94,
         "hype_index": 6.98,
         "apple_rank": 59,
         "melon_rank": null,
         "melon_genz_rank": null,
         "ytmusic_rank": null
       },
-      "z1Ci3DSPs0s": {
-        "hype_rank": 92,
-        "hype_index": 6.78,
-        "apple_rank": 60,
-        "melon_rank": null,
-        "melon_genz_rank": null,
-        "ytmusic_rank": null
-      },
       "sjtyqmA-pH4": {
-        "hype_rank": 93,
+        "hype_rank": 95,
         "hype_index": 6.69,
         "apple_rank": null,
         "melon_rank": 34,
         "melon_genz_rank": 96,
         "ytmusic_rank": 39
       },
-      "jCKcEoZrlJQ": {
-        "hype_rank": 94,
-        "hype_index": 6.54,
-        "apple_rank": 74,
-        "melon_rank": 49,
-        "melon_genz_rank": 86,
-        "ytmusic_rank": null
-      },
       "Vt-iCfowxfI": {
-        "hype_rank": 95,
+        "hype_rank": 96,
         "hype_index": 6.45,
         "apple_rank": null,
         "melon_rank": null,
         "melon_genz_rank": null,
         "ytmusic_rank": 34
       },
-      "tkzYyEp4zB4": {
-        "hype_rank": 96,
+      "RwrZPCKLs2E": {
+        "hype_rank": 97,
         "hype_index": 6.39,
         "apple_rank": 62,
         "melon_rank": null,
@@ -5189,19 +5210,11 @@
         "ytmusic_rank": null
       },
       "TLftyCObb_E": {
-        "hype_rank": 97,
+        "hype_rank": 98,
         "hype_index": 6.39,
         "apple_rank": null,
         "melon_rank": 44,
         "melon_genz_rank": 62,
-        "ytmusic_rank": null
-      },
-      "RwrZPCKLs2E": {
-        "hype_rank": 98,
-        "hype_index": 6.19,
-        "apple_rank": 63,
-        "melon_rank": null,
-        "melon_genz_rank": null,
         "ytmusic_rank": null
       },
       "qWqKrwpw2kY": {
@@ -5212,8 +5225,16 @@
         "melon_genz_rank": null,
         "ytmusic_rank": 36
       },
-      "cZL7mpzVpgI": {
+      "z1Ci3DSPs0s": {
         "hype_rank": 100,
+        "hype_index": 6.0,
+        "apple_rank": 64,
+        "melon_rank": null,
+        "melon_genz_rank": null,
+        "ytmusic_rank": null
+      },
+      "cZL7mpzVpgI": {
+        "hype_rank": 101,
         "hype_index": 6.0,
         "apple_rank": null,
         "melon_rank": null,
@@ -5221,31 +5242,31 @@
         "ytmusic_rank": null
       },
       "Ins4TkjnjHo": {
-        "hype_rank": 101,
+        "hype_rank": 102,
         "hype_index": 5.9,
         "apple_rank": null,
         "melon_rank": null,
         "melon_genz_rank": null,
         "ytmusic_rank": 38
       },
+      "jCKcEoZrlJQ": {
+        "hype_rank": 103,
+        "hype_index": 5.88,
+        "apple_rank": 78,
+        "melon_rank": 49,
+        "melon_genz_rank": 86,
+        "ytmusic_rank": null
+      },
       "ZcHRydIz0eM": {
-        "hype_rank": 102,
+        "hype_rank": 104,
         "hype_index": 5.82,
         "apple_rank": null,
         "melon_rank": 28,
         "melon_genz_rank": 65,
         "ytmusic_rank": null
       },
-      "TQLVa3iVtTw": {
-        "hype_rank": 103,
-        "hype_index": 5.77,
-        "apple_rank": 73,
-        "melon_rank": null,
-        "melon_genz_rank": null,
-        "ytmusic_rank": 83
-      },
       "rhpcH2IwNYg": {
-        "hype_rank": 104,
+        "hype_rank": 105,
         "hype_index": 5.64,
         "apple_rank": null,
         "melon_rank": null,
@@ -5253,7 +5274,7 @@
         "ytmusic_rank": 40
       },
       "rNvli9cD9Mw": {
-        "hype_rank": 105,
+        "hype_rank": 106,
         "hype_index": 5.63,
         "apple_rank": null,
         "melon_rank": null,
@@ -5261,7 +5282,7 @@
         "ytmusic_rank": null
       },
       "2v4VH659WPI": {
-        "hype_rank": 106,
+        "hype_rank": 107,
         "hype_index": 5.51,
         "apple_rank": null,
         "melon_rank": null,
@@ -5269,19 +5290,11 @@
         "ytmusic_rank": 41
       },
       "fsYE8vJRTj4": {
-        "hype_rank": 107,
+        "hype_rank": 108,
         "hype_index": 5.45,
         "apple_rank": null,
         "melon_rank": null,
         "melon_genz_rank": 67,
-        "ytmusic_rank": null
-      },
-      "8QFM8Ews68c": {
-        "hype_rank": 108,
-        "hype_index": 5.26,
-        "apple_rank": 68,
-        "melon_rank": null,
-        "melon_genz_rank": null,
         "ytmusic_rank": null
       },
       "JQyJD9o2WQE": {
@@ -5300,8 +5313,16 @@
         "melon_genz_rank": 69,
         "ytmusic_rank": null
       },
-      "tE_STpBGVcE": {
+      "AzS4LokpHmg": {
         "hype_rank": 111,
+        "hype_index": 5.07,
+        "apple_rank": 76,
+        "melon_rank": null,
+        "melon_genz_rank": 94,
+        "ytmusic_rank": null
+      },
+      "tE_STpBGVcE": {
+        "hype_rank": 112,
         "hype_index": 5.02,
         "apple_rank": null,
         "melon_rank": null,
@@ -5309,7 +5330,7 @@
         "ytmusic_rank": 45
       },
       "5C-UzW1FLiA": {
-        "hype_rank": 112,
+        "hype_rank": 113,
         "hype_index": 4.91,
         "apple_rank": 70,
         "melon_rank": null,
@@ -5317,7 +5338,7 @@
         "ytmusic_rank": null
       },
       "IhKjZk5AYRg": {
-        "hype_rank": 113,
+        "hype_rank": 114,
         "hype_index": 4.91,
         "apple_rank": null,
         "melon_rank": 36,
@@ -5325,39 +5346,39 @@
         "ytmusic_rank": null
       },
       "w14rSMl35ro": {
-        "hype_rank": 114,
+        "hype_rank": 115,
         "hype_index": 4.78,
         "apple_rank": null,
         "melon_rank": null,
         "melon_genz_rank": null,
         "ytmusic_rank": 47
       },
-      "AzS4LokpHmg": {
-        "hype_rank": 115,
-        "hype_index": 4.75,
-        "apple_rank": 78,
-        "melon_rank": null,
-        "melon_genz_rank": 94,
+      "jP-tAOgye2c": {
+        "hype_rank": 116,
+        "hype_index": 4.73,
+        "apple_rank": 71,
+        "melon_rank": 86,
+        "melon_genz_rank": null,
         "ytmusic_rank": null
       },
       "ShP6KqZVQtM": {
-        "hype_rank": 116,
+        "hype_rank": 117,
         "hype_index": 4.67,
         "apple_rank": null,
         "melon_rank": null,
         "melon_genz_rank": null,
         "ytmusic_rank": 48
       },
-      "-JInUb_G6Jc": {
-        "hype_rank": 117,
-        "hype_index": 4.66,
-        "apple_rank": 77,
-        "melon_rank": 77,
+      "SsUU0-rysY4": {
+        "hype_rank": 118,
+        "hype_index": 4.64,
+        "apple_rank": 99,
+        "melon_rank": null,
         "melon_genz_rank": null,
-        "ytmusic_rank": 89
+        "ytmusic_rank": 53
       },
       "nNgPxwyPDe0": {
-        "hype_rank": 118,
+        "hype_rank": 119,
         "hype_index": 4.55,
         "apple_rank": null,
         "melon_rank": null,
@@ -5365,15 +5386,31 @@
         "ytmusic_rank": 49
       },
       "7sfOXbNVqv4": {
-        "hype_rank": 119,
+        "hype_rank": 120,
         "hype_index": 4.44,
         "apple_rank": null,
         "melon_rank": null,
         "melon_genz_rank": null,
         "ytmusic_rank": 50
       },
+      "-JInUb_G6Jc": {
+        "hype_rank": 121,
+        "hype_index": 4.34,
+        "apple_rank": 79,
+        "melon_rank": 77,
+        "melon_genz_rank": null,
+        "ytmusic_rank": 89
+      },
+      "D3tUvbqOAAY": {
+        "hype_rank": 122,
+        "hype_index": 4.22,
+        "apple_rank": 74,
+        "melon_rank": null,
+        "melon_genz_rank": null,
+        "ytmusic_rank": null
+      },
       "bLahVNBGdLQ": {
-        "hype_rank": 120,
+        "hype_rank": 123,
         "hype_index": 4.22,
         "apple_rank": null,
         "melon_rank": 48,
@@ -5381,23 +5418,15 @@
         "ytmusic_rank": null
       },
       "W2ZZKd1Zwug": {
-        "hype_rank": 121,
+        "hype_rank": 124,
         "hype_index": 4.22,
         "apple_rank": null,
         "melon_rank": null,
         "melon_genz_rank": null,
         "ytmusic_rank": 52
       },
-      "SsUU0-rysY4": {
-        "hype_rank": 122,
-        "hype_index": 4.11,
-        "apple_rank": null,
-        "melon_rank": null,
-        "melon_genz_rank": null,
-        "ytmusic_rank": 53
-      },
       "r7Rn4ryE_w8": {
-        "hype_rank": 123,
+        "hype_rank": 125,
         "hype_index": 4.05,
         "apple_rank": 75,
         "melon_rank": null,
@@ -5405,7 +5434,7 @@
         "ytmusic_rank": null
       },
       "Ng2HAbFqnSg": {
-        "hype_rank": 124,
+        "hype_rank": 126,
         "hype_index": 4.0,
         "apple_rank": null,
         "melon_rank": null,
@@ -5413,23 +5442,15 @@
         "ytmusic_rank": 54
       },
       "304DNFmHN5U": {
-        "hype_rank": 125,
+        "hype_rank": 127,
         "hype_index": 3.9,
         "apple_rank": null,
         "melon_rank": 45,
         "melon_genz_rank": null,
         "ytmusic_rank": 55
       },
-      "D3tUvbqOAAY": {
-        "hype_rank": 126,
-        "hype_index": 3.88,
-        "apple_rank": 76,
-        "melon_rank": null,
-        "melon_genz_rank": null,
-        "ytmusic_rank": null
-      },
       "9PNNjwmKIVI": {
-        "hype_rank": 127,
+        "hype_rank": 128,
         "hype_index": 3.88,
         "apple_rank": null,
         "melon_rank": null,
@@ -5437,7 +5458,7 @@
         "ytmusic_rank": null
       },
       "F_EGihOgXsg": {
-        "hype_rank": 128,
+        "hype_rank": 129,
         "hype_index": 3.79,
         "apple_rank": null,
         "melon_rank": null,
@@ -5445,7 +5466,7 @@
         "ytmusic_rank": 56
       },
       "QxGt54-oh1A": {
-        "hype_rank": 129,
+        "hype_rank": 130,
         "hype_index": 3.72,
         "apple_rank": null,
         "melon_rank": 24,
@@ -5453,7 +5474,7 @@
         "ytmusic_rank": null
       },
       "IHIt9S2DWcQ": {
-        "hype_rank": 130,
+        "hype_rank": 131,
         "hype_index": 3.69,
         "apple_rank": null,
         "melon_rank": 85,
@@ -5461,7 +5482,7 @@
         "ytmusic_rank": 57
       },
       "yL5hEvwCikE": {
-        "hype_rank": 131,
+        "hype_rank": 132,
         "hype_index": 3.59,
         "apple_rank": null,
         "melon_rank": null,
@@ -5469,20 +5490,12 @@
         "ytmusic_rank": 58
       },
       "Mur4L2B2lwE": {
-        "hype_rank": 132,
+        "hype_rank": 133,
         "hype_index": 3.49,
         "apple_rank": null,
         "melon_rank": 96,
         "melon_genz_rank": null,
         "ytmusic_rank": 59
-      },
-      "7CUz7Ec7cWc": {
-        "hype_rank": 133,
-        "hype_index": 3.4,
-        "apple_rank": 79,
-        "melon_rank": null,
-        "melon_genz_rank": null,
-        "ytmusic_rank": null
       },
       "mGXM3LKrUQk": {
         "hype_rank": 134,
@@ -5500,8 +5513,16 @@
         "melon_genz_rank": null,
         "ytmusic_rank": 61
       },
-      "BYyVDi8BpZw": {
+      "7CUz7Ec7cWc": {
         "hype_rank": 136,
+        "hype_index": 3.24,
+        "apple_rank": 80,
+        "melon_rank": null,
+        "melon_genz_rank": null,
+        "ytmusic_rank": null
+      },
+      "BYyVDi8BpZw": {
+        "hype_rank": 137,
         "hype_index": 3.24,
         "apple_rank": null,
         "melon_rank": null,
@@ -5509,7 +5530,7 @@
         "ytmusic_rank": null
       },
       "2TEAh5SHZGs": {
-        "hype_rank": 137,
+        "hype_rank": 138,
         "hype_index": 3.19,
         "apple_rank": null,
         "melon_rank": null,
@@ -5517,23 +5538,23 @@
         "ytmusic_rank": 62
       },
       "LXIh4lp6t9o": {
-        "hype_rank": 138,
+        "hype_rank": 139,
         "hype_index": 3.1,
         "apple_rank": null,
         "melon_rank": null,
         "melon_genz_rank": null,
         "ytmusic_rank": 63
       },
-      "jP-tAOgye2c": {
-        "hype_rank": 139,
+      "driAdurvDXY": {
+        "hype_rank": 140,
         "hype_index": 3.08,
         "apple_rank": 81,
-        "melon_rank": 86,
+        "melon_rank": null,
         "melon_genz_rank": null,
         "ytmusic_rank": null
       },
       "29lj9jFfJvY": {
-        "hype_rank": 140,
+        "hype_rank": 141,
         "hype_index": 3.08,
         "apple_rank": null,
         "melon_rank": 32,
@@ -5541,20 +5562,12 @@
         "ytmusic_rank": null
       },
       "e7u2aPzWmU4": {
-        "hype_rank": 141,
+        "hype_rank": 142,
         "hype_index": 3.0,
         "apple_rank": null,
         "melon_rank": null,
         "melon_genz_rank": null,
         "ytmusic_rank": 64
-      },
-      "Yc4gp6oeN7k": {
-        "hype_rank": 142,
-        "hype_index": 2.93,
-        "apple_rank": 82,
-        "melon_rank": null,
-        "melon_genz_rank": null,
-        "ytmusic_rank": null
       },
       "-4MV7jYc0Io": {
         "hype_rank": 143,
@@ -5604,8 +5617,16 @@
         "melon_genz_rank": null,
         "ytmusic_rank": 69
       },
-      "nD1p_H3qo_A": {
+      "seFr4qWykgY": {
         "hype_rank": 149,
+        "hype_index": 2.47,
+        "apple_rank": 85,
+        "melon_rank": null,
+        "melon_genz_rank": null,
+        "ytmusic_rank": null
+      },
+      "nD1p_H3qo_A": {
+        "hype_rank": 150,
         "hype_index": 2.47,
         "apple_rank": null,
         "melon_rank": null,
@@ -5613,7 +5634,7 @@
         "ytmusic_rank": null
       },
       "nVf33gA_rMk": {
-        "hype_rank": 150,
+        "hype_rank": 151,
         "hype_index": 2.45,
         "apple_rank": null,
         "melon_rank": null,
@@ -5621,15 +5642,15 @@
         "ytmusic_rank": 70
       },
       "eOTDLJYFHNU": {
-        "hype_rank": 151,
+        "hype_rank": 152,
         "hype_index": 2.37,
         "apple_rank": null,
         "melon_rank": null,
         "melon_genz_rank": null,
         "ytmusic_rank": 71
       },
-      "h-zuG75Ds-w": {
-        "hype_rank": 152,
+      "dTVCk33AQEs": {
+        "hype_rank": 153,
         "hype_index": 2.32,
         "apple_rank": 86,
         "melon_rank": null,
@@ -5637,31 +5658,39 @@
         "ytmusic_rank": null
       },
       "m8fkHYTAFSw": {
-        "hype_rank": 153,
+        "hype_rank": 154,
         "hype_index": 2.28,
         "apple_rank": null,
         "melon_rank": null,
         "melon_genz_rank": null,
         "ytmusic_rank": 72
       },
-      "driAdurvDXY": {
-        "hype_rank": 154,
+      "h-zuG75Ds-w": {
+        "hype_rank": 155,
         "hype_index": 2.18,
         "apple_rank": 87,
         "melon_rank": null,
         "melon_genz_rank": null,
         "ytmusic_rank": null
       },
+      "fwNJdxUghcc": {
+        "hype_rank": 156,
+        "hype_index": 2.14,
+        "apple_rank": 90,
+        "melon_rank": null,
+        "melon_genz_rank": 100,
+        "ytmusic_rank": null
+      },
       "R7cHKQ2rw7w": {
-        "hype_rank": 155,
+        "hype_rank": 157,
         "hype_index": 2.11,
         "apple_rank": null,
         "melon_rank": null,
         "melon_genz_rank": null,
         "ytmusic_rank": 74
       },
-      "seFr4qWykgY": {
-        "hype_rank": 156,
+      "YJhEsDa2o8w": {
+        "hype_rank": 158,
         "hype_index": 2.03,
         "apple_rank": 88,
         "melon_rank": null,
@@ -5669,31 +5698,23 @@
         "ytmusic_rank": null
       },
       "0RF5pEkt0KQ": {
-        "hype_rank": 157,
+        "hype_rank": 159,
         "hype_index": 2.03,
         "apple_rank": null,
         "melon_rank": null,
         "melon_genz_rank": null,
         "ytmusic_rank": 75
       },
-      "fwNJdxUghcc": {
-        "hype_rank": 158,
-        "hype_index": 2.0,
-        "apple_rank": 91,
-        "melon_rank": null,
-        "melon_genz_rank": 100,
-        "ytmusic_rank": null
-      },
       "bCDiytEKOPs": {
-        "hype_rank": 159,
+        "hype_rank": 160,
         "hype_index": 1.94,
         "apple_rank": null,
         "melon_rank": null,
         "melon_genz_rank": null,
         "ytmusic_rank": 76
       },
-      "MLrx0P8p_s8": {
-        "hype_rank": 160,
+      "Yc4gp6oeN7k": {
+        "hype_rank": 161,
         "hype_index": 1.89,
         "apple_rank": 89,
         "melon_rank": null,
@@ -5701,7 +5722,7 @@
         "ytmusic_rank": null
       },
       "-ov83ClxtSI": {
-        "hype_rank": 161,
+        "hype_rank": 162,
         "hype_index": 1.86,
         "apple_rank": null,
         "melon_rank": null,
@@ -5709,20 +5730,12 @@
         "ytmusic_rank": 77
       },
       "bdHd4fpGvdQ": {
-        "hype_rank": 162,
+        "hype_rank": 163,
         "hype_index": 1.78,
         "apple_rank": null,
         "melon_rank": null,
         "melon_genz_rank": null,
         "ytmusic_rank": 78
-      },
-      "dTVCk33AQEs": {
-        "hype_rank": 163,
-        "hype_index": 1.74,
-        "apple_rank": 90,
-        "melon_rank": null,
-        "melon_genz_rank": null,
-        "ytmusic_rank": null
       },
       "aLUvL0mNQmY": {
         "hype_rank": 164,
@@ -5740,8 +5753,16 @@
         "melon_genz_rank": null,
         "ytmusic_rank": 79
       },
-      "kjNGAVT_ySg": {
+      "tiFpz-FxSJg": {
         "hype_rank": 166,
+        "hype_index": 1.6,
+        "apple_rank": 91,
+        "melon_rank": null,
+        "melon_genz_rank": null,
+        "ytmusic_rank": null
+      },
+      "kjNGAVT_ySg": {
+        "hype_rank": 167,
         "hype_index": 1.6,
         "apple_rank": null,
         "melon_rank": null,
@@ -5749,15 +5770,15 @@
         "ytmusic_rank": null
       },
       "tvNRE7SfBSQ": {
-        "hype_rank": 167,
+        "hype_rank": 168,
         "hype_index": 1.54,
         "apple_rank": null,
         "melon_rank": null,
         "melon_genz_rank": null,
         "ytmusic_rank": 81
       },
-      "tiFpz-FxSJg": {
-        "hype_rank": 168,
+      "B5cvbwOmfY0": {
+        "hype_rank": 169,
         "hype_index": 1.46,
         "apple_rank": 92,
         "melon_rank": null,
@@ -5765,7 +5786,7 @@
         "ytmusic_rank": null
       },
       "-IrYpRsfdLw": {
-        "hype_rank": 169,
+        "hype_rank": 170,
         "hype_index": 1.46,
         "apple_rank": null,
         "melon_rank": null,
@@ -5773,15 +5794,15 @@
         "ytmusic_rank": null
       },
       "M2Tb2kjzzxo": {
-        "hype_rank": 170,
+        "hype_rank": 171,
         "hype_index": 1.46,
         "apple_rank": null,
         "melon_rank": null,
         "melon_genz_rank": null,
         "ytmusic_rank": 82
       },
-      "YJhEsDa2o8w": {
-        "hype_rank": 171,
+      "V6TEcoNUmc8": {
+        "hype_rank": 172,
         "hype_index": 1.33,
         "apple_rank": 93,
         "melon_rank": null,
@@ -5789,7 +5810,7 @@
         "ytmusic_rank": null
       },
       "D9IVOL9felk": {
-        "hype_rank": 172,
+        "hype_rank": 173,
         "hype_index": 1.33,
         "apple_rank": null,
         "melon_rank": 37,
@@ -5797,7 +5818,7 @@
         "ytmusic_rank": null
       },
       "UwtJiwxKfGU": {
-        "hype_rank": 173,
+        "hype_rank": 174,
         "hype_index": 1.31,
         "apple_rank": null,
         "melon_rank": null,
@@ -5805,15 +5826,15 @@
         "ytmusic_rank": 84
       },
       "OLpUvNGm124": {
-        "hype_rank": 174,
+        "hype_rank": 175,
         "hype_index": 1.24,
         "apple_rank": null,
         "melon_rank": null,
         "melon_genz_rank": null,
         "ytmusic_rank": 85
       },
-      "c0nu2cBYR8o": {
-        "hype_rank": 175,
+      "z9q1iOAcSO0": {
+        "hype_rank": 176,
         "hype_index": 1.19,
         "apple_rank": 94,
         "melon_rank": null,
@@ -5821,15 +5842,15 @@
         "ytmusic_rank": null
       },
       "miIihGHZ_7A": {
-        "hype_rank": 176,
+        "hype_rank": 177,
         "hype_index": 1.16,
         "apple_rank": null,
         "melon_rank": null,
         "melon_genz_rank": null,
         "ytmusic_rank": 86
       },
-      "B5cvbwOmfY0": {
-        "hype_rank": 177,
+      "2Kff0U8w-aU": {
+        "hype_rank": 178,
         "hype_index": 1.05,
         "apple_rank": 95,
         "melon_rank": null,
@@ -5837,31 +5858,31 @@
         "ytmusic_rank": null
       },
       "rIYlA2j5WBI": {
-        "hype_rank": 178,
+        "hype_rank": 179,
         "hype_index": 1.02,
         "apple_rank": null,
         "melon_rank": null,
         "melon_genz_rank": null,
         "ytmusic_rank": 88
       },
+      "iUNLe0iD9P8": {
+        "hype_rank": 180,
+        "hype_index": 0.92,
+        "apple_rank": 96,
+        "melon_rank": null,
+        "melon_genz_rank": null,
+        "ytmusic_rank": null
+      },
       "pdM2259BnW8": {
-        "hype_rank": 179,
+        "hype_rank": 181,
         "hype_index": 0.8,
         "apple_rank": null,
         "melon_rank": null,
         "melon_genz_rank": null,
         "ytmusic_rank": 91
       },
-      "V6TEcoNUmc8": {
-        "hype_rank": 180,
-        "hype_index": 0.79,
-        "apple_rank": 97,
-        "melon_rank": null,
-        "melon_genz_rank": null,
-        "ytmusic_rank": null
-      },
       "7pGQq3Uppe8": {
-        "hype_rank": 181,
+        "hype_rank": 182,
         "hype_index": 0.79,
         "apple_rank": null,
         "melon_rank": null,
@@ -5869,20 +5890,12 @@
         "ytmusic_rank": null
       },
       "bKeU99EygzY": {
-        "hype_rank": 182,
+        "hype_rank": 183,
         "hype_index": 0.73,
         "apple_rank": null,
         "melon_rank": 64,
         "melon_genz_rank": null,
         "ytmusic_rank": 92
-      },
-      "z9q1iOAcSO0": {
-        "hype_rank": 183,
-        "hype_index": 0.66,
-        "apple_rank": 98,
-        "melon_rank": null,
-        "melon_genz_rank": null,
-        "ytmusic_rank": null
       },
       "A8-ENEqhQjg": {
         "hype_rank": 184,
@@ -5908,16 +5921,8 @@
         "melon_genz_rank": null,
         "ytmusic_rank": 94
       },
-      "2Kff0U8w-aU": {
-        "hype_rank": 187,
-        "hype_index": 0.53,
-        "apple_rank": 99,
-        "melon_rank": null,
-        "melon_genz_rank": null,
-        "ytmusic_rank": null
-      },
       "PBp8c0qCKno": {
-        "hype_rank": 188,
+        "hype_rank": 187,
         "hype_index": 0.53,
         "apple_rank": null,
         "melon_rank": 50,
@@ -5925,7 +5930,7 @@
         "ytmusic_rank": null
       },
       "LOLXD85SThc": {
-        "hype_rank": 189,
+        "hype_rank": 188,
         "hype_index": 0.53,
         "apple_rank": null,
         "melon_rank": null,
@@ -5933,15 +5938,15 @@
         "ytmusic_rank": 95
       },
       "o9mHZXcwd7k": {
-        "hype_rank": 190,
+        "hype_rank": 189,
         "hype_index": 0.46,
         "apple_rank": null,
         "melon_rank": null,
         "melon_genz_rank": null,
         "ytmusic_rank": 96
       },
-      "iUNLe0iD9P8": {
-        "hype_rank": 191,
+      "pzJjpzayczc": {
+        "hype_rank": 190,
         "hype_index": 0.4,
         "apple_rank": 100,
         "melon_rank": null,
@@ -5949,7 +5954,7 @@
         "ytmusic_rank": null
       },
       "vjrk0_T4Jzs": {
-        "hype_rank": 192,
+        "hype_rank": 191,
         "hype_index": 0.39,
         "apple_rank": null,
         "melon_rank": null,
@@ -5957,7 +5962,7 @@
         "ytmusic_rank": 97
       },
       "a-J2qzXdopw": {
-        "hype_rank": 193,
+        "hype_rank": 192,
         "hype_index": 0.33,
         "apple_rank": null,
         "melon_rank": null,
@@ -5965,7 +5970,7 @@
         "ytmusic_rank": 98
       },
       "WwYsAbf2y3s": {
-        "hype_rank": 194,
+        "hype_rank": 193,
         "hype_index": 0.26,
         "apple_rank": null,
         "melon_rank": null,
@@ -5973,7 +5978,7 @@
         "ytmusic_rank": 99
       },
       "zmD9Stm174k": {
-        "hype_rank": 195,
+        "hype_rank": 194,
         "hype_index": 0.2,
         "apple_rank": null,
         "melon_rank": null,
