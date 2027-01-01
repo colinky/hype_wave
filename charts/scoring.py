@@ -24,8 +24,8 @@ def calculate_rank_score(rank_value: int | str | None) -> float:
 def calculate_combined_genz_score(
     gen1_rank: int | str | None,
     gen2_rank: int | str | None,
-    gen1_weight: float = 0.60,
-    gen2_weight: float = 0.40,
+    gen1_weight: float = 0.5001,
+    gen2_weight: float = 0.4999,
 ) -> float:
     """Return the combined Gen-Z score by weighting gen1 and gen2 rank scores."""
     gen1_score = calculate_rank_score(gen1_rank)

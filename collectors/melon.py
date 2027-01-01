@@ -354,7 +354,7 @@ def merge_melon_generation_tracks(
     top_k: int = 50
 ) -> tuple[str, str, list[SourceTrack], list[dict]]:
     """Keep the first metadata and the best rank from each generation."""
-    weights = {"1": 0.60, "2": 0.40}
+    weights = {"1": 0.5001, "2": 0.4999}
     for source in _gen_z_job().get("source_urls", []):
         if isinstance(source, dict) and source.get("weight") not in (None, ""):
             weights[str(source.get("gen"))] = float(source["weight"])
